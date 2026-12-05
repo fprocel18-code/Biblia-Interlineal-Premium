@@ -64,6 +64,14 @@ class CorpusRepository(private val context: Context) {
         }
     }
 
+    suspend fun loadNtGlossMap(): NtGlossMap = withContext(Dispatchers.IO) {
+        context.assets.open("data/nt_gloss_map.json").use { stream ->
+            InputStreamReader(stream, Charsets.UTF_8).use { reader ->
+                gson.fromJson(reader, NtGlossMap::class.java)
+            }
+        }
+    }
+
     suspend fun loadLemmaIndex(): List<LemmaConcordanceEntry> = withContext(Dispatchers.IO) {
         context.assets.open("data/lemma_index.json").use { stream ->
             InputStreamReader(stream, Charsets.UTF_8).use { reader ->

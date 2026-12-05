@@ -52,6 +52,7 @@ import kotlinx.coroutines.withContext
 import com.example.data.BibleBookMeta
 import com.example.data.BookCorpus
 import com.example.data.LemmaConcordanceEntry
+import com.example.data.NtGlossMap
 import com.example.data.OpenStrongsStatus
 import com.example.data.StrongDictionaryEntry
 import com.example.data.TbesgAll
@@ -82,7 +83,8 @@ private data class BookHit(
     val matchedLemma: String,
     val matchedMorph: String,
     val verseText: String,
-    val glossDisplay: String
+    val glossDisplay: String,
+    val glossNeedsTranslation: Boolean = false
 )
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -92,6 +94,7 @@ fun SearchScreen(
     activeBook: BookCorpus?,
     activeBookId: String,
     tbesgAll: TbesgAll?,
+    ntGlossMap: NtGlossMap?,
     lemmaIndex: List<LemmaConcordanceEntry>?,
     openStrongsStatus: OpenStrongsStatus,
     translatedStrongSearchMap: Map<String, String>,
@@ -134,10 +137,11 @@ fun SearchScreen(
                 if (matchLemma || matchStrongs) {
                     val cleanS = entry.s.replace(Regex("[A-Za-z]+$"), "")
                     val tEntry = tbesgAll?.byStrongs?.get(entry.s) ?: tbesgAll?.byStrongs?.get(cleanS)
+                    val cleanGloss = tEntry?.gl?.let { CcatParser.cleanPrimaryTbesgGloss(it) } ?: "sin dato"
                     hits.add(
                         GlobalHit(
                             entry = entry,
-                            glossEn = tEntry?.gl ?: "sin dato",
+                            glossEn = cleanGloss,
                             total = entry.lxx + entry.nt
                         )
                     )
@@ -148,7 +152,7 @@ fun SearchScreen(
         }
     }
 
-    LaunchedEffect(scope, activeBook, tbesgAll, query, bookSearchMode) {
+    LaunchedEffect(scope, activeBook, tbesgAll, ntGlossMap, query, bookSearchMode) {
         val q = query.trim()
         if (scope != SearchScope.BOOK || activeBook == null || q.length < 2) {
             bookResults = emptyList()
@@ -184,6 +188,7 @@ fun SearchScreen(
                             val tb = if (strongs.isNotEmpty()) {
                                 tbesgAll?.byStrongs?.get(strongs) ?: tbesgAll?.byStrongs?.get(cleanS)
                             } else null
+                            val (resolvedGloss, needsTrans) = CcatParser.resolveWordGloss(w, tb, ntGlossMap)
                             matches.add(
                                 BookHit(
                                     chapterKey = ch.c,
@@ -194,7 +199,8 @@ fun SearchScreen(
                                     matchedLemma = w.l,
                                     matchedMorph = w.m,
                                     verseText = vs.w.joinToString(" ") { it.f },
-                                    glossDisplay = w.g?.takeIf { it.isNotEmpty() } ?: tb?.let { "TBESG: ${it.gl}" } ?: "sin dato"
+                                    glossDisplay = resolvedGloss,
+                                    glossNeedsTranslation = needsTrans
                                 )
                             )
                             break
@@ -225,17 +231,16 @@ fun SearchScreen(
 
     LaunchedEffect(globalResults, autoTranslateStepBible) {
         if (autoTranslateStepBible && globalResults.isNotEmpty()) {
-            onTranslateGlosses(globalResults.map { it.glossEn })
+            val toTranslate = globalResults.map { it.glossEn }.filter { it != "sin dato" }
+            if (toTranslate.isNotEmpty()) onTranslateGlosses(toTranslate)
         }
     }
 
     LaunchedEffect(bookResults, autoTranslateStepBible) {
         if (autoTranslateStepBible && bookResults.isNotEmpty()) {
-            val rawGlosses = bookResults.mapNotNull { hit ->
-                if (hit.glossDisplay.startsWith("TBESG: ")) {
-                    hit.glossDisplay.removePrefix("TBESG: ")
-                } else null
-            }
+            val rawGlosses = bookResults
+                .filter { it.glossNeedsTranslation }
+                .map { it.glossDisplay }
             if (rawGlosses.isNotEmpty()) onTranslateGlosses(rawGlosses)
         }
     }
@@ -469,11 +474,13 @@ fun SearchScreen(
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
-                                        val displayGlobalGloss = if (autoTranslateStepBible) {
-                                            translatedGlossMap[hit.glossEn.trim()] ?: hit.glossEn
+                                        val displayGlobalGloss = if (autoTranslateStepBible && hit.glossEn != "sin dato") {
+                                            (translatedGlossMap[hit.glossEn.trim()] ?: hit.glossEn)
+                                                .substringBefore('/').trim()
+                                                .ifEmpty { hit.glossEn }
                                         } else hit.glossEn
                                         Text(
-                                            text = "TBESG: $displayGlobalGloss",
+                                            text = "Glosa: $displayGlobalGloss",
                                             style = MaterialTheme.typography.bodySmall,
                                             fontWeight = FontWeight.Medium,
                                             color = MaterialTheme.colorScheme.onSurface
@@ -648,10 +655,13 @@ fun SearchScreen(
                                     fontSize = 17.sp,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
-                                val bookGlossDisplay = if (autoTranslateStepBible && hit.glossDisplay.startsWith("TBESG: ")) {
-                                    val rawEn = hit.glossDisplay.removePrefix("TBESG: ").trim()
-                                    val es = translatedGlossMap[rawEn]
-                                    if (!es.isNullOrBlank()) "TBESG: $es" else hit.glossDisplay
+                                val bookGlossDisplay = if (autoTranslateStepBible && hit.glossNeedsTranslation) {
+                                    val es = translatedGlossMap[hit.glossDisplay.trim()]
+                                    if (!es.isNullOrBlank()) {
+                                        es.substringBefore('/').trim().ifEmpty { es }
+                                    } else {
+                                        hit.glossDisplay
+                                    }
                                 } else hit.glossDisplay
                                 Text(
                                     text = "${CcatParser.decodeCcatMorphToSpanish(hit.matchedMorph)} · $bookGlossDisplay",

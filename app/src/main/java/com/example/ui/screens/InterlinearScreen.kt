@@ -907,10 +907,14 @@ private fun resolveWordTileGloss(
     translatedGlossMap: Map<String, String>,
     autoTranslateStepBible: Boolean
 ): String {
-    if (!autoTranslateStepBible || !word.glossEs.startsWith("[TBESG:")) return word.glossEs
-    val en = word.lexiconTBESG.briefEnglishGloss.trim()
+    if (!autoTranslateStepBible || !word.glossNeedsTranslation) return word.glossEs
+    val en = word.glossEs.trim()
     val es = translatedGlossMap[en]
-    return if (!es.isNullOrBlank()) "[TBESG: $es]" else word.glossEs
+    return if (!es.isNullOrBlank()) {
+        es.substringBefore('/').trim().ifEmpty { es }
+    } else {
+        word.glossEs
+    }
 }
 
 @Composable

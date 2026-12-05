@@ -5,9 +5,11 @@ import com.example.data.CompactVerse
 import com.example.data.CompactWord
 import com.example.data.LexiconTbesg
 import com.example.data.LexiconTflsj
+import com.example.data.NtGlossMap
 import com.example.data.OtherLxxUse
 import com.example.data.OtherLxxUses
 import com.example.data.TbesgAll
+import com.example.data.TbesgAllEntry
 import com.example.data.VariantBlock
 import com.example.data.VariantReading
 import com.example.data.WordData
@@ -471,12 +473,77 @@ object CcatParser {
         return result
     }
 
+    private val ALL_CAPS_TAG_REGEX = Regex("\\s*\\([A-Z\\s]+\\)")
+    private val LEMMA_ALIASES = mapOf(
+        "ειπον" to "λεγω",
+        "γιγνομαι" to "γινομαι",
+        "γιγνωσκω" to "γινωσκω",
+        "ουτωσ" to "ουτω",
+        "οιδα" to "ειδω",
+        "δαυιδ" to "δαυειδ"
+    )
+
+    private fun normalizeGreekKey(raw: String): String {
+        return stripGreekDiacritics(raw)
+            .replace('ς', 'σ')
+            .trim('·', '.', ',', ';', '¶', '[', ']', '(', ')', 'ʼ', '\'', '"', ' ')
+    }
+
+    fun cleanNtGlossText(raw: String): String {
+        return raw.trim()
+            .replace("[[", "")
+            .replace("]]", "")
+            .removePrefix("--")
+            .removeSuffix("--")
+            .trim()
+    }
+
+    fun cleanPrimaryTbesgGloss(rawGl: String): String {
+        var s = rawGl.trim()
+        if (s.isEmpty() || s.equals("sin dato", ignoreCase = true)) return s
+        s = s.replace(ALL_CAPS_TAG_REGEX, "")
+        s = s.substringBefore(':').substringBefore(';').trim('/')
+        if ('/' in s) {
+            s = s.split('/').firstOrNull { it.isNotBlank() }.orEmpty()
+        }
+        return s.trim().ifEmpty { rawGl.trim() }
+    }
+
+    fun resolveWordGloss(
+        w: CompactWord,
+        tbesgEntry: TbesgAllEntry?,
+        ntGlossMap: NtGlossMap?
+    ): Pair<String, Boolean> {
+        val rawNt = w.g?.let { cleanNtGlossText(it) }
+        if (!rawNt.isNullOrEmpty()) {
+            return rawNt to false
+        }
+        if (ntGlossMap != null) {
+            val nf = normalizeGreekKey(w.f)
+            val nl = normalizeGreekKey(w.l).let { LEMMA_ALIASES[it] ?: it }
+            if (nf.isNotEmpty() && nl.isNotEmpty()) {
+                ntGlossMap.fl["$nf|$nl"]?.let { return it to false }
+            }
+            if (!w.m.startsWith("V") && nl.isNotEmpty()) {
+                ntGlossMap.l[nl]?.let { return it to false }
+            }
+        }
+        if (tbesgEntry != null) {
+            val primaryEn = cleanPrimaryTbesgGloss(tbesgEntry.gl)
+            if (primaryEn.isNotBlank()) {
+                return primaryEn to true
+            }
+        }
+        return "sin dato" to false
+    }
+
     fun buildVerseWordDataList(
         book: BookCorpus,
         chapterKey: String,
         verse: CompactVerse,
         tbesgAll: TbesgAll?,
-        occurrenceIndex: Map<String, BookLemmaOccurrence>?
+        occurrenceIndex: Map<String, BookLemmaOccurrence>?,
+        ntGlossMap: NtGlossMap? = null
     ): List<WordData> {
         return verse.w.mapIndexed { idx, w ->
             compactWordToWordData(
@@ -486,7 +553,8 @@ object CcatParser {
                 verseKey = verse.v,
                 index = idx,
                 tbesgAll = tbesgAll,
-                occurrenceIndex = occurrenceIndex
+                occurrenceIndex = occurrenceIndex,
+                ntGlossMap = ntGlossMap
             )
         }
     }
@@ -498,7 +566,8 @@ object CcatParser {
         verseKey: String,
         index: Int,
         tbesgAll: TbesgAll?,
-        occurrenceIndex: Map<String, BookLemmaOccurrence>? = null
+        occurrenceIndex: Map<String, BookLemmaOccurrence>? = null,
+        ntGlossMap: NtGlossMap? = null
     ): WordData {
         val morphAnalysisEs = decodeCcatMorphToSpanish(w.m)
         val strongsId = w.s?.takeIf { it.isNotEmpty() }
@@ -575,11 +644,7 @@ object CcatParser {
             }
 
         val isLoaded = w.l.lowercase() in LOADED_LEMMAS || stripGreekDiacritics(w.l) in LOADED_LEMMAS
-        val glossEs = when {
-            !w.g.isNullOrEmpty() -> w.g
-            tbesgEntry != null -> "[TBESG: ${tbesgEntry.gl}]"
-            else -> "sin dato"
-        }
+        val (glossEs, needsTranslation) = resolveWordGloss(w, tbesgEntry, ntGlossMap)
 
         return WordData(
             id = "${book.id}:$chapterKey:$verseKey:${index + 1}",
@@ -599,6 +664,7 @@ object CcatParser {
                 "Lema base: ${w.l} · análisis: $morphAnalysisEs"
             },
             glossEs = glossEs,
+            glossNeedsTranslation = needsTranslation,
             isLoadedTerm = isLoaded,
             loadedTermNote = if (isLoaded) {
                 "Término marcado para control de neutralidad léxica: revisa el rango completo de sentidos en TBESG y TFLSJ antes de fijar una lectura confesional."

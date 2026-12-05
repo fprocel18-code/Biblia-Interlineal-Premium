@@ -333,6 +333,7 @@ private fun SeptuagintaAppShell(
                                     activeBook = uiState.activeBook,
                                     activeBookId = uiState.activeBookId,
                                     tbesgAll = uiState.tbesgAll,
+                                    ntGlossMap = uiState.ntGlossMap,
                                     lemmaIndex = uiState.lemmaIndex,
                                     openStrongsStatus = uiState.openStrongsStatus,
                                     translatedStrongSearchMap = uiState.translatedStrongSearchMap,

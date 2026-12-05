@@ -52,6 +52,7 @@ data class WordData(
     val morphAnalysisEs: String = "",
     val decomposition: String = "",
     val glossEs: String = "",
+    val glossNeedsTranslation: Boolean = false,
     val isLoadedTerm: Boolean = false,
     val loadedTermNote: String? = null,
     val strongsId: String = "",
@@ -166,6 +167,11 @@ data class TbesgAll(
     val byStrongs: Map<String, TbesgAllEntry> = emptyMap(),
     val lemmaToStrongs: Map<String, String> = emptyMap(),
     val looseToStrongs: Map<String, String> = emptyMap()
+)
+
+data class NtGlossMap(
+    val fl: Map<String, String> = emptyMap(),
+    val l: Map<String, String> = emptyMap()
 )
 
 data class TflsjEntry(

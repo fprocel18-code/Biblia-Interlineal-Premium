@@ -11,6 +11,7 @@ import com.example.data.BookCorpus
 import com.example.data.CompactVerse
 import com.example.data.CorpusRepository
 import com.example.data.LemmaConcordanceEntry
+import com.example.data.NtGlossMap
 import com.example.data.NtTextFilterMode
 import com.example.data.OpenStrongsRepository
 import com.example.data.OpenStrongsStatus
@@ -69,6 +70,7 @@ data class MainUiState(
     val activeCorpusWords: List<WordData> = emptyList(),
     val loadingBook: Boolean = true,
     val tbesgAll: TbesgAll? = null,
+    val ntGlossMap: NtGlossMap? = null,
     val lemmaIndex: List<LemmaConcordanceEntry>? = null,
     val corpusError: String? = null,
     val selectedWord: WordData? = null,
@@ -151,9 +153,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     syncOpenStrongsInBackground()
                 }
 
-                // Stage 2: TBESG lexicon
+                // Stage 2: TBESG lexicon & NT clean Spanish gloss index
                 val tbesg = repository.loadTbesgAll()
-                _uiState.update { it.copy(tbesgAll = tbesg) }
+                val ntGlossMap = repository.loadNtGlossMap()
+                _uiState.update { it.copy(tbesgAll = tbesg, ntGlossMap = ntGlossMap) }
 
                 // Stage 3: Default book (Genesis) or rebuild already-selected book now that TBESG is loaded
                 if (_uiState.value.activeBook == null && loadBookJob?.isActive != true) {
@@ -270,6 +273,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val chKey = stateSnapshot.activeChapterKey
         val vKey = stateSnapshot.activeVerseKey
         val tbesg = stateSnapshot.tbesgAll
+        val ntGlossMap = stateSnapshot.ntGlossMap
 
         verseBuildJob?.cancel()
         verseBuildJob = viewModelScope.launch(Dispatchers.Default) {
@@ -284,7 +288,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 chapterKey = chObj.c,
                 verse = vsObj,
                 tbesgAll = tbesg,
-                occurrenceIndex = occ
+                occurrenceIndex = occ,
+                ntGlossMap = ntGlossMap
             )
             _uiState.update { current ->
                 if (current.activeBook?.id == book.id &&
@@ -298,8 +303,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
             if (_uiState.value.autoTranslateStepBible) {
                 val glossesToTranslate = words
-                    .filter { it.glossEs.startsWith("[TBESG:") }
-                    .map { it.lexiconTBESG.briefEnglishGloss }
+                    .filter { it.glossNeedsTranslation }
+                    .map { it.glossEs }
                 translateSearchGlosses(glossesToTranslate)
             }
         }
@@ -433,8 +438,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
             val verseGlosses = _uiState.value.activeCorpusWords
-                .filter { it.glossEs.startsWith("[TBESG:") }
-                .map { it.lexiconTBESG.briefEnglishGloss }
+                .filter { it.glossNeedsTranslation }
+                .map { it.glossEs }
             translateSearchGlosses(verseGlosses)
         }
     }
