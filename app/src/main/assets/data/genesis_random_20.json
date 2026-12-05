@@ -1,0 +1,4462 @@
+[
+  {
+    "refGreek": "Gn 3:1",
+    "refSpanish": "3:1",
+    "tvtmsNote": "TVTMS: Correspondencia 1:1 entre texto griego (LXX) y Biblias en español",
+    "greekText": "ὁ δὲ ὄφις ἦν φρονιμώτατος πάντων τῶν θηρίων τῶν ἐπὶ τῆς γῆς ὧν ἐποίησεν κύριος ὁ θεός καὶ εἶπεν ὁ ὄφις τῇ γυναικί τί ὅτι εἶπεν ὁ θεός οὐ μὴ φάγητε ἀπὸ παντὸς ξύλου τοῦ ἐν τῷ παραδείσῳ",
+    "wordCount": 38,
+    "words": [
+      {
+        "form": "ὁ",
+        "beta": "O(",
+        "translit": "ho",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  NSM"
+      },
+      {
+        "form": "δὲ",
+        "beta": "DE\\",
+        "translit": "de",
+        "lemma": "δέ",
+        "ccatRoot": "δέ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "X"
+      },
+      {
+        "form": "ὄφις",
+        "beta": "O)/FIS",
+        "translit": "ophis",
+        "lemma": "ὄφις",
+        "ccatRoot": "ὄφις",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N3I NSM"
+      },
+      {
+        "form": "ἦν",
+        "beta": "H)=N",
+        "translit": "ēn",
+        "lemma": "εἰμί",
+        "ccatRoot": "εἰμί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "V9  IAI3S"
+      },
+      {
+        "form": "φρονιμώτατος",
+        "beta": "FRONIMW/TATOS",
+        "translit": "phronimōtatos",
+        "lemma": "φρόνιμος",
+        "ccatRoot": "φρόνιμος",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "A1B NSMS"
+      },
+      {
+        "form": "πάντων",
+        "beta": "PA/NTWN",
+        "translit": "pantōn",
+        "lemma": "πᾶς",
+        "ccatRoot": "πᾶς",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "A3  GPN"
+      },
+      {
+        "form": "τῶν",
+        "beta": "TW=N",
+        "translit": "tōn",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  GPN"
+      },
+      {
+        "form": "θηρίων",
+        "beta": "QHRI/WN",
+        "translit": "thēriōn",
+        "lemma": "θηρίον",
+        "ccatRoot": "θηρίον",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N2N GPN"
+      },
+      {
+        "form": "τῶν",
+        "beta": "TW=N",
+        "translit": "tōn",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  GPN"
+      },
+      {
+        "form": "ἐπὶ",
+        "beta": "E)PI\\",
+        "translit": "epi",
+        "lemma": "ἐπί",
+        "ccatRoot": "ἐπί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "τῆς",
+        "beta": "TH=S",
+        "translit": "tēs",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  GSF"
+      },
+      {
+        "form": "γῆς",
+        "beta": "GH=S",
+        "translit": "gēs",
+        "lemma": "γῆ",
+        "ccatRoot": "γῆ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N1  GSF"
+      },
+      {
+        "form": "ὧν",
+        "beta": "W(=N",
+        "translit": "hōn",
+        "lemma": "ὅς",
+        "ccatRoot": "ὅς",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RR  GPN"
+      },
+      {
+        "form": "ἐποίησεν",
+        "beta": "E)POI/HSEN",
+        "translit": "epoiēsen",
+        "lemma": "ποιέω",
+        "ccatRoot": "ποιέω",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "VAI AAI3S"
+      },
+      {
+        "form": "κύριος",
+        "beta": "KU/RIOS",
+        "translit": "kurios",
+        "lemma": "κύριος",
+        "ccatRoot": "κύριος",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N2  NSM"
+      },
+      {
+        "form": "ὁ",
+        "beta": "O(",
+        "translit": "ho",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  NSM"
+      },
+      {
+        "form": "θεός",
+        "beta": "QEO/S",
+        "translit": "theos",
+        "lemma": "θεός",
+        "ccatRoot": "θεός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N2  NSM"
+      },
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "εἶπεν",
+        "beta": "EI)=PEN",
+        "translit": "eipen",
+        "lemma": "εἶπον",
+        "ccatRoot": "εἶπον",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "VBI AAI3S"
+      },
+      {
+        "form": "ὁ",
+        "beta": "O(",
+        "translit": "ho",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  NSM"
+      },
+      {
+        "form": "ὄφις",
+        "beta": "O)/FIS",
+        "translit": "ophis",
+        "lemma": "ὄφις",
+        "ccatRoot": "ὄφις",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N3I NSM"
+      },
+      {
+        "form": "τῇ",
+        "beta": "TH=|",
+        "translit": "tēi",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  DSF"
+      },
+      {
+        "form": "γυναικί",
+        "beta": "GUNAIKI/",
+        "translit": "gunaiki",
+        "lemma": "γυνή",
+        "ccatRoot": "γυνή",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N3K DSF"
+      },
+      {
+        "form": "τί",
+        "beta": "TI/",
+        "translit": "ti",
+        "lemma": "τίς",
+        "ccatRoot": "τίς",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RI  ASN"
+      },
+      {
+        "form": "ὅτι",
+        "beta": "O(/TI",
+        "translit": "hoti",
+        "lemma": "ὅτι",
+        "ccatRoot": "ὅτι",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "εἶπεν",
+        "beta": "EI)=PEN",
+        "translit": "eipen",
+        "lemma": "εἶπον",
+        "ccatRoot": "εἶπον",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "VBI AAI3S"
+      },
+      {
+        "form": "ὁ",
+        "beta": "O(",
+        "translit": "ho",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  NSM"
+      },
+      {
+        "form": "θεός",
+        "beta": "QEO/S",
+        "translit": "theos",
+        "lemma": "θεός",
+        "ccatRoot": "θεός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N2  NSM"
+      },
+      {
+        "form": "οὐ",
+        "beta": "OU)",
+        "translit": "ou",
+        "lemma": "οὐ",
+        "ccatRoot": "οὐ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "D"
+      },
+      {
+        "form": "μὴ",
+        "beta": "MH\\",
+        "translit": "mē",
+        "lemma": "μή",
+        "ccatRoot": "μή",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "D"
+      },
+      {
+        "form": "φάγητε",
+        "beta": "FA/GHTE",
+        "translit": "phagēte",
+        "lemma": "ἐσθίω",
+        "ccatRoot": "ἐσθίω",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "VB  AAS2P"
+      },
+      {
+        "form": "ἀπὸ",
+        "beta": "A)PO\\",
+        "translit": "apo",
+        "lemma": "ἀπό",
+        "ccatRoot": "ἀπό",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "παντὸς",
+        "beta": "PANTO\\S",
+        "translit": "pantos",
+        "lemma": "πᾶς",
+        "ccatRoot": "πᾶς",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "A3  GSN"
+      },
+      {
+        "form": "ξύλου",
+        "beta": "CU/LOU",
+        "translit": "xulou",
+        "lemma": "ξύλον",
+        "ccatRoot": "ξύλον",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N2N GSN"
+      },
+      {
+        "form": "τοῦ",
+        "beta": "TOU=",
+        "translit": "tou",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  GSN"
+      },
+      {
+        "form": "ἐν",
+        "beta": "E)N",
+        "translit": "en",
+        "lemma": "ἐν",
+        "ccatRoot": "ἐν",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "τῷ",
+        "beta": "TW=|",
+        "translit": "tōi",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  DSM"
+      },
+      {
+        "form": "παραδείσῳ",
+        "beta": "PARADEI/SW|",
+        "translit": "paradeisōi",
+        "lemma": "παράδεισος",
+        "ccatRoot": "παράδεισος",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N2  DSM"
+      }
+    ]
+  },
+  {
+    "refGreek": "Gn 3:11",
+    "refSpanish": "3:11",
+    "tvtmsNote": "TVTMS: Correspondencia 1:1 entre texto griego (LXX) y Biblias en español",
+    "greekText": "καὶ εἶπεν αὐτῷ τίς ἀνήγγειλέν σοι ὅτι γυμνὸς εἶ μὴ ἀπὸ τοῦ ξύλου οὗ ἐνετειλάμην σοι τούτου μόνου μὴ φαγεῖν ἀπʼ αὐτοῦ ἔφαγες",
+    "wordCount": 23,
+    "words": [
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "εἶπεν",
+        "beta": "EI)=PEN",
+        "translit": "eipen",
+        "lemma": "εἶπον",
+        "ccatRoot": "εἶπον",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "VBI AAI3S"
+      },
+      {
+        "form": "αὐτῷ",
+        "beta": "AU)TW=|",
+        "translit": "autōi",
+        "lemma": "αὐτός",
+        "ccatRoot": "αὐτός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RD  DSM"
+      },
+      {
+        "form": "τίς",
+        "beta": "TI/S",
+        "translit": "tis",
+        "lemma": "τίς",
+        "ccatRoot": "τίς",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RI  NSM"
+      },
+      {
+        "form": "ἀνήγγειλέν",
+        "beta": "A)NH/GGEILE/N",
+        "translit": "anēngeilen",
+        "lemma": "ἀναγγέλλω",
+        "ccatRoot": "ἀγγέλλω",
+        "ccatPrefix": "ἀνα",
+        "prefixReconstructed": true,
+        "morph": "VAI AAI3S"
+      },
+      {
+        "form": "σοι",
+        "beta": "SOI",
+        "translit": "soi",
+        "lemma": "σύ",
+        "ccatRoot": "σύ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RP  DS"
+      },
+      {
+        "form": "ὅτι",
+        "beta": "O(/TI",
+        "translit": "hoti",
+        "lemma": "ὅτι",
+        "ccatRoot": "ὅτι",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "γυμνὸς",
+        "beta": "GUMNO\\S",
+        "translit": "gumnos",
+        "lemma": "γυμνός",
+        "ccatRoot": "γυμνός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "A1  NSM"
+      },
+      {
+        "form": "εἶ",
+        "beta": "EI)=",
+        "translit": "ei",
+        "lemma": "εἰμί",
+        "ccatRoot": "εἰμί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "V9  PAI2S"
+      },
+      {
+        "form": "μὴ",
+        "beta": "MH\\",
+        "translit": "mē",
+        "lemma": "μή",
+        "ccatRoot": "μή",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "D"
+      },
+      {
+        "form": "ἀπὸ",
+        "beta": "A)PO\\",
+        "translit": "apo",
+        "lemma": "ἀπό",
+        "ccatRoot": "ἀπό",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "τοῦ",
+        "beta": "TOU=",
+        "translit": "tou",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  GSN"
+      },
+      {
+        "form": "ξύλου",
+        "beta": "CU/LOU",
+        "translit": "xulou",
+        "lemma": "ξύλον",
+        "ccatRoot": "ξύλον",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N2N GSN"
+      },
+      {
+        "form": "οὗ",
+        "beta": "OU(=",
+        "translit": "hou",
+        "lemma": "ὅς",
+        "ccatRoot": "ὅς",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RR  GSN"
+      },
+      {
+        "form": "ἐνετειλάμην",
+        "beta": "E)NETEILA/MHN",
+        "translit": "eneteilamēn",
+        "lemma": "ἐντέλλομαι",
+        "ccatRoot": "τέλλομαι",
+        "ccatPrefix": "ἐν",
+        "prefixReconstructed": true,
+        "morph": "VAI AMI1S"
+      },
+      {
+        "form": "σοι",
+        "beta": "SOI",
+        "translit": "soi",
+        "lemma": "σύ",
+        "ccatRoot": "σύ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RP  DS"
+      },
+      {
+        "form": "τούτου",
+        "beta": "TOU/TOU",
+        "translit": "toutou",
+        "lemma": "οὗτος",
+        "ccatRoot": "οὗτος",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RD  GSM"
+      },
+      {
+        "form": "μόνου",
+        "beta": "MO/NOU",
+        "translit": "monou",
+        "lemma": "μόνος",
+        "ccatRoot": "μόνος",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "A1  GSM"
+      },
+      {
+        "form": "μὴ",
+        "beta": "MH\\",
+        "translit": "mē",
+        "lemma": "μή",
+        "ccatRoot": "μή",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "D"
+      },
+      {
+        "form": "φαγεῖν",
+        "beta": "FAGEI=N",
+        "translit": "phagein",
+        "lemma": "ἐσθίω",
+        "ccatRoot": "ἐσθίω",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "VB  AAN"
+      },
+      {
+        "form": "ἀπʼ",
+        "beta": "A)P'",
+        "translit": "ap'",
+        "lemma": "ἀπό",
+        "ccatRoot": "ἀπό",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "αὐτοῦ",
+        "beta": "AU)TOU=",
+        "translit": "autou",
+        "lemma": "αὐτός",
+        "ccatRoot": "αὐτός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RD  GSN"
+      },
+      {
+        "form": "ἔφαγες",
+        "beta": "E)/FAGES",
+        "translit": "ephages",
+        "lemma": "ἐσθίω",
+        "ccatRoot": "ἐσθίω",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "VBI AAI2S"
+      }
+    ]
+  },
+  {
+    "refGreek": "Gn 3:15",
+    "refSpanish": "3:15",
+    "tvtmsNote": "TVTMS: Correspondencia 1:1 entre texto griego (LXX) y Biblias en español",
+    "greekText": "καὶ ἔχθραν θήσω ἀνὰ μέσον σου καὶ ἀνὰ μέσον τῆς γυναικὸς καὶ ἀνὰ μέσον τοῦ σπέρματός σου καὶ ἀνὰ μέσον τοῦ σπέρματος αὐτῆς αὐτός σου τηρήσει κεφαλήν καὶ σὺ τηρήσεις αὐτοῦ πτέρναν",
+    "wordCount": 32,
+    "words": [
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "ἔχθραν",
+        "beta": "E)/XQRAN",
+        "translit": "echthran",
+        "lemma": "ἔχρα",
+        "ccatRoot": "ἔχρα",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N1A ASF"
+      },
+      {
+        "form": "θήσω",
+        "beta": "QH/SW",
+        "translit": "thēsō",
+        "lemma": "τίθημι",
+        "ccatRoot": "τίθημι",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "VF  FAI1S"
+      },
+      {
+        "form": "ἀνὰ",
+        "beta": "A)NA\\",
+        "translit": "ana",
+        "lemma": "ἀνά",
+        "ccatRoot": "ἀνά",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "μέσον",
+        "beta": "ME/SON",
+        "translit": "meson",
+        "lemma": "μέσος",
+        "ccatRoot": "μέσος",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "A1  ASN"
+      },
+      {
+        "form": "σου",
+        "beta": "SOU",
+        "translit": "sou",
+        "lemma": "σύ",
+        "ccatRoot": "σύ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RP  GS"
+      },
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "ἀνὰ",
+        "beta": "A)NA\\",
+        "translit": "ana",
+        "lemma": "ἀνά",
+        "ccatRoot": "ἀνά",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "μέσον",
+        "beta": "ME/SON",
+        "translit": "meson",
+        "lemma": "μέσος",
+        "ccatRoot": "μέσος",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "A1  ASM"
+      },
+      {
+        "form": "τῆς",
+        "beta": "TH=S",
+        "translit": "tēs",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  GSF"
+      },
+      {
+        "form": "γυναικὸς",
+        "beta": "GUNAIKO\\S",
+        "translit": "gunaikos",
+        "lemma": "γυνή",
+        "ccatRoot": "γυνή",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N3K GSF"
+      },
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "ἀνὰ",
+        "beta": "A)NA\\",
+        "translit": "ana",
+        "lemma": "ἀνά",
+        "ccatRoot": "ἀνά",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "μέσον",
+        "beta": "ME/SON",
+        "translit": "meson",
+        "lemma": "μέσος",
+        "ccatRoot": "μέσος",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "A1  ASM"
+      },
+      {
+        "form": "τοῦ",
+        "beta": "TOU=",
+        "translit": "tou",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  GSN"
+      },
+      {
+        "form": "σπέρματός",
+        "beta": "SPE/RMATO/S",
+        "translit": "spermatos",
+        "lemma": "σπέρμα",
+        "ccatRoot": "σπέρμα",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N3M GSN"
+      },
+      {
+        "form": "σου",
+        "beta": "SOU",
+        "translit": "sou",
+        "lemma": "σύ",
+        "ccatRoot": "σύ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RP  GS"
+      },
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "ἀνὰ",
+        "beta": "A)NA\\",
+        "translit": "ana",
+        "lemma": "ἀνά",
+        "ccatRoot": "ἀνά",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "μέσον",
+        "beta": "ME/SON",
+        "translit": "meson",
+        "lemma": "μέσος",
+        "ccatRoot": "μέσος",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "A1  ASM"
+      },
+      {
+        "form": "τοῦ",
+        "beta": "TOU=",
+        "translit": "tou",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  GSN"
+      },
+      {
+        "form": "σπέρματος",
+        "beta": "SPE/RMATOS",
+        "translit": "spermatos",
+        "lemma": "σπέρμα",
+        "ccatRoot": "σπέρμα",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N3M GSN"
+      },
+      {
+        "form": "αὐτῆς",
+        "beta": "AU)TH=S",
+        "translit": "autēs",
+        "lemma": "αὐτός",
+        "ccatRoot": "αὐτός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RD  GSF"
+      },
+      {
+        "form": "αὐτός",
+        "beta": "AU)TO/S",
+        "translit": "autos",
+        "lemma": "αὐτός",
+        "ccatRoot": "αὐτός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RD  NSM"
+      },
+      {
+        "form": "σου",
+        "beta": "SOU",
+        "translit": "sou",
+        "lemma": "σύ",
+        "ccatRoot": "σύ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RP  GS"
+      },
+      {
+        "form": "τηρήσει",
+        "beta": "THRH/SEI",
+        "translit": "tērēsei",
+        "lemma": "τηρέω",
+        "ccatRoot": "τηρέω",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "VF  FAI3S"
+      },
+      {
+        "form": "κεφαλήν",
+        "beta": "KEFALH/N",
+        "translit": "kephalēn",
+        "lemma": "κεφαλή",
+        "ccatRoot": "κεφαλή",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N1  ASF"
+      },
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "σὺ",
+        "beta": "SU\\",
+        "translit": "su",
+        "lemma": "σύ",
+        "ccatRoot": "σύ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RP  NS"
+      },
+      {
+        "form": "τηρήσεις",
+        "beta": "THRH/SEIS",
+        "translit": "tērēseis",
+        "lemma": "τηρέω",
+        "ccatRoot": "τηρέω",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "VF  FAI2S"
+      },
+      {
+        "form": "αὐτοῦ",
+        "beta": "AU)TOU=",
+        "translit": "autou",
+        "lemma": "αὐτός",
+        "ccatRoot": "αὐτός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RD  GSM"
+      },
+      {
+        "form": "πτέρναν",
+        "beta": "PTE/RNAN",
+        "translit": "pternan",
+        "lemma": "πτέρνα",
+        "ccatRoot": "πτέρνα",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N1S ASF"
+      }
+    ]
+  },
+  {
+    "refGreek": "Gn 7:24",
+    "refSpanish": "7:24",
+    "tvtmsNote": "TVTMS: Correspondencia 1:1 entre texto griego (LXX) y Biblias en español",
+    "greekText": "καὶ ὑψώθη τὸ ὕδωρ ἐπὶ τῆς γῆς ἡμέρας ἑκατὸν πεντήκοντα",
+    "wordCount": 10,
+    "words": [
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "ὑψώθη",
+        "beta": "U(YW/QH",
+        "translit": "hupsōthē",
+        "lemma": "ὑψόω",
+        "ccatRoot": "ὑψόω",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "VCI API3S"
+      },
+      {
+        "form": "τὸ",
+        "beta": "TO\\",
+        "translit": "to",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  NSN"
+      },
+      {
+        "form": "ὕδωρ",
+        "beta": "U(/DWR",
+        "translit": "hudōr",
+        "lemma": "ὕδωρ",
+        "ccatRoot": "ὕδωρ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N3  NSN"
+      },
+      {
+        "form": "ἐπὶ",
+        "beta": "E)PI\\",
+        "translit": "epi",
+        "lemma": "ἐπί",
+        "ccatRoot": "ἐπί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "τῆς",
+        "beta": "TH=S",
+        "translit": "tēs",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  GSF"
+      },
+      {
+        "form": "γῆς",
+        "beta": "GH=S",
+        "translit": "gēs",
+        "lemma": "γῆ",
+        "ccatRoot": "γῆ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N1  GSF"
+      },
+      {
+        "form": "ἡμέρας",
+        "beta": "H(ME/RAS",
+        "translit": "hēmeras",
+        "lemma": "ἡμέρα",
+        "ccatRoot": "ἡμέρα",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N1A APF"
+      },
+      {
+        "form": "ἑκατὸν",
+        "beta": "E(KATO\\N",
+        "translit": "hekaton",
+        "lemma": "ἑκατόν",
+        "ccatRoot": "ἑκατόν",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "M"
+      },
+      {
+        "form": "πεντήκοντα",
+        "beta": "PENTH/KONTA",
+        "translit": "pentēkonta",
+        "lemma": "πεντήκοντα",
+        "ccatRoot": "πεντήκοντα",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "M"
+      }
+    ]
+  },
+  {
+    "refGreek": "Gn 8:13",
+    "refSpanish": "8:13",
+    "tvtmsNote": "TVTMS: Correspondencia 1:1 entre texto griego (LXX) y Biblias en español",
+    "greekText": "καὶ ἐγένετο ἐν τῷ ἑνὶ καὶ ἑξακοσιοστῷ ἔτει ἐν τῇ ζωῇ τοῦ Νωε τοῦ πρώτου μηνός μιᾷ τοῦ μηνός ἐξέλιπεν τὸ ὕδωρ ἀπὸ τῆς γῆς καὶ ἀπεκάλυψεν Νωε τὴν στέγην τῆς κιβωτοῦ ἣν ἐποίησεν καὶ εἶδεν ὅτι ἐξέλιπεν τὸ ὕδωρ ἀπὸ προσώπου τῆς γῆς",
+    "wordCount": 44,
+    "words": [
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "ἐγένετο",
+        "beta": "E)GE/NETO",
+        "translit": "egeneto",
+        "lemma": "γίγνομαι",
+        "ccatRoot": "γίγνομαι",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "VBI AMI3S"
+      },
+      {
+        "form": "ἐν",
+        "beta": "E)N",
+        "translit": "en",
+        "lemma": "ἐν",
+        "ccatRoot": "ἐν",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "τῷ",
+        "beta": "TW=|",
+        "translit": "tōi",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  DSM"
+      },
+      {
+        "form": "ἑνὶ",
+        "beta": "E(NI\\",
+        "translit": "heni",
+        "lemma": "εἷς",
+        "ccatRoot": "εἷς",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "A3  DSM"
+      },
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "ἑξακοσιοστῷ",
+        "beta": "E(CAKOSIOSTW=|",
+        "translit": "hexakosiostōi",
+        "lemma": "ἑξακοσιοστός",
+        "ccatRoot": "ἑξακοσιοστός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "A1  DSN"
+      },
+      {
+        "form": "ἔτει",
+        "beta": "E)/TEI",
+        "translit": "etei",
+        "lemma": "ἔτος",
+        "ccatRoot": "ἔτος",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N3E DSN"
+      },
+      {
+        "form": "ἐν",
+        "beta": "E)N",
+        "translit": "en",
+        "lemma": "ἐν",
+        "ccatRoot": "ἐν",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "τῇ",
+        "beta": "TH=|",
+        "translit": "tēi",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  DSF"
+      },
+      {
+        "form": "ζωῇ",
+        "beta": "ZWH=|",
+        "translit": "zōēi",
+        "lemma": "ζωή",
+        "ccatRoot": "ζωή",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N1  DSF"
+      },
+      {
+        "form": "τοῦ",
+        "beta": "TOU=",
+        "translit": "tou",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  GSM"
+      },
+      {
+        "form": "Νωε",
+        "beta": "*NWE",
+        "translit": "Nōe",
+        "lemma": "Νωε",
+        "ccatRoot": "Νωε",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N   GSM"
+      },
+      {
+        "form": "τοῦ",
+        "beta": "TOU=",
+        "translit": "tou",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  GSM"
+      },
+      {
+        "form": "πρώτου",
+        "beta": "PRW/TOU",
+        "translit": "prōtou",
+        "lemma": "πρῶτος",
+        "ccatRoot": "πρῶτος",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "A1  GSMS"
+      },
+      {
+        "form": "μηνός",
+        "beta": "MHNO/S",
+        "translit": "mēnos",
+        "lemma": "μήν",
+        "ccatRoot": "μήν",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N3  GSM"
+      },
+      {
+        "form": "μιᾷ",
+        "beta": "MIA=|",
+        "translit": "miai",
+        "lemma": "εἷς",
+        "ccatRoot": "εἷς",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "A1A DSF"
+      },
+      {
+        "form": "τοῦ",
+        "beta": "TOU=",
+        "translit": "tou",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  GSM"
+      },
+      {
+        "form": "μηνός",
+        "beta": "MHNO/S",
+        "translit": "mēnos",
+        "lemma": "μήν",
+        "ccatRoot": "μήν",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N3  GSM"
+      },
+      {
+        "form": "ἐξέλιπεν",
+        "beta": "E)CE/LIPEN",
+        "translit": "exelipen",
+        "lemma": "ἐκλείπω",
+        "ccatRoot": "λείπω",
+        "ccatPrefix": "ἐκ",
+        "prefixReconstructed": true,
+        "morph": "VBI AAI3S"
+      },
+      {
+        "form": "τὸ",
+        "beta": "TO\\",
+        "translit": "to",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  NSN"
+      },
+      {
+        "form": "ὕδωρ",
+        "beta": "U(/DWR",
+        "translit": "hudōr",
+        "lemma": "ὕδωρ",
+        "ccatRoot": "ὕδωρ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N3  NSN"
+      },
+      {
+        "form": "ἀπὸ",
+        "beta": "A)PO\\",
+        "translit": "apo",
+        "lemma": "ἀπό",
+        "ccatRoot": "ἀπό",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "τῆς",
+        "beta": "TH=S",
+        "translit": "tēs",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  GSF"
+      },
+      {
+        "form": "γῆς",
+        "beta": "GH=S",
+        "translit": "gēs",
+        "lemma": "γῆ",
+        "ccatRoot": "γῆ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N1  GSF"
+      },
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "ἀπεκάλυψεν",
+        "beta": "A)PEKA/LUYEN",
+        "translit": "apekalupsen",
+        "lemma": "ἀποκαλύπτω",
+        "ccatRoot": "καλύπτω",
+        "ccatPrefix": "ἀπο",
+        "prefixReconstructed": true,
+        "morph": "VAI AAI3S"
+      },
+      {
+        "form": "Νωε",
+        "beta": "*NWE",
+        "translit": "Nōe",
+        "lemma": "Νωε",
+        "ccatRoot": "Νωε",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N   NSM"
+      },
+      {
+        "form": "τὴν",
+        "beta": "TH\\N",
+        "translit": "tēn",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  ASF"
+      },
+      {
+        "form": "στέγην",
+        "beta": "STE/GHN",
+        "translit": "stegēn",
+        "lemma": "στέγη",
+        "ccatRoot": "στέγη",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N1  ASF"
+      },
+      {
+        "form": "τῆς",
+        "beta": "TH=S",
+        "translit": "tēs",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  GSF"
+      },
+      {
+        "form": "κιβωτοῦ",
+        "beta": "KIBWTOU=",
+        "translit": "kibōtou",
+        "lemma": "κιβωτός",
+        "ccatRoot": "κιβωτός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N2  GSF"
+      },
+      {
+        "form": "ἣν",
+        "beta": "H(\\N",
+        "translit": "hēn",
+        "lemma": "ὅς",
+        "ccatRoot": "ὅς",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RR  ASF"
+      },
+      {
+        "form": "ἐποίησεν",
+        "beta": "E)POI/HSEN",
+        "translit": "epoiēsen",
+        "lemma": "ποιέω",
+        "ccatRoot": "ποιέω",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "VAI AAI3S"
+      },
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "εἶδεν",
+        "beta": "EI)=DEN",
+        "translit": "eiden",
+        "lemma": "ὁράω",
+        "ccatRoot": "ὁράω",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "VBI AAI3S"
+      },
+      {
+        "form": "ὅτι",
+        "beta": "O(/TI",
+        "translit": "hoti",
+        "lemma": "ὅτι",
+        "ccatRoot": "ὅτι",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "ἐξέλιπεν",
+        "beta": "E)CE/LIPEN",
+        "translit": "exelipen",
+        "lemma": "ἐκλείπω",
+        "ccatRoot": "λείπω",
+        "ccatPrefix": "ἐκ",
+        "prefixReconstructed": true,
+        "morph": "VBI AAI3S"
+      },
+      {
+        "form": "τὸ",
+        "beta": "TO\\",
+        "translit": "to",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  NSN"
+      },
+      {
+        "form": "ὕδωρ",
+        "beta": "U(/DWR",
+        "translit": "hudōr",
+        "lemma": "ὕδωρ",
+        "ccatRoot": "ὕδωρ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N3  NSN"
+      },
+      {
+        "form": "ἀπὸ",
+        "beta": "A)PO\\",
+        "translit": "apo",
+        "lemma": "ἀπό",
+        "ccatRoot": "ἀπό",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "προσώπου",
+        "beta": "PROSW/POU",
+        "translit": "prosōpou",
+        "lemma": "πρόσωπον",
+        "ccatRoot": "πρόσωπον",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N2N GSN"
+      },
+      {
+        "form": "τῆς",
+        "beta": "TH=S",
+        "translit": "tēs",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  GSF"
+      },
+      {
+        "form": "γῆς",
+        "beta": "GH=S",
+        "translit": "gēs",
+        "lemma": "γῆ",
+        "ccatRoot": "γῆ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N1  GSF"
+      }
+    ]
+  },
+  {
+    "refGreek": "Gn 9:9",
+    "refSpanish": "9:9",
+    "tvtmsNote": "TVTMS: Correspondencia 1:1 entre texto griego (LXX) y Biblias en español",
+    "greekText": "ἐγὼ ἰδοὺ ἀνίστημι τὴν διαθήκην μου ὑμῖν καὶ τῷ σπέρματι ὑμῶν μεθʼ ὑμᾶς",
+    "wordCount": 13,
+    "words": [
+      {
+        "form": "ἐγὼ",
+        "beta": "E)GW\\",
+        "translit": "egō",
+        "lemma": "ἐγώ",
+        "ccatRoot": "ἐγώ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RP  NS"
+      },
+      {
+        "form": "ἰδοὺ",
+        "beta": "I)DOU\\",
+        "translit": "idou",
+        "lemma": "ἰδού",
+        "ccatRoot": "ἰδού",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "I"
+      },
+      {
+        "form": "ἀνίστημι",
+        "beta": "A)NI/STHMI",
+        "translit": "anistēmi",
+        "lemma": "ἀνίστημι",
+        "ccatRoot": "ἵστημι",
+        "ccatPrefix": "ἀνα",
+        "prefixReconstructed": true,
+        "morph": "V6  PAI1S"
+      },
+      {
+        "form": "τὴν",
+        "beta": "TH\\N",
+        "translit": "tēn",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  ASF"
+      },
+      {
+        "form": "διαθήκην",
+        "beta": "DIAQH/KHN",
+        "translit": "diathēkēn",
+        "lemma": "διαθήκη",
+        "ccatRoot": "διαθήκη",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N1  ASF"
+      },
+      {
+        "form": "μου",
+        "beta": "MOU",
+        "translit": "mou",
+        "lemma": "ἐγώ",
+        "ccatRoot": "ἐγώ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RP  GS"
+      },
+      {
+        "form": "ὑμῖν",
+        "beta": "U(MI=N",
+        "translit": "humin",
+        "lemma": "σύ",
+        "ccatRoot": "σύ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RP  DP"
+      },
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "τῷ",
+        "beta": "TW=|",
+        "translit": "tōi",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  DSN"
+      },
+      {
+        "form": "σπέρματι",
+        "beta": "SPE/RMATI",
+        "translit": "spermati",
+        "lemma": "σπέρμα",
+        "ccatRoot": "σπέρμα",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N3M DSN"
+      },
+      {
+        "form": "ὑμῶν",
+        "beta": "U(MW=N",
+        "translit": "humōn",
+        "lemma": "σύ",
+        "ccatRoot": "σύ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RP  GP"
+      },
+      {
+        "form": "μεθʼ",
+        "beta": "MEQ'",
+        "translit": "meth'",
+        "lemma": "μετά",
+        "ccatRoot": "μετά",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "ὑμᾶς",
+        "beta": "U(MA=S",
+        "translit": "humas",
+        "lemma": "σύ",
+        "ccatRoot": "σύ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RP  AP"
+      }
+    ]
+  },
+  {
+    "refGreek": "Gn 9:28",
+    "refSpanish": "9:28",
+    "tvtmsNote": "TVTMS: Correspondencia 1:1 entre texto griego (LXX) y Biblias en español",
+    "greekText": "ἔζησεν δὲ Νωε μετὰ τὸν κατακλυσμὸν τριακόσια πεντήκοντα ἔτη",
+    "wordCount": 9,
+    "words": [
+      {
+        "form": "ἔζησεν",
+        "beta": "E)/ZHSEN",
+        "translit": "ezēsen",
+        "lemma": "ζάω",
+        "ccatRoot": "ζάω",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "VAI AAI3S"
+      },
+      {
+        "form": "δὲ",
+        "beta": "DE\\",
+        "translit": "de",
+        "lemma": "δέ",
+        "ccatRoot": "δέ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "X"
+      },
+      {
+        "form": "Νωε",
+        "beta": "*NWE",
+        "translit": "Nōe",
+        "lemma": "Νωε",
+        "ccatRoot": "Νωε",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N   NSM"
+      },
+      {
+        "form": "μετὰ",
+        "beta": "META\\",
+        "translit": "meta",
+        "lemma": "μετά",
+        "ccatRoot": "μετά",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "τὸν",
+        "beta": "TO\\N",
+        "translit": "ton",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  ASM"
+      },
+      {
+        "form": "κατακλυσμὸν",
+        "beta": "KATAKLUSMO\\N",
+        "translit": "kataklusmon",
+        "lemma": "κατακλυσμός",
+        "ccatRoot": "κατακλυσμός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N2  ASM"
+      },
+      {
+        "form": "τριακόσια",
+        "beta": "TRIAKO/SIA",
+        "translit": "triakosia",
+        "lemma": "τριακόσιοι",
+        "ccatRoot": "τριακόσιοι",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "A1A APN"
+      },
+      {
+        "form": "πεντήκοντα",
+        "beta": "PENTH/KONTA",
+        "translit": "pentēkonta",
+        "lemma": "πεντήκοντα",
+        "ccatRoot": "πεντήκοντα",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "M"
+      },
+      {
+        "form": "ἔτη",
+        "beta": "E)/TH",
+        "translit": "etē",
+        "lemma": "ἔτος",
+        "ccatRoot": "ἔτος",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N3E APN"
+      }
+    ]
+  },
+  {
+    "refGreek": "Gn 11:24",
+    "refSpanish": "11:24",
+    "tvtmsNote": "TVTMS: Correspondencia 1:1 entre texto griego (LXX) y Biblias en español",
+    "greekText": "καὶ ἔζησεν Ναχωρ ἔτη ἑβδομήκοντα ἐννέα καὶ ἐγέννησεν τὸν Θαρα",
+    "wordCount": 10,
+    "words": [
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "ἔζησεν",
+        "beta": "E)/ZHSEN",
+        "translit": "ezēsen",
+        "lemma": "ζάω",
+        "ccatRoot": "ζάω",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "VAI AAI3S"
+      },
+      {
+        "form": "Ναχωρ",
+        "beta": "*NAXWR",
+        "translit": "Nachōr",
+        "lemma": "Ναχωρ",
+        "ccatRoot": "Ναχωρ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N   NSM"
+      },
+      {
+        "form": "ἔτη",
+        "beta": "E)/TH",
+        "translit": "etē",
+        "lemma": "ἔτος",
+        "ccatRoot": "ἔτος",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N3E APN"
+      },
+      {
+        "form": "ἑβδομήκοντα",
+        "beta": "E(BDOMH/KONTA",
+        "translit": "hebdomēkonta",
+        "lemma": "ἑβδομήκοντα",
+        "ccatRoot": "ἑβδομήκοντα",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "M"
+      },
+      {
+        "form": "ἐννέα",
+        "beta": "E)NNE/A",
+        "translit": "ennea",
+        "lemma": "ἐννέα",
+        "ccatRoot": "ἐννέα",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "M"
+      },
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "ἐγέννησεν",
+        "beta": "E)GE/NNHSEN",
+        "translit": "egennēsen",
+        "lemma": "γεννάω",
+        "ccatRoot": "γεννάω",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "VAI AAI3S"
+      },
+      {
+        "form": "τὸν",
+        "beta": "TO\\N",
+        "translit": "ton",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  ASM"
+      },
+      {
+        "form": "Θαρα",
+        "beta": "*QARA",
+        "translit": "Thara",
+        "lemma": "Θαρα",
+        "ccatRoot": "Θαρα",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N   ASM"
+      }
+    ]
+  },
+  {
+    "refGreek": "Gn 18:28",
+    "refSpanish": "18:28",
+    "tvtmsNote": "TVTMS: Correspondencia 1:1 entre texto griego (LXX) y Biblias en español",
+    "greekText": "ἐὰν δὲ ἐλαττονωθῶσιν οἱ πεντήκοντα δίκαιοι πέντε ἀπολεῖς ἕνεκεν τῶν πέντε πᾶσαν τὴν πόλιν καὶ εἶπεν οὐ μὴ ἀπολέσω ἐὰν εὕρω ἐκεῖ τεσσαράκοντα πέντε",
+    "wordCount": 24,
+    "words": [
+      {
+        "form": "ἐὰν",
+        "beta": "E)A\\N",
+        "translit": "ean",
+        "lemma": "ἐάν",
+        "ccatRoot": "ἐάν",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "δὲ",
+        "beta": "DE\\",
+        "translit": "de",
+        "lemma": "δέ",
+        "ccatRoot": "δέ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "X"
+      },
+      {
+        "form": "ἐλαττονωθῶσιν",
+        "beta": "E)LATTONWQW=SIN",
+        "translit": "elattonōthōsin",
+        "lemma": "ἐλαττονόω",
+        "ccatRoot": "ἐλαττονόω",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "VC  APS3P"
+      },
+      {
+        "form": "οἱ",
+        "beta": "OI(",
+        "translit": "hoi",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  NPM"
+      },
+      {
+        "form": "πεντήκοντα",
+        "beta": "PENTH/KONTA",
+        "translit": "pentēkonta",
+        "lemma": "πεντήκοντα",
+        "ccatRoot": "πεντήκοντα",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "M"
+      },
+      {
+        "form": "δίκαιοι",
+        "beta": "DI/KAIOI",
+        "translit": "dikaioi",
+        "lemma": "δίκαιος",
+        "ccatRoot": "δίκαιος",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "A1A NPM"
+      },
+      {
+        "form": "πέντε",
+        "beta": "PE/NTE",
+        "translit": "pente",
+        "lemma": "πέντε",
+        "ccatRoot": "πέντε",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "M"
+      },
+      {
+        "form": "ἀπολεῖς",
+        "beta": "A)POLEI=S",
+        "translit": "apoleis",
+        "lemma": "ἀπολλύω",
+        "ccatRoot": "ὀλλύω",
+        "ccatPrefix": "ἀπο",
+        "prefixReconstructed": true,
+        "morph": "VF2 FAI2S"
+      },
+      {
+        "form": "ἕνεκεν",
+        "beta": "E(/NEKEN",
+        "translit": "heneken",
+        "lemma": "ἕνεκεν",
+        "ccatRoot": "ἕνεκεν",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "τῶν",
+        "beta": "TW=N",
+        "translit": "tōn",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  GPM"
+      },
+      {
+        "form": "πέντε",
+        "beta": "PE/NTE",
+        "translit": "pente",
+        "lemma": "πέντε",
+        "ccatRoot": "πέντε",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "M"
+      },
+      {
+        "form": "πᾶσαν",
+        "beta": "PA=SAN",
+        "translit": "pasan",
+        "lemma": "πᾶς",
+        "ccatRoot": "πᾶς",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "A1S ASF"
+      },
+      {
+        "form": "τὴν",
+        "beta": "TH\\N",
+        "translit": "tēn",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  ASF"
+      },
+      {
+        "form": "πόλιν",
+        "beta": "PO/LIN",
+        "translit": "polin",
+        "lemma": "πόλις",
+        "ccatRoot": "πόλις",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N3I ASF"
+      },
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "εἶπεν",
+        "beta": "EI)=PEN",
+        "translit": "eipen",
+        "lemma": "εἶπον",
+        "ccatRoot": "εἶπον",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "VBI AAI3S"
+      },
+      {
+        "form": "οὐ",
+        "beta": "OU)",
+        "translit": "ou",
+        "lemma": "οὐ",
+        "ccatRoot": "οὐ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "D"
+      },
+      {
+        "form": "μὴ",
+        "beta": "MH\\",
+        "translit": "mē",
+        "lemma": "μή",
+        "ccatRoot": "μή",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "D"
+      },
+      {
+        "form": "ἀπολέσω",
+        "beta": "A)POLE/SW",
+        "translit": "apolesō",
+        "lemma": "ἀπολλύω",
+        "ccatRoot": "ὀλλύω",
+        "ccatPrefix": "ἀπο",
+        "prefixReconstructed": true,
+        "morph": "VA  AAS1S"
+      },
+      {
+        "form": "ἐὰν",
+        "beta": "E)A\\N",
+        "translit": "ean",
+        "lemma": "ἐάν",
+        "ccatRoot": "ἐάν",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "εὕρω",
+        "beta": "EU(/RW",
+        "translit": "heurō",
+        "lemma": "εὑρίσκω",
+        "ccatRoot": "εὑρίσκω",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "VB  AAS1S"
+      },
+      {
+        "form": "ἐκεῖ",
+        "beta": "E)KEI=",
+        "translit": "ekei",
+        "lemma": "ἐκεῖ",
+        "ccatRoot": "ἐκεῖ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "D"
+      },
+      {
+        "form": "τεσσαράκοντα",
+        "beta": "TESSARA/KONTA",
+        "translit": "tessarakonta",
+        "lemma": "τεσσαράκοντα",
+        "ccatRoot": "τεσσαράκοντα",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "M"
+      },
+      {
+        "form": "πέντε",
+        "beta": "PE/NTE",
+        "translit": "pente",
+        "lemma": "πέντε",
+        "ccatRoot": "πέντε",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "M"
+      }
+    ]
+  },
+  {
+    "refGreek": "Gn 19:5",
+    "refSpanish": "19:5",
+    "tvtmsNote": "TVTMS: Correspondencia 1:1 entre texto griego (LXX) y Biblias en español",
+    "greekText": "καὶ ἐξεκαλοῦντο τὸν Λωτ καὶ ἔλεγον πρὸς αὐτόν ποῦ εἰσιν οἱ ἄνδρες οἱ εἰσελθόντες πρὸς σὲ τὴν νύκτα ἐξάγαγε αὐτοὺς πρὸς ἡμᾶς ἵνα συγγενώμεθα αὐτοῖς",
+    "wordCount": 25,
+    "words": [
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "ἐξεκαλοῦντο",
+        "beta": "E)CEKALOU=NTO",
+        "translit": "exekalounto",
+        "lemma": "ἐκκαλέω",
+        "ccatRoot": "καλέω",
+        "ccatPrefix": "ἐκ",
+        "prefixReconstructed": true,
+        "morph": "V2I IMI3P"
+      },
+      {
+        "form": "τὸν",
+        "beta": "TO\\N",
+        "translit": "ton",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  ASM"
+      },
+      {
+        "form": "Λωτ",
+        "beta": "*LWT",
+        "translit": "Lōt",
+        "lemma": "Λωτ",
+        "ccatRoot": "Λωτ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N   ASM"
+      },
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "ἔλεγον",
+        "beta": "E)/LEGON",
+        "translit": "elegon",
+        "lemma": "λέγω",
+        "ccatRoot": "λέγω",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "V1I IAI3P"
+      },
+      {
+        "form": "πρὸς",
+        "beta": "PRO\\S",
+        "translit": "pros",
+        "lemma": "πρός",
+        "ccatRoot": "πρός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "αὐτόν",
+        "beta": "AU)TO/N",
+        "translit": "auton",
+        "lemma": "αὐτός",
+        "ccatRoot": "αὐτός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RD  ASM"
+      },
+      {
+        "form": "ποῦ",
+        "beta": "POU=",
+        "translit": "pou",
+        "lemma": "ποῦ",
+        "ccatRoot": "ποῦ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "D"
+      },
+      {
+        "form": "εἰσιν",
+        "beta": "EI)SIN",
+        "translit": "eisin",
+        "lemma": "εἰμί",
+        "ccatRoot": "εἰμί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "V9  PAI3P"
+      },
+      {
+        "form": "οἱ",
+        "beta": "OI(",
+        "translit": "hoi",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  NPM"
+      },
+      {
+        "form": "ἄνδρες",
+        "beta": "A)/NDRES",
+        "translit": "andres",
+        "lemma": "ἀνήρ",
+        "ccatRoot": "ἀνήρ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N3  NPM"
+      },
+      {
+        "form": "οἱ",
+        "beta": "OI(",
+        "translit": "hoi",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  NPM"
+      },
+      {
+        "form": "εἰσελθόντες",
+        "beta": "EI)SELQO/NTES",
+        "translit": "eiselthontes",
+        "lemma": "εἰςέρχομαι",
+        "ccatRoot": "ἔρχομαι",
+        "ccatPrefix": "εἰς",
+        "prefixReconstructed": true,
+        "morph": "VB  AAPNPM"
+      },
+      {
+        "form": "πρὸς",
+        "beta": "PRO\\S",
+        "translit": "pros",
+        "lemma": "πρός",
+        "ccatRoot": "πρός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "σὲ",
+        "beta": "SE\\",
+        "translit": "se",
+        "lemma": "σύ",
+        "ccatRoot": "σύ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RP  AS"
+      },
+      {
+        "form": "τὴν",
+        "beta": "TH\\N",
+        "translit": "tēn",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  ASF"
+      },
+      {
+        "form": "νύκτα",
+        "beta": "NU/KTA",
+        "translit": "nukta",
+        "lemma": "νύξ",
+        "ccatRoot": "νύξ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N3  ASF"
+      },
+      {
+        "form": "ἐξάγαγε",
+        "beta": "E)CA/GAGE",
+        "translit": "exagage",
+        "lemma": "ἐξάγω",
+        "ccatRoot": "ἄγω",
+        "ccatPrefix": "ἐκ",
+        "prefixReconstructed": true,
+        "morph": "VB  AAD2S"
+      },
+      {
+        "form": "αὐτοὺς",
+        "beta": "AU)TOU\\S",
+        "translit": "autous",
+        "lemma": "αὐτός",
+        "ccatRoot": "αὐτός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RD  APM"
+      },
+      {
+        "form": "πρὸς",
+        "beta": "PRO\\S",
+        "translit": "pros",
+        "lemma": "πρός",
+        "ccatRoot": "πρός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "ἡμᾶς",
+        "beta": "H(MA=S",
+        "translit": "hēmas",
+        "lemma": "ἐγώ",
+        "ccatRoot": "ἐγώ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RP  AP"
+      },
+      {
+        "form": "ἵνα",
+        "beta": "I(/NA",
+        "translit": "hina",
+        "lemma": "ἵνα",
+        "ccatRoot": "ἵνα",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "συγγενώμεθα",
+        "beta": "SUGGENW/MEQA",
+        "translit": "sungenōmetha",
+        "lemma": "συνγίγνομαι",
+        "ccatRoot": "γίγνομαι",
+        "ccatPrefix": "συν",
+        "prefixReconstructed": true,
+        "morph": "VB  AMS1P"
+      },
+      {
+        "form": "αὐτοῖς",
+        "beta": "AU)TOI=S",
+        "translit": "autois",
+        "lemma": "αὐτός",
+        "ccatRoot": "αὐτός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RD  DPM"
+      }
+    ]
+  },
+  {
+    "refGreek": "Gn 20:11",
+    "refSpanish": "20:11",
+    "tvtmsNote": "TVTMS: Correspondencia 1:1 entre texto griego (LXX) y Biblias en español",
+    "greekText": "εἶπεν δὲ Αβρααμ εἶπα γάρ ἄρα οὐκ ἔστιν θεοσέβεια ἐν τῷ τόπῳ τούτῳ ἐμέ τε ἀποκτενοῦσιν ἕνεκεν τῆς γυναικός μου",
+    "wordCount": 20,
+    "words": [
+      {
+        "form": "εἶπεν",
+        "beta": "EI)=PEN",
+        "translit": "eipen",
+        "lemma": "εἶπον",
+        "ccatRoot": "εἶπον",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "VBI AAI3S"
+      },
+      {
+        "form": "δὲ",
+        "beta": "DE\\",
+        "translit": "de",
+        "lemma": "δέ",
+        "ccatRoot": "δέ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "X"
+      },
+      {
+        "form": "Αβρααμ",
+        "beta": "*ABRAAM",
+        "translit": "Abraam",
+        "lemma": "Αβρααμ",
+        "ccatRoot": "Αβρααμ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N   NSM"
+      },
+      {
+        "form": "εἶπα",
+        "beta": "EI)=PA",
+        "translit": "eipa",
+        "lemma": "εἶπον",
+        "ccatRoot": "εἶπον",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "VAI AAI1S"
+      },
+      {
+        "form": "γάρ",
+        "beta": "GA/R",
+        "translit": "gar",
+        "lemma": "γάρ",
+        "ccatRoot": "γάρ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "X"
+      },
+      {
+        "form": "ἄρα",
+        "beta": "A)/RA",
+        "translit": "ara",
+        "lemma": "ἄρα",
+        "ccatRoot": "ἄρα",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "X"
+      },
+      {
+        "form": "οὐκ",
+        "beta": "OU)K",
+        "translit": "ouk",
+        "lemma": "οὐ",
+        "ccatRoot": "οὐ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "D"
+      },
+      {
+        "form": "ἔστιν",
+        "beta": "E)/STIN",
+        "translit": "estin",
+        "lemma": "εἰμί",
+        "ccatRoot": "εἰμί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "V9  PAI3S"
+      },
+      {
+        "form": "θεοσέβεια",
+        "beta": "QEOSE/BEIA",
+        "translit": "theosebeia",
+        "lemma": "θεοσεβεία",
+        "ccatRoot": "θεοσεβεία",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N1A NSF"
+      },
+      {
+        "form": "ἐν",
+        "beta": "E)N",
+        "translit": "en",
+        "lemma": "ἐν",
+        "ccatRoot": "ἐν",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "τῷ",
+        "beta": "TW=|",
+        "translit": "tōi",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  DSM"
+      },
+      {
+        "form": "τόπῳ",
+        "beta": "TO/PW|",
+        "translit": "topōi",
+        "lemma": "τόπος",
+        "ccatRoot": "τόπος",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N2  DSM"
+      },
+      {
+        "form": "τούτῳ",
+        "beta": "TOU/TW|",
+        "translit": "toutōi",
+        "lemma": "οὗτος",
+        "ccatRoot": "οὗτος",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RD  DSM"
+      },
+      {
+        "form": "ἐμέ",
+        "beta": "E)ME/",
+        "translit": "eme",
+        "lemma": "ἐγώ",
+        "ccatRoot": "ἐγώ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RP  AS"
+      },
+      {
+        "form": "τε",
+        "beta": "TE",
+        "translit": "te",
+        "lemma": "τε",
+        "ccatRoot": "τε",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "X"
+      },
+      {
+        "form": "ἀποκτενοῦσιν",
+        "beta": "A)POKTENOU=SIN",
+        "translit": "apoktenousin",
+        "lemma": "ἀποκτείνω",
+        "ccatRoot": "κτείνω",
+        "ccatPrefix": "ἀπο",
+        "prefixReconstructed": true,
+        "morph": "VF2 FAI3P"
+      },
+      {
+        "form": "ἕνεκεν",
+        "beta": "E(/NEKEN",
+        "translit": "heneken",
+        "lemma": "ἕνεκεν",
+        "ccatRoot": "ἕνεκεν",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "τῆς",
+        "beta": "TH=S",
+        "translit": "tēs",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  GSF"
+      },
+      {
+        "form": "γυναικός",
+        "beta": "GUNAIKO/S",
+        "translit": "gunaikos",
+        "lemma": "γυνή",
+        "ccatRoot": "γυνή",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N3K GSF"
+      },
+      {
+        "form": "μου",
+        "beta": "MOU",
+        "translit": "mou",
+        "lemma": "ἐγώ",
+        "ccatRoot": "ἐγώ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RP  GS"
+      }
+    ]
+  },
+  {
+    "refGreek": "Gn 22:21",
+    "refSpanish": "22:21",
+    "tvtmsNote": "TVTMS: Correspondencia 1:1 entre texto griego (LXX) y Biblias en español",
+    "greekText": "τὸν Ωξ πρωτότοκον καὶ τὸν Βαυξ ἀδελφὸν αὐτοῦ καὶ τὸν Καμουηλ πατέρα Σύρων",
+    "wordCount": 13,
+    "words": [
+      {
+        "form": "τὸν",
+        "beta": "TO\\N",
+        "translit": "ton",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  ASM"
+      },
+      {
+        "form": "Ωξ",
+        "beta": "*WC",
+        "translit": "Ōx",
+        "lemma": "Ωξ",
+        "ccatRoot": "Ωξ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N   ASN"
+      },
+      {
+        "form": "πρωτότοκον",
+        "beta": "PRWTO/TOKON",
+        "translit": "prōtotokon",
+        "lemma": "πρωτότοκος",
+        "ccatRoot": "πρωτότοκος",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "A1B ASM"
+      },
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "τὸν",
+        "beta": "TO\\N",
+        "translit": "ton",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  ASM"
+      },
+      {
+        "form": "Βαυξ",
+        "beta": "*BAUC",
+        "translit": "Baux",
+        "lemma": "Βαυξ",
+        "ccatRoot": "Βαυξ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N   ASM"
+      },
+      {
+        "form": "ἀδελφὸν",
+        "beta": "A)DELFO\\N",
+        "translit": "adelphon",
+        "lemma": "ἀδελφός",
+        "ccatRoot": "ἀδελφός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N2  ASM"
+      },
+      {
+        "form": "αὐτοῦ",
+        "beta": "AU)TOU=",
+        "translit": "autou",
+        "lemma": "αὐτός",
+        "ccatRoot": "αὐτός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RD  GSM"
+      },
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "τὸν",
+        "beta": "TO\\N",
+        "translit": "ton",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  ASM"
+      },
+      {
+        "form": "Καμουηλ",
+        "beta": "*KAMOUHL",
+        "translit": "Kamouēl",
+        "lemma": "Καμουηλ",
+        "ccatRoot": "Καμουηλ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N   ASM"
+      },
+      {
+        "form": "πατέρα",
+        "beta": "PATE/RA",
+        "translit": "patera",
+        "lemma": "πατήρ",
+        "ccatRoot": "πατήρ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N3  ASM"
+      },
+      {
+        "form": "Σύρων",
+        "beta": "*SU/RWN",
+        "translit": "Surōn",
+        "lemma": "Σύρος",
+        "ccatRoot": "Σύρος",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N2  GPM"
+      }
+    ]
+  },
+  {
+    "refGreek": "Gn 30:39",
+    "refSpanish": "30:39",
+    "tvtmsNote": "TVTMS: Correspondencia 1:1 entre texto griego (LXX) y Biblias en español",
+    "greekText": "ἐγκισσήσωσιν τὰ πρόβατα εἰς τὰς ῥάβδους καὶ ἔτικτον τὰ πρόβατα διάλευκα καὶ ποικίλα καὶ σποδοειδῆ ῥαντά",
+    "wordCount": 16,
+    "words": [
+      {
+        "form": "ἐγκισσήσωσιν",
+        "beta": "E)GKISSH/SWSIN",
+        "translit": "enkissēsōsin",
+        "lemma": "ἐνκισσάω",
+        "ccatRoot": "κισσάω",
+        "ccatPrefix": "ἐν",
+        "prefixReconstructed": true,
+        "morph": "VA  AAS3P"
+      },
+      {
+        "form": "τὰ",
+        "beta": "TA\\",
+        "translit": "ta",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  NPN"
+      },
+      {
+        "form": "πρόβατα",
+        "beta": "PRO/BATA",
+        "translit": "probata",
+        "lemma": "πρόβατον",
+        "ccatRoot": "πρόβατον",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N2N NPN"
+      },
+      {
+        "form": "εἰς",
+        "beta": "EI)S",
+        "translit": "eis",
+        "lemma": "εἰς",
+        "ccatRoot": "εἰς",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "τὰς",
+        "beta": "TA\\S",
+        "translit": "tas",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  APF"
+      },
+      {
+        "form": "ῥάβδους",
+        "beta": "R(A/BDOUS",
+        "translit": "rhabdous",
+        "lemma": "ῥάβδος",
+        "ccatRoot": "ῥάβδος",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N2  APF"
+      },
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "ἔτικτον",
+        "beta": "E)/TIKTON",
+        "translit": "etikton",
+        "lemma": "τίκτω",
+        "ccatRoot": "τίκτω",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "V1I IAI3P"
+      },
+      {
+        "form": "τὰ",
+        "beta": "TA\\",
+        "translit": "ta",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  NPN"
+      },
+      {
+        "form": "πρόβατα",
+        "beta": "PRO/BATA",
+        "translit": "probata",
+        "lemma": "πρόβατον",
+        "ccatRoot": "πρόβατον",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N2N NPN"
+      },
+      {
+        "form": "διάλευκα",
+        "beta": "DIA/LEUKA",
+        "translit": "dialeuka",
+        "lemma": "διάλευκος",
+        "ccatRoot": "διάλευκος",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "A1B APN"
+      },
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "ποικίλα",
+        "beta": "POIKI/LA",
+        "translit": "poikila",
+        "lemma": "ποικίλος",
+        "ccatRoot": "ποικίλος",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "A1  APN"
+      },
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "σποδοειδῆ",
+        "beta": "SPODOEIDH=",
+        "translit": "spodoeidē",
+        "lemma": "σποδοειδής",
+        "ccatRoot": "σποδοειδής",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "A3H APN"
+      },
+      {
+        "form": "ῥαντά",
+        "beta": "R(ANTA/",
+        "translit": "rhanta",
+        "lemma": "ῥαντός",
+        "ccatRoot": "ῥαντός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "A1  APN"
+      }
+    ]
+  },
+  {
+    "refGreek": "Gn 38:4",
+    "refSpanish": "38:4",
+    "tvtmsNote": "TVTMS: Correspondencia 1:1 entre texto griego (LXX) y Biblias en español",
+    "greekText": "καὶ συλλαβοῦσα ἔτι ἔτεκεν υἱὸν καὶ ἐκάλεσεν τὸ ὄνομα αὐτοῦ Αυναν",
+    "wordCount": 11,
+    "words": [
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "συλλαβοῦσα",
+        "beta": "SULLABOU=SA",
+        "translit": "sullabousa",
+        "lemma": "συνλαμβάνω",
+        "ccatRoot": "λαμβάνω",
+        "ccatPrefix": "συν",
+        "prefixReconstructed": true,
+        "morph": "VB  AAPNSF"
+      },
+      {
+        "form": "ἔτι",
+        "beta": "E)/TI",
+        "translit": "eti",
+        "lemma": "ἔτι",
+        "ccatRoot": "ἔτι",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "D"
+      },
+      {
+        "form": "ἔτεκεν",
+        "beta": "E)/TEKEN",
+        "translit": "eteken",
+        "lemma": "τίκτω",
+        "ccatRoot": "τίκτω",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "VBI AAI3S"
+      },
+      {
+        "form": "υἱὸν",
+        "beta": "UI(O\\N",
+        "translit": "huion",
+        "lemma": "υἱός",
+        "ccatRoot": "υἱός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N2  ASM"
+      },
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "ἐκάλεσεν",
+        "beta": "E)KA/LESEN",
+        "translit": "ekalesen",
+        "lemma": "καλέω",
+        "ccatRoot": "καλέω",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "VAI AAI3S"
+      },
+      {
+        "form": "τὸ",
+        "beta": "TO\\",
+        "translit": "to",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  ASN"
+      },
+      {
+        "form": "ὄνομα",
+        "beta": "O)/NOMA",
+        "translit": "onoma",
+        "lemma": "ὄνομα",
+        "ccatRoot": "ὄνομα",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N3M ASN"
+      },
+      {
+        "form": "αὐτοῦ",
+        "beta": "AU)TOU=",
+        "translit": "autou",
+        "lemma": "αὐτός",
+        "ccatRoot": "αὐτός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RD  GSM"
+      },
+      {
+        "form": "Αυναν",
+        "beta": "*AUNAN",
+        "translit": "Aunan",
+        "lemma": "Αυναν",
+        "ccatRoot": "Αυναν",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N   ASM"
+      }
+    ]
+  },
+  {
+    "refGreek": "Gn 41:21",
+    "refSpanish": "41:21",
+    "tvtmsNote": "TVTMS: Correspondencia 1:1 entre texto griego (LXX) y Biblias en español",
+    "greekText": "καὶ εἰσῆλθον εἰς τὰς κοιλίας αὐτῶν καὶ οὐ διάδηλοι ἐγένοντο ὅτι εἰσῆλθον εἰς τὰς κοιλίας αὐτῶν καὶ αἱ ὄψεις αὐτῶν αἰσχραὶ καθὰ καὶ τὴν ἀρχήν ἐξεγερθεὶς δὲ ἐκοιμήθην",
+    "wordCount": 28,
+    "words": [
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "εἰσῆλθον",
+        "beta": "EI)SH=LQON",
+        "translit": "eisēlthon",
+        "lemma": "εἰςέρχομαι",
+        "ccatRoot": "ἔρχομαι",
+        "ccatPrefix": "εἰς",
+        "prefixReconstructed": true,
+        "morph": "VBI AAI3P"
+      },
+      {
+        "form": "εἰς",
+        "beta": "EI)S",
+        "translit": "eis",
+        "lemma": "εἰς",
+        "ccatRoot": "εἰς",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "τὰς",
+        "beta": "TA\\S",
+        "translit": "tas",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  APF"
+      },
+      {
+        "form": "κοιλίας",
+        "beta": "KOILI/AS",
+        "translit": "koilias",
+        "lemma": "κοιλία",
+        "ccatRoot": "κοιλία",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N1A APF"
+      },
+      {
+        "form": "αὐτῶν",
+        "beta": "AU)TW=N",
+        "translit": "autōn",
+        "lemma": "αὐτός",
+        "ccatRoot": "αὐτός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RD  GPF"
+      },
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "οὐ",
+        "beta": "OU)",
+        "translit": "ou",
+        "lemma": "οὐ",
+        "ccatRoot": "οὐ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "D"
+      },
+      {
+        "form": "διάδηλοι",
+        "beta": "DIA/DHLOI",
+        "translit": "diadēloi",
+        "lemma": "διάδηλος",
+        "ccatRoot": "διάδηλος",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N2  NPM"
+      },
+      {
+        "form": "ἐγένοντο",
+        "beta": "E)GE/NONTO",
+        "translit": "egenonto",
+        "lemma": "γίγνομαι",
+        "ccatRoot": "γίγνομαι",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "VBI AMI3P"
+      },
+      {
+        "form": "ὅτι",
+        "beta": "O(/TI",
+        "translit": "hoti",
+        "lemma": "ὅτι",
+        "ccatRoot": "ὅτι",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "εἰσῆλθον",
+        "beta": "EI)SH=LQON",
+        "translit": "eisēlthon",
+        "lemma": "εἰςέρχομαι",
+        "ccatRoot": "ἔρχομαι",
+        "ccatPrefix": "εἰς",
+        "prefixReconstructed": true,
+        "morph": "VBI AAI3P"
+      },
+      {
+        "form": "εἰς",
+        "beta": "EI)S",
+        "translit": "eis",
+        "lemma": "εἰς",
+        "ccatRoot": "εἰς",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "τὰς",
+        "beta": "TA\\S",
+        "translit": "tas",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  APF"
+      },
+      {
+        "form": "κοιλίας",
+        "beta": "KOILI/AS",
+        "translit": "koilias",
+        "lemma": "κοιλία",
+        "ccatRoot": "κοιλία",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N1A APF"
+      },
+      {
+        "form": "αὐτῶν",
+        "beta": "AU)TW=N",
+        "translit": "autōn",
+        "lemma": "αὐτός",
+        "ccatRoot": "αὐτός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RD  GPM"
+      },
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "αἱ",
+        "beta": "AI(",
+        "translit": "hai",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  NPF"
+      },
+      {
+        "form": "ὄψεις",
+        "beta": "O)/YEIS",
+        "translit": "opseis",
+        "lemma": "ὄψις",
+        "ccatRoot": "ὄψις",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N3I NPF"
+      },
+      {
+        "form": "αὐτῶν",
+        "beta": "AU)TW=N",
+        "translit": "autōn",
+        "lemma": "αὐτός",
+        "ccatRoot": "αὐτός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RD  GPM"
+      },
+      {
+        "form": "αἰσχραὶ",
+        "beta": "AI)SXRAI\\",
+        "translit": "aischrai",
+        "lemma": "αἰσχρός",
+        "ccatRoot": "αἰσχρός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "A1A NPF"
+      },
+      {
+        "form": "καθὰ",
+        "beta": "KAQA\\",
+        "translit": "katha",
+        "lemma": "καθά",
+        "ccatRoot": "καθά",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "D"
+      },
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "τὴν",
+        "beta": "TH\\N",
+        "translit": "tēn",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  ASF"
+      },
+      {
+        "form": "ἀρχήν",
+        "beta": "A)RXH/N",
+        "translit": "archēn",
+        "lemma": "ἀρχή",
+        "ccatRoot": "ἀρχή",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N1  ASF"
+      },
+      {
+        "form": "ἐξεγερθεὶς",
+        "beta": "E)CEGERQEI\\S",
+        "translit": "exegertheis",
+        "lemma": "ἐξεγείρω",
+        "ccatRoot": "ἐγείρω",
+        "ccatPrefix": "ἐκ",
+        "prefixReconstructed": true,
+        "morph": "VC  APPNSM"
+      },
+      {
+        "form": "δὲ",
+        "beta": "DE\\",
+        "translit": "de",
+        "lemma": "δέ",
+        "ccatRoot": "δέ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "X"
+      },
+      {
+        "form": "ἐκοιμήθην",
+        "beta": "E)KOIMH/QHN",
+        "translit": "ekoimēthēn",
+        "lemma": "κοιμάω",
+        "ccatRoot": "κοιμάω",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "VCI API1S"
+      }
+    ]
+  },
+  {
+    "refGreek": "Gn 43:26",
+    "refSpanish": "43:26",
+    "tvtmsNote": "TVTMS: Correspondencia 1:1 entre texto griego (LXX) y Biblias en español",
+    "greekText": "εἰσῆλθεν δὲ Ιωσηφ εἰς τὴν οἰκίαν καὶ προσήνεγκαν αὐτῷ τὰ δῶρα ἃ εἶχον ἐν ταῖς χερσὶν αὐτῶν εἰς τὸν οἶκον καὶ προσεκύνησαν αὐτῷ ἐπὶ πρόσωπον ἐπὶ τὴν γῆν",
+    "wordCount": 28,
+    "words": [
+      {
+        "form": "εἰσῆλθεν",
+        "beta": "EI)SH=LQEN",
+        "translit": "eisēlthen",
+        "lemma": "εἰςέρχομαι",
+        "ccatRoot": "ἔρχομαι",
+        "ccatPrefix": "εἰς",
+        "prefixReconstructed": true,
+        "morph": "VBI AAI3S"
+      },
+      {
+        "form": "δὲ",
+        "beta": "DE\\",
+        "translit": "de",
+        "lemma": "δέ",
+        "ccatRoot": "δέ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "X"
+      },
+      {
+        "form": "Ιωσηφ",
+        "beta": "*IWSHF",
+        "translit": "Iōsēph",
+        "lemma": "Ιωσηφ",
+        "ccatRoot": "Ιωσηφ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N   NSM"
+      },
+      {
+        "form": "εἰς",
+        "beta": "EI)S",
+        "translit": "eis",
+        "lemma": "εἰς",
+        "ccatRoot": "εἰς",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "τὴν",
+        "beta": "TH\\N",
+        "translit": "tēn",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  ASF"
+      },
+      {
+        "form": "οἰκίαν",
+        "beta": "OI)KI/AN",
+        "translit": "oikian",
+        "lemma": "οἰκία",
+        "ccatRoot": "οἰκία",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N1A ASF"
+      },
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "προσήνεγκαν",
+        "beta": "PROSH/NEGKAN",
+        "translit": "prosēnenkan",
+        "lemma": "προςφέρω",
+        "ccatRoot": "φέρω",
+        "ccatPrefix": "προς",
+        "prefixReconstructed": true,
+        "morph": "VAI AAI3P"
+      },
+      {
+        "form": "αὐτῷ",
+        "beta": "AU)TW=|",
+        "translit": "autōi",
+        "lemma": "αὐτός",
+        "ccatRoot": "αὐτός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RD  DSM"
+      },
+      {
+        "form": "τὰ",
+        "beta": "TA\\",
+        "translit": "ta",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  APN"
+      },
+      {
+        "form": "δῶρα",
+        "beta": "DW=RA",
+        "translit": "dōra",
+        "lemma": "δῶρον",
+        "ccatRoot": "δῶρον",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N2N APN"
+      },
+      {
+        "form": "ἃ",
+        "beta": "A(\\",
+        "translit": "ha",
+        "lemma": "ὅς",
+        "ccatRoot": "ὅς",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RR  APN"
+      },
+      {
+        "form": "εἶχον",
+        "beta": "EI)=XON",
+        "translit": "eichon",
+        "lemma": "ἔχω",
+        "ccatRoot": "ἔχω",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "V1I IAI3P"
+      },
+      {
+        "form": "ἐν",
+        "beta": "E)N",
+        "translit": "en",
+        "lemma": "ἐν",
+        "ccatRoot": "ἐν",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "ταῖς",
+        "beta": "TAI=S",
+        "translit": "tais",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  DPF"
+      },
+      {
+        "form": "χερσὶν",
+        "beta": "XERSI\\N",
+        "translit": "chersin",
+        "lemma": "χείρ",
+        "ccatRoot": "χείρ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N3  DPF"
+      },
+      {
+        "form": "αὐτῶν",
+        "beta": "AU)TW=N",
+        "translit": "autōn",
+        "lemma": "αὐτός",
+        "ccatRoot": "αὐτός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RD  GPM"
+      },
+      {
+        "form": "εἰς",
+        "beta": "EI)S",
+        "translit": "eis",
+        "lemma": "εἰς",
+        "ccatRoot": "εἰς",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "τὸν",
+        "beta": "TO\\N",
+        "translit": "ton",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  ASM"
+      },
+      {
+        "form": "οἶκον",
+        "beta": "OI)=KON",
+        "translit": "oikon",
+        "lemma": "οἶκος",
+        "ccatRoot": "οἶκος",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N2  ASM"
+      },
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "προσεκύνησαν",
+        "beta": "PROSEKU/NHSAN",
+        "translit": "prosekunēsan",
+        "lemma": "προςκυνέω",
+        "ccatRoot": "κυνέω",
+        "ccatPrefix": "προς",
+        "prefixReconstructed": true,
+        "morph": "VAI AAI3P"
+      },
+      {
+        "form": "αὐτῷ",
+        "beta": "AU)TW=|",
+        "translit": "autōi",
+        "lemma": "αὐτός",
+        "ccatRoot": "αὐτός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RD  DSM"
+      },
+      {
+        "form": "ἐπὶ",
+        "beta": "E)PI\\",
+        "translit": "epi",
+        "lemma": "ἐπί",
+        "ccatRoot": "ἐπί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "πρόσωπον",
+        "beta": "PRO/SWPON",
+        "translit": "prosōpon",
+        "lemma": "πρόσωπον",
+        "ccatRoot": "πρόσωπον",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N2N ASN"
+      },
+      {
+        "form": "ἐπὶ",
+        "beta": "E)PI\\",
+        "translit": "epi",
+        "lemma": "ἐπί",
+        "ccatRoot": "ἐπί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "τὴν",
+        "beta": "TH\\N",
+        "translit": "tēn",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  ASF"
+      },
+      {
+        "form": "γῆν",
+        "beta": "GH=N",
+        "translit": "gēn",
+        "lemma": "γῆ",
+        "ccatRoot": "γῆ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N1  ASF"
+      }
+    ]
+  },
+  {
+    "refGreek": "Gn 46:6",
+    "refSpanish": "46:6",
+    "tvtmsNote": "TVTMS: Correspondencia 1:1 entre texto griego (LXX) y Biblias en español",
+    "greekText": "καὶ ἀναλαβόντες τὰ ὑπάρχοντα αὐτῶν καὶ πᾶσαν τὴν κτῆσιν ἣν ἐκτήσαντο ἐν γῇ Χανααν εἰσῆλθον εἰς Αἴγυπτον Ιακωβ καὶ πᾶν τὸ σπέρμα αὐτοῦ μετʼ αὐτοῦ",
+    "wordCount": 25,
+    "words": [
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "ἀναλαβόντες",
+        "beta": "A)NALABO/NTES",
+        "translit": "analabontes",
+        "lemma": "ἀναλαμβάνω",
+        "ccatRoot": "λαμβάνω",
+        "ccatPrefix": "ἀνα",
+        "prefixReconstructed": true,
+        "morph": "VB  AAPNPM"
+      },
+      {
+        "form": "τὰ",
+        "beta": "TA\\",
+        "translit": "ta",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  APN"
+      },
+      {
+        "form": "ὑπάρχοντα",
+        "beta": "U(PA/RXONTA",
+        "translit": "huparchonta",
+        "lemma": "ὑπάρχω",
+        "ccatRoot": "ἄρχω",
+        "ccatPrefix": "ὑπο",
+        "prefixReconstructed": true,
+        "morph": "V1  PAPAPN"
+      },
+      {
+        "form": "αὐτῶν",
+        "beta": "AU)TW=N",
+        "translit": "autōn",
+        "lemma": "αὐτός",
+        "ccatRoot": "αὐτός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RD  GPM"
+      },
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "πᾶσαν",
+        "beta": "PA=SAN",
+        "translit": "pasan",
+        "lemma": "πᾶς",
+        "ccatRoot": "πᾶς",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "A1S ASF"
+      },
+      {
+        "form": "τὴν",
+        "beta": "TH\\N",
+        "translit": "tēn",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  ASF"
+      },
+      {
+        "form": "κτῆσιν",
+        "beta": "KTH=SIN",
+        "translit": "ktēsin",
+        "lemma": "κτῆσις",
+        "ccatRoot": "κτῆσις",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N3I ASF"
+      },
+      {
+        "form": "ἣν",
+        "beta": "H(\\N",
+        "translit": "hēn",
+        "lemma": "ὅς",
+        "ccatRoot": "ὅς",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RR  ASF"
+      },
+      {
+        "form": "ἐκτήσαντο",
+        "beta": "E)KTH/SANTO",
+        "translit": "ektēsanto",
+        "lemma": "κτάομαι",
+        "ccatRoot": "κτάομαι",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "VAI AMI3P"
+      },
+      {
+        "form": "ἐν",
+        "beta": "E)N",
+        "translit": "en",
+        "lemma": "ἐν",
+        "ccatRoot": "ἐν",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "γῇ",
+        "beta": "GH=|",
+        "translit": "gēi",
+        "lemma": "γῆ",
+        "ccatRoot": "γῆ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N1  DSF"
+      },
+      {
+        "form": "Χανααν",
+        "beta": "*XANAAN",
+        "translit": "Chanaan",
+        "lemma": "Χανααν",
+        "ccatRoot": "Χανααν",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N    S"
+      },
+      {
+        "form": "εἰσῆλθον",
+        "beta": "EI)SH=LQON",
+        "translit": "eisēlthon",
+        "lemma": "εἰςέρχομαι",
+        "ccatRoot": "ἔρχομαι",
+        "ccatPrefix": "εἰς",
+        "prefixReconstructed": true,
+        "morph": "VBI AAI3P"
+      },
+      {
+        "form": "εἰς",
+        "beta": "EI)S",
+        "translit": "eis",
+        "lemma": "εἰς",
+        "ccatRoot": "εἰς",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "Αἴγυπτον",
+        "beta": "*AI)/GUPTON",
+        "translit": "Aigupton",
+        "lemma": "Αἴγυπτος",
+        "ccatRoot": "Αἴγυπτος",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N2  ASF"
+      },
+      {
+        "form": "Ιακωβ",
+        "beta": "*IAKWB",
+        "translit": "Iakōb",
+        "lemma": "Ἰακώβ",
+        "ccatRoot": "Ἰακώβ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N   NSM"
+      },
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "πᾶν",
+        "beta": "PA=N",
+        "translit": "pan",
+        "lemma": "πᾶς",
+        "ccatRoot": "πᾶς",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "A3  NSN"
+      },
+      {
+        "form": "τὸ",
+        "beta": "TO\\",
+        "translit": "to",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  NSN"
+      },
+      {
+        "form": "σπέρμα",
+        "beta": "SPE/RMA",
+        "translit": "sperma",
+        "lemma": "σπέρμα",
+        "ccatRoot": "σπέρμα",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N3M NSN"
+      },
+      {
+        "form": "αὐτοῦ",
+        "beta": "AU)TOU=",
+        "translit": "autou",
+        "lemma": "αὐτός",
+        "ccatRoot": "αὐτός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RD  GSM"
+      },
+      {
+        "form": "μετʼ",
+        "beta": "MET'",
+        "translit": "met'",
+        "lemma": "μετά",
+        "ccatRoot": "μετά",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "αὐτοῦ",
+        "beta": "AU)TOU=",
+        "translit": "autou",
+        "lemma": "αὐτός",
+        "ccatRoot": "αὐτός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RD  GSM"
+      }
+    ]
+  },
+  {
+    "refGreek": "Gn 50:9",
+    "refSpanish": "50:9",
+    "tvtmsNote": "TVTMS: Correspondencia 1:1 entre texto griego (LXX) y Biblias en español",
+    "greekText": "καὶ συνανέβησαν μετʼ αὐτοῦ καὶ ἅρματα καὶ ἱππεῖς καὶ ἐγένετο ἡ παρεμβολὴ μεγάλη σφόδρα",
+    "wordCount": 14,
+    "words": [
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "συνανέβησαν",
+        "beta": "SUNANE/BHSAN",
+        "translit": "sunanebēsan",
+        "lemma": "συνἀναβαίνω",
+        "ccatRoot": "βαίνω",
+        "ccatPrefix": "συν ἀνα",
+        "prefixReconstructed": true,
+        "morph": "VZI AAI3P"
+      },
+      {
+        "form": "μετʼ",
+        "beta": "MET'",
+        "translit": "met'",
+        "lemma": "μετά",
+        "ccatRoot": "μετά",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "αὐτοῦ",
+        "beta": "AU)TOU=",
+        "translit": "autou",
+        "lemma": "αὐτός",
+        "ccatRoot": "αὐτός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RD  GSM"
+      },
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "ἅρματα",
+        "beta": "A(/RMATA",
+        "translit": "harmata",
+        "lemma": "ἅρμα",
+        "ccatRoot": "ἅρμα",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N3M NPN"
+      },
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "ἱππεῖς",
+        "beta": "I(PPEI=S",
+        "translit": "hippeis",
+        "lemma": "ἱππεύς",
+        "ccatRoot": "ἱππεύς",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N3V NPM"
+      },
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "ἐγένετο",
+        "beta": "E)GE/NETO",
+        "translit": "egeneto",
+        "lemma": "γίγνομαι",
+        "ccatRoot": "γίγνομαι",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "VBI AMI3S"
+      },
+      {
+        "form": "ἡ",
+        "beta": "H(",
+        "translit": "hē",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  NSF"
+      },
+      {
+        "form": "παρεμβολὴ",
+        "beta": "PAREMBOLH\\",
+        "translit": "parembolē",
+        "lemma": "παρεμβολή",
+        "ccatRoot": "παρεμβολή",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N1  NSF"
+      },
+      {
+        "form": "μεγάλη",
+        "beta": "MEGA/LH",
+        "translit": "megalē",
+        "lemma": "μέγας",
+        "ccatRoot": "μέγας",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "A1  NSF"
+      },
+      {
+        "form": "σφόδρα",
+        "beta": "SFO/DRA",
+        "translit": "sphodra",
+        "lemma": "σφόδρα",
+        "ccatRoot": "σφόδρα",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "D"
+      }
+    ]
+  },
+  {
+    "refGreek": "Gn 50:17",
+    "refSpanish": "50:17",
+    "tvtmsNote": "TVTMS: Correspondencia 1:1 entre texto griego (LXX) y Biblias en español",
+    "greekText": "οὕτως εἴπατε Ιωσηφ ἄφες αὐτοῖς τὴν ἀδικίαν καὶ τὴν ἁμαρτίαν αὐτῶν ὅτι πονηρά σοι ἐνεδείξαντο καὶ νῦν δέξαι τὴν ἀδικίαν τῶν θεραπόντων τοῦ θεοῦ τοῦ πατρός σου καὶ ἔκλαυσεν Ιωσηφ λαλούντων αὐτῶν πρὸς αὐτόν",
+    "wordCount": 34,
+    "words": [
+      {
+        "form": "οὕτως",
+        "beta": "OU(/TWS",
+        "translit": "houtōs",
+        "lemma": "οὕτως",
+        "ccatRoot": "οὕτως",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "D"
+      },
+      {
+        "form": "εἴπατε",
+        "beta": "EI)/PATE",
+        "translit": "eipate",
+        "lemma": "εἶπον",
+        "ccatRoot": "εἶπον",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "VAI AAI2P"
+      },
+      {
+        "form": "Ιωσηφ",
+        "beta": "*IWSHF",
+        "translit": "Iōsēph",
+        "lemma": "Ιωσηφ",
+        "ccatRoot": "Ιωσηφ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N   DSM"
+      },
+      {
+        "form": "ἄφες",
+        "beta": "A)/FES",
+        "translit": "aphes",
+        "lemma": "ἀφίημι",
+        "ccatRoot": "ἵημι",
+        "ccatPrefix": "ἀπο",
+        "prefixReconstructed": true,
+        "morph": "VB  AAD2S"
+      },
+      {
+        "form": "αὐτοῖς",
+        "beta": "AU)TOI=S",
+        "translit": "autois",
+        "lemma": "αὐτός",
+        "ccatRoot": "αὐτός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RD  DPM"
+      },
+      {
+        "form": "τὴν",
+        "beta": "TH\\N",
+        "translit": "tēn",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  ASF"
+      },
+      {
+        "form": "ἀδικίαν",
+        "beta": "A)DIKI/AN",
+        "translit": "adikian",
+        "lemma": "ἀδικία",
+        "ccatRoot": "ἀδικία",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N1A ASF"
+      },
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "τὴν",
+        "beta": "TH\\N",
+        "translit": "tēn",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  ASF"
+      },
+      {
+        "form": "ἁμαρτίαν",
+        "beta": "A(MARTI/AN",
+        "translit": "hamartian",
+        "lemma": "ἁμαρτία",
+        "ccatRoot": "ἁμαρτία",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N1A ASF"
+      },
+      {
+        "form": "αὐτῶν",
+        "beta": "AU)TW=N",
+        "translit": "autōn",
+        "lemma": "αὐτός",
+        "ccatRoot": "αὐτός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RD  GPM"
+      },
+      {
+        "form": "ὅτι",
+        "beta": "O(/TI",
+        "translit": "hoti",
+        "lemma": "ὅτι",
+        "ccatRoot": "ὅτι",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "πονηρά",
+        "beta": "PONHRA/",
+        "translit": "ponēra",
+        "lemma": "πονηρός",
+        "ccatRoot": "πονηρός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "A1A APN"
+      },
+      {
+        "form": "σοι",
+        "beta": "SOI",
+        "translit": "soi",
+        "lemma": "σύ",
+        "ccatRoot": "σύ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RP  DS"
+      },
+      {
+        "form": "ἐνεδείξαντο",
+        "beta": "E)NEDEI/CANTO",
+        "translit": "enedeixanto",
+        "lemma": "ἐνδεικνύω",
+        "ccatRoot": "δεικνύω",
+        "ccatPrefix": "ἐν",
+        "prefixReconstructed": true,
+        "morph": "VAI AMI3P"
+      },
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "νῦν",
+        "beta": "NU=N",
+        "translit": "nun",
+        "lemma": "νῦν",
+        "ccatRoot": "νῦν",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "D"
+      },
+      {
+        "form": "δέξαι",
+        "beta": "DE/CAI",
+        "translit": "dexai",
+        "lemma": "δέχομαι",
+        "ccatRoot": "δέχομαι",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "VA  AMD2S"
+      },
+      {
+        "form": "τὴν",
+        "beta": "TH\\N",
+        "translit": "tēn",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  ASF"
+      },
+      {
+        "form": "ἀδικίαν",
+        "beta": "A)DIKI/AN",
+        "translit": "adikian",
+        "lemma": "ἀδικία",
+        "ccatRoot": "ἀδικία",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N1A ASF"
+      },
+      {
+        "form": "τῶν",
+        "beta": "TW=N",
+        "translit": "tōn",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  GPM"
+      },
+      {
+        "form": "θεραπόντων",
+        "beta": "QERAPO/NTWN",
+        "translit": "therapontōn",
+        "lemma": "θεράπων",
+        "ccatRoot": "θεράπων",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N3  GPM"
+      },
+      {
+        "form": "τοῦ",
+        "beta": "TOU=",
+        "translit": "tou",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  GSM"
+      },
+      {
+        "form": "θεοῦ",
+        "beta": "QEOU=",
+        "translit": "theou",
+        "lemma": "θεός",
+        "ccatRoot": "θεός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N2  GSM"
+      },
+      {
+        "form": "τοῦ",
+        "beta": "TOU=",
+        "translit": "tou",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  GSM"
+      },
+      {
+        "form": "πατρός",
+        "beta": "PATRO/S",
+        "translit": "patros",
+        "lemma": "πατήρ",
+        "ccatRoot": "πατήρ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N3  GSM"
+      },
+      {
+        "form": "σου",
+        "beta": "SOU",
+        "translit": "sou",
+        "lemma": "σύ",
+        "ccatRoot": "σύ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RP  GS"
+      },
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "ἔκλαυσεν",
+        "beta": "E)/KLAUSEN",
+        "translit": "eklausen",
+        "lemma": "κλαίω",
+        "ccatRoot": "κλαίω",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "VAI AAI3S"
+      },
+      {
+        "form": "Ιωσηφ",
+        "beta": "*IWSHF",
+        "translit": "Iōsēph",
+        "lemma": "Ιωσηφ",
+        "ccatRoot": "Ιωσηφ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N   NSM"
+      },
+      {
+        "form": "λαλούντων",
+        "beta": "LALOU/NTWN",
+        "translit": "lalountōn",
+        "lemma": "λαλέω",
+        "ccatRoot": "λαλέω",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "V2  PAPGPM"
+      },
+      {
+        "form": "αὐτῶν",
+        "beta": "AU)TW=N",
+        "translit": "autōn",
+        "lemma": "αὐτός",
+        "ccatRoot": "αὐτός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RD  GPM"
+      },
+      {
+        "form": "πρὸς",
+        "beta": "PRO\\S",
+        "translit": "pros",
+        "lemma": "πρός",
+        "ccatRoot": "πρός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "P"
+      },
+      {
+        "form": "αὐτόν",
+        "beta": "AU)TO/N",
+        "translit": "auton",
+        "lemma": "αὐτός",
+        "ccatRoot": "αὐτός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RD  ASM"
+      }
+    ]
+  },
+  {
+    "refGreek": "Gn 50:19",
+    "refSpanish": "50:19",
+    "tvtmsNote": "TVTMS: Correspondencia 1:1 entre texto griego (LXX) y Biblias en español",
+    "greekText": "καὶ εἶπεν αὐτοῖς Ιωσηφ μὴ φοβεῖσθε τοῦ γὰρ θεοῦ εἰμι ἐγώ",
+    "wordCount": 11,
+    "words": [
+      {
+        "form": "καὶ",
+        "beta": "KAI\\",
+        "translit": "kai",
+        "lemma": "καί",
+        "ccatRoot": "καί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "C"
+      },
+      {
+        "form": "εἶπεν",
+        "beta": "EI)=PEN",
+        "translit": "eipen",
+        "lemma": "εἶπον",
+        "ccatRoot": "εἶπον",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "VBI AAI3S"
+      },
+      {
+        "form": "αὐτοῖς",
+        "beta": "AU)TOI=S",
+        "translit": "autois",
+        "lemma": "αὐτός",
+        "ccatRoot": "αὐτός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RD  DPM"
+      },
+      {
+        "form": "Ιωσηφ",
+        "beta": "*IWSHF",
+        "translit": "Iōsēph",
+        "lemma": "Ιωσηφ",
+        "ccatRoot": "Ιωσηφ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N   NSM"
+      },
+      {
+        "form": "μὴ",
+        "beta": "MH\\",
+        "translit": "mē",
+        "lemma": "μή",
+        "ccatRoot": "μή",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "D"
+      },
+      {
+        "form": "φοβεῖσθε",
+        "beta": "FOBEI=SQE",
+        "translit": "phobeisthe",
+        "lemma": "φοβέω",
+        "ccatRoot": "φοβέω",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "V2  PMI2P"
+      },
+      {
+        "form": "τοῦ",
+        "beta": "TOU=",
+        "translit": "tou",
+        "lemma": "ὁ",
+        "ccatRoot": "ὁ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RA  GSM"
+      },
+      {
+        "form": "γὰρ",
+        "beta": "GA\\R",
+        "translit": "gar",
+        "lemma": "γάρ",
+        "ccatRoot": "γάρ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "X"
+      },
+      {
+        "form": "θεοῦ",
+        "beta": "QEOU=",
+        "translit": "theou",
+        "lemma": "θεός",
+        "ccatRoot": "θεός",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "N2  GSM"
+      },
+      {
+        "form": "εἰμι",
+        "beta": "EI)MI",
+        "translit": "eimi",
+        "lemma": "εἰμί",
+        "ccatRoot": "εἰμί",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "V9  PAI1S"
+      },
+      {
+        "form": "ἐγώ",
+        "beta": "E)GW/",
+        "translit": "egō",
+        "lemma": "ἐγώ",
+        "ccatRoot": "ἐγώ",
+        "ccatPrefix": "",
+        "prefixReconstructed": false,
+        "morph": "RP  NS"
+      }
+    ]
+  }
+]

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Septuaginta LXX</string>
+    <string name="app_subtitle">CCAT/CATSS lxxmorph (59 libros LXX) · STEPBible TAGNT (27 NT) · TBESG y TFLSJ · Numeración TVTMS</string>
+    <string name="nav_home">Inicio</string>
+    <string name="nav_interlinear">Interlineal</string>
+    <string name="nav_learn">Aprender</string>
+    <string name="nav_manuscript">Manuscrito</string>
+    <string name="nav_search">Buscar</string>
+    <string name="nav_verification">Datos</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="close_inspector">Cerrar panel de análisis</string>
+    <string name="loading_corpus">Cargando corpus bíblico…</string>
+</resources>
