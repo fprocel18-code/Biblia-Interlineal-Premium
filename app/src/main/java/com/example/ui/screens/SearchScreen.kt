@@ -1,8 +1,10 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -11,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -21,14 +22,11 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -39,7 +37,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -57,6 +54,7 @@ import com.example.data.OpenStrongsStatus
 import com.example.data.StrongDictionaryEntry
 import com.example.data.TbesgAll
 import com.example.ui.components.BookPickerDialog
+import com.example.ui.components.FastSearchField
 import com.example.ui.components.ScholarCard
 import com.example.ui.components.SegmentedTabs
 import com.example.ui.theme.GentiumPlusFamily
@@ -268,11 +266,12 @@ fun SearchScreen(
     }
 
     val nf = remember { NumberFormat.getIntegerInstance(Locale("es", "ES")) }
+    val pillShape = remember { RoundedCornerShape(6.dp) }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        contentPadding = PaddingValues(top = 6.dp, bottom = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         // Search Header Card
         item(key = "search_header") {
@@ -331,29 +330,17 @@ fun SearchScreen(
                         }
                     }
 
-                    OutlinedTextField(
+                    FastSearchField(
                         value = query,
                         onValueChange = { query = it },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("search_query_input"),
-                        singleLine = true,
-                        leadingIcon = {
-                            Icon(Icons.Default.Search, contentDescription = null)
+                        placeholder = when {
+                            scope == SearchScope.GLOBAL -> "Lema griego o Strong (ej. πνεῦμα, G3056)…"
+                            scope == SearchScope.STRONG -> "Código Strong o término (ej. G2316, H430, logos)…"
+                            bookSearchMode == BookSearchMode.LEMMA -> "Ej.: πνεῦμα, πνευμα, pneuma, λόγος…"
+                            bookSearchMode == BookSearchMode.FORM -> "Ej.: ἐπεφέρετο, γενηθήτω, E)POI/HSEN…"
+                            else -> "Ej.: AMI3S, V-AAI-3S, N3M, A1B…"
                         },
-                        placeholder = {
-                            Text(
-                                text = when {
-                                    scope == SearchScope.GLOBAL -> "Lema griego (con o sin tildes) o Strong (ej. πνεῦμα, G3056)…"
-                                    scope == SearchScope.STRONG -> "Código Strong, lema o término en inglés (ej. G2316, H430, logos, love)…"
-                                    bookSearchMode == BookSearchMode.LEMMA -> "Ej.: πνεῦμα, πνευμα, pneuma, λόγος…"
-                                    bookSearchMode == BookSearchMode.FORM -> "Ej.: ἐπεφέρετο, γενηθήτω, E)POI/HSEN…"
-                                    else -> "Ej.: AMI3S, V-AAI-3S, N3M, A1B…"
-                                },
-                                maxLines = 1
-                            )
-                        },
-                        shape = RoundedCornerShape(12.dp)
+                        inputTestTag = "search_query_input"
                     )
 
                     FlowRow(
@@ -367,22 +354,21 @@ fun SearchScreen(
                             modifier = Modifier.align(Alignment.CenterVertically)
                         )
                         quickExamples.forEach { ex ->
-                            Surface(
+                            Box(
                                 modifier = Modifier
                                     .heightIn(min = 36.dp)
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(MaterialTheme.colorScheme.surface, pillShape)
+                                    .border(1.dp, MaterialTheme.colorScheme.outline, pillShape)
                                     .clickable { query = ex }
+                                    .padding(horizontal = 10.dp, vertical = 6.dp)
                                     .testTag("search_example_$ex"),
-                                shape = RoundedCornerShape(8.dp),
-                                color = MaterialTheme.colorScheme.surface,
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                                contentAlignment = Alignment.Center
                             ) {
                                 Text(
                                     text = ex,
                                     fontFamily = GentiumPlusFamily,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }
@@ -506,37 +492,32 @@ fun SearchScreen(
                                         )
                                         hit.entry.books.forEach { bId ->
                                             val meta = bookMetaMap[bId]
-                                            Surface(
+                                            Row(
                                                 modifier = Modifier
                                                     .heightIn(min = 36.dp)
-                                                    .clip(RoundedCornerShape(8.dp))
+                                                    .background(MaterialTheme.colorScheme.surface, pillShape)
+                                                    .border(1.dp, MaterialTheme.colorScheme.outline, pillShape)
                                                     .clickable {
                                                         onSelectBook(bId)
                                                         query = hit.entry.l
                                                         bookSearchMode = BookSearchMode.LEMMA
                                                         scope = SearchScope.BOOK
-                                                    },
-                                                shape = RoundedCornerShape(8.dp),
-                                                color = MaterialTheme.colorScheme.surface,
-                                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                                                    }
+                                                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(4.dp)
                                             ) {
-                                                Row(
-                                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                                ) {
-                                                    Text(
-                                                        text = meta?.nameEs ?: bId,
-                                                        style = MaterialTheme.typography.labelMedium,
-                                                        color = MaterialTheme.colorScheme.primary
-                                                    )
-                                                    Icon(
-                                                        painter = painterResource(R.drawable.ic_call_made),
-                                                        contentDescription = null,
-                                                        modifier = Modifier.size(12.dp),
-                                                        tint = MaterialTheme.colorScheme.primary
-                                                    )
-                                                }
+                                                Text(
+                                                    text = meta?.nameEs ?: bId,
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    color = MaterialTheme.colorScheme.primary
+                                                )
+                                                Icon(
+                                                    painter = painterResource(R.drawable.ic_call_made),
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(12.dp),
+                                                    tint = MaterialTheme.colorScheme.primary
+                                                )
                                             }
                                         }
                                     }

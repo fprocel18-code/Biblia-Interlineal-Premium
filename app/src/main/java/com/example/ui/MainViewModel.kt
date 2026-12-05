@@ -28,6 +28,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -113,6 +114,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private var pendingJump: Triple<String, String, String>? = null
     private var loadBookJob: Job? = null
     private var verseBuildJob: Job? = null
+    private var lemmaLoadJob: Job? = null
+    private var samplesLoadJob: Job? = null
     private var cachedBookOccurrences: Pair<String, Map<String, BookLemmaOccurrence>>? = null
 
     init {
@@ -120,57 +123,81 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun loadInitialDataStaged() {
-        // Staged sequential loading keeps peak 32-bit ART heap low on devices like Samsung Galaxy A03 (ARMv7-A)
-        viewModelScope.launch {
-            translator.warmUpModel()
-        }
+        // Lightweight cold start: render Home catalog immediately with zero heavy JSON GC pressure on Samsung A03.
         viewModelScope.launch {
             try {
-                // Stage 1: Immediate UI (Batch 1 + 86-book catalog)
-                val batch1 = repository.loadBatch1()
                 val catalog = repository.loadCatalog()
-                val firstWord = batch1.verses.firstOrNull()?.words?.firstOrNull()
-                val firstRef = batch1.verses.firstOrNull()?.refDisplay ?: "Gn 1:1 (1:1)"
-
-                val strongsStatus = openStrongsRepo.getStatus()
+                val strongsStatus = withContext(Dispatchers.IO) { openStrongsRepo.getStatus() }
                 _uiState.update {
                     it.copy(
-                        batch1 = batch1,
                         catalog = catalog,
-                        selectedWord = it.selectedWord ?: firstWord,
-                        selectedVerseRef = if (it.selectedWord == null) firstRef else it.selectedVerseRef,
                         openStrongsStatus = strongsStatus
                     )
                 }
-                if (firstWord != null && _uiState.value.resolvedTflsjKey == null) {
-                    resolveTflsj(firstWord)
-                    translateTbesgForWord(firstWord)
-                }
-                if (firstWord != null && strongsStatus.isReady) {
-                    resolveOpenStrongs(firstWord)
-                }
-                if (!strongsStatus.isReady || strongsStatus.hebrewCount < 1000) {
-                    syncOpenStrongsInBackground()
-                }
 
-                // Stage 2: TBESG lexicon & NT clean Spanish gloss index
+                // Yield briefly so the first Home UI frames draw cleanly at full speed
+                delay(180)
+
+                // Stage 2: Load Batch 1, TBESG lexicon, and NT Spanish gloss index
+                val batch1 = repository.loadBatch1()
                 val tbesg = repository.loadTbesgAll()
                 val ntGlossMap = repository.loadNtGlossMap()
-                _uiState.update { it.copy(tbesgAll = tbesg, ntGlossMap = ntGlossMap) }
+                val firstWord = batch1.verses.firstOrNull()?.words?.firstOrNull()
+                val firstRef = batch1.verses.firstOrNull()?.refDisplay ?: "Gn 1:1 (1:1)"
 
-                // Stage 3: Default book (Genesis) or rebuild already-selected book now that TBESG is loaded
-                if (_uiState.value.activeBook == null && loadBookJob?.isActive != true) {
-                    loadBookInternal(_uiState.value.activeBookId)
-                } else {
+                _uiState.update {
+                    it.copy(
+                        batch1 = batch1,
+                        tbesgAll = tbesg,
+                        ntGlossMap = ntGlossMap,
+                        selectedWord = it.selectedWord ?: firstWord,
+                        selectedVerseRef = if (it.selectedWord == null) firstRef else it.selectedVerseRef
+                    )
+                }
+
+                // Rebuild current verse if the user already opened a book before Stage 2 completed
+                if (_uiState.value.activeBook != null) {
                     rebuildCurrentCorpusWords()
                 }
 
-                // Stage 4: Global lemma index & 20-verse sample (background)
-                val lemmaIndex = repository.loadLemmaIndex()
-                _uiState.update { it.copy(lemmaIndex = lemmaIndex) }
+                // Stage 3: Politely warm up ML Kit / Strong dictionary after initial navigation settles
+                delay(1200)
+                launch { translator.warmUpModel() }
+                if (!strongsStatus.isReady || strongsStatus.hebrewCount < 1000) {
+                    syncOpenStrongsInBackground()
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(corpusError = e.message ?: "Error al cargar los índices del corpus.")
+                }
+            }
+        }
+    }
 
+    private fun ensureActiveBookLoaded() {
+        val state = _uiState.value
+        if (state.activeBook == null && loadBookJob?.isActive != true) {
+            loadBook(state.activeBookId)
+        }
+    }
+
+    private fun ensureSearchIndexLoaded() {
+        ensureActiveBookLoaded()
+        if (_uiState.value.lemmaIndex != null || lemmaLoadJob?.isActive == true) return
+        lemmaLoadJob = viewModelScope.launch {
+            runCatching { repository.loadLemmaIndex() }.onSuccess { idx ->
+                _uiState.update { it.copy(lemmaIndex = idx) }
+            }
+        }
+    }
+
+    private fun ensureVerificationSamplesLoaded() {
+        ensureActiveBookLoaded()
+        if (_uiState.value.samples.isNotEmpty() || samplesLoadJob?.isActive == true) return
+        samplesLoadJob = viewModelScope.launch {
+            runCatching {
                 val random20 = repository.loadInitialRandom20()
-                val initialSamples = withContext(Dispatchers.Default) {
+                withContext(Dispatchers.Default) {
                     random20.map { s ->
                         val m = Regex("Gn\\s+(\\d+):(\\d+)").find(s.refGreek)
                         SampleMeta(
@@ -181,12 +208,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         )
                     }
                 }
+            }.onSuccess { initialSamples ->
                 _uiState.update { state ->
                     if (state.samples.isEmpty()) state.copy(samples = initialSamples) else state
-                }
-            } catch (e: Exception) {
-                _uiState.update {
-                    it.copy(corpusError = e.message ?: "Error al cargar los índices del corpus.")
                 }
             }
         }
@@ -314,10 +338,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setActiveTab(tab: AppTab) {
         _uiState.update { it.copy(activeTab = tab) }
+        when (tab) {
+            AppTab.INTERLINEAR -> ensureActiveBookLoaded()
+            AppTab.SEARCH -> ensureSearchIndexLoaded()
+            AppTab.VERIFICATION -> ensureVerificationSamplesLoaded()
+            else -> {}
+        }
     }
 
     fun setInterlinearMode(mode: InterlinearMode) {
         _uiState.update { it.copy(interlinearMode = mode) }
+        if (mode == InterlinearMode.CORPUS) {
+            ensureActiveBookLoaded()
+        }
     }
 
     fun toggleDarkMode() {

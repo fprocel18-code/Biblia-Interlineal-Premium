@@ -1,7 +1,8 @@
 package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,47 +11,43 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.runtime.LaunchedEffect
 import com.example.data.BibleBookMeta
 import com.example.data.BookCorpus
 import com.example.data.NtTextFilterMode
+import com.example.ui.components.FastSearchField
 import com.example.ui.theme.GentiumPlusFamily
+
+private val GridTileShape = RoundedCornerShape(4.dp)
 
 @Composable
 fun HomeBrowseScreen(
@@ -108,48 +105,39 @@ fun HomeBrowseScreen(
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val columns = if (maxWidth >= 600.dp) 8 else 6
+        val lxxRows = remember(lxxBooks, columns) { lxxBooks.chunked(columns) }
+        val ntRows = remember(ntBooks, columns) { ntBooks.chunked(columns) }
 
         if (chosenBook == null) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(top = 4.dp, bottom = 28.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                contentPadding = PaddingValues(top = 6.dp, bottom = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 item(key = "home_search_bar") {
-                    OutlinedTextField(
+                    FastSearchField(
                         value = filterQuery,
                         onValueChange = { filterQuery = it },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("home_book_search_input"),
-                        singleLine = true,
-                        placeholder = { Text("Buscar libro bíblico (ej. Génesis, Juan, Salmos)…") },
-                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                        trailingIcon = {
-                            if (filterQuery.isNotEmpty()) {
-                                IconButton(onClick = { filterQuery = "" }) {
-                                    Icon(Icons.Default.Close, contentDescription = "Limpiar búsqueda")
-                                }
-                            }
-                        },
-                        shape = RoundedCornerShape(12.dp)
+                        placeholder = "Buscar libro bíblico (ej. Génesis, Juan, Salmos)…",
+                        inputTestTag = "home_book_search_input",
+                        modifier = Modifier.padding(bottom = 8.dp)
                     )
                 }
 
-                if (lxxBooks.isNotEmpty()) {
+                if (lxxRows.isNotEmpty()) {
                     item(key = "header_lxx") {
                         Text(
                             text = "ESCRITURAS HEBREOARAMEAS",
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.ExtraBold,
-                            letterSpacing = 0.6.sp,
+                            letterSpacing = 0.5.sp,
                             color = MaterialTheme.colorScheme.onBackground,
-                            modifier = Modifier.padding(top = 4.dp)
+                            modifier = Modifier.padding(top = 2.dp, bottom = 4.dp)
                         )
                     }
-                    item(key = "grid_lxx") {
-                        BookTileGrid(
-                            books = lxxBooks,
+                    items(lxxRows.size, key = { "lxx_row_$it" }) { rowIdx ->
+                        BookTileRow(
+                            rowBooks = lxxRows[rowIdx],
                             columns = columns,
                             selectedBookId = selectedBookId,
                             onBookClick = {
@@ -160,20 +148,20 @@ fun HomeBrowseScreen(
                     }
                 }
 
-                if (ntBooks.isNotEmpty()) {
+                if (ntRows.isNotEmpty()) {
                     item(key = "header_nt") {
                         Text(
                             text = "ESCRITURAS GRIEGAS CRISTIANAS",
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.ExtraBold,
-                            letterSpacing = 0.6.sp,
+                            letterSpacing = 0.5.sp,
                             color = MaterialTheme.colorScheme.onBackground,
-                            modifier = Modifier.padding(top = 8.dp)
+                            modifier = Modifier.padding(top = 10.dp, bottom = 4.dp)
                         )
                     }
-                    item(key = "grid_nt") {
-                        BookTileGrid(
-                            books = ntBooks,
+                    items(ntRows.size, key = { "nt_row_$it" }) { rowIdx ->
+                        BookTileRow(
+                            rowBooks = ntRows[rowIdx],
                             columns = columns,
                             selectedBookId = selectedBookId,
                             onBookClick = {
@@ -184,7 +172,7 @@ fun HomeBrowseScreen(
                     }
                 }
 
-                if (lxxBooks.isEmpty() && ntBooks.isEmpty()) {
+                if (lxxRows.isEmpty() && ntRows.isEmpty()) {
                     item(key = "home_empty") {
                         Text(
                             text = "No se encontraron libros para «$filterQuery».",
@@ -211,7 +199,7 @@ fun HomeBrowseScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 4.dp),
+                        .padding(vertical = 2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -254,7 +242,7 @@ fun HomeBrowseScreen(
                 } else {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 }
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
                 NumberTileGrid(
                     keys = chapterKeys,
@@ -283,7 +271,7 @@ fun HomeBrowseScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 4.dp),
+                        .padding(vertical = 2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -327,7 +315,7 @@ fun HomeBrowseScreen(
                             .fillMaxWidth()
                             .height(2.dp)
                     )
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(14.dp))
                     Text(
                         text = "Cargando versículos de ${book.nameEs}…",
                         style = MaterialTheme.typography.bodyMedium,
@@ -335,7 +323,7 @@ fun HomeBrowseScreen(
                     )
                 } else {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
 
                     if (verseKeys.isEmpty()) {
                         Column(
@@ -351,7 +339,7 @@ fun HomeBrowseScreen(
                             )
                             OutlinedButton(
                                 onClick = { onSelectBookAndNavigate(book.id, chapterKey, "1") },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = GridTileShape,
                                 modifier = Modifier.heightIn(min = 48.dp)
                             ) {
                                 Text("Abrir capítulo")
@@ -381,6 +369,71 @@ fun HomeBrowseScreen(
 }
 
 @Composable
+private fun BookTileRow(
+    rowBooks: List<BibleBookMeta>,
+    columns: Int,
+    selectedBookId: String,
+    onBookClick: (BibleBookMeta) -> Unit
+) {
+    val selectedBg = MaterialTheme.colorScheme.primaryContainer
+    val altBg = MaterialTheme.colorScheme.secondaryContainer
+    val defaultBg = MaterialTheme.colorScheme.surfaceVariant
+    val selectedFg = MaterialTheme.colorScheme.onPrimaryContainer
+    val altFg = MaterialTheme.colorScheme.onSecondaryContainer
+    val defaultFg = MaterialTheme.colorScheme.onSurface
+    val selectedBorder = MaterialTheme.colorScheme.primary
+    val defaultBorder = MaterialTheme.colorScheme.outline
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        rowBooks.forEach { book ->
+            val abbr = getBookAbbreviation(book.id, book.nameEs)
+            val isSelected = book.id == selectedBookId
+            val isAlt = book.group == "Históricos" ||
+                book.group == "Profetas" ||
+                book.group == "Hechos" ||
+                book.group == "Epístolas Generales"
+            val bg = when {
+                isSelected -> selectedBg
+                isAlt -> altBg
+                else -> defaultBg
+            }
+            val fg = when {
+                isSelected -> selectedFg
+                isAlt -> altFg
+                else -> defaultFg
+            }
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(48.dp)
+                    .background(bg, GridTileShape)
+                    .border(if (isSelected) 1.5.dp else 0.5.dp, if (isSelected) selectedBorder else defaultBorder, GridTileShape)
+                    .clickable { onBookClick(book) }
+                    .padding(2.dp)
+                    .testTag("book_card_${book.id}"),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = abbr,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
+                    color = fg,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+        repeat(columns - rowBooks.size) {
+            Spacer(modifier = Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
 private fun NumberTileGrid(
     keys: List<String>,
     columns: Int,
@@ -391,9 +444,16 @@ private fun NumberTileGrid(
     modifier: Modifier = Modifier
 ) {
     val rows = remember(keys, columns) { keys.chunked(columns) }
+    val selectedBg = MaterialTheme.colorScheme.primaryContainer
+    val defaultBg = MaterialTheme.colorScheme.surfaceVariant
+    val selectedFg = MaterialTheme.colorScheme.onPrimaryContainer
+    val defaultFg = MaterialTheme.colorScheme.onSurface
+    val selectedBorder = MaterialTheme.colorScheme.primary
+    val defaultBorder = MaterialTheme.colorScheme.outline
+
     LazyColumn(
         modifier = modifier,
-        contentPadding = PaddingValues(bottom = 28.dp),
+        contentPadding = PaddingValues(bottom = 20.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         items(rows.size, key = { "${tagPrefix}_row_$it" }) { rowIdx ->
@@ -410,131 +470,29 @@ private fun NumberTileGrid(
                         displayLabel.length == 3 -> MaterialTheme.typography.titleSmall
                         else -> MaterialTheme.typography.titleMedium
                     }
-                    Surface(
+                    Box(
                         modifier = Modifier
                             .weight(1f)
-                            .heightIn(min = 48.dp)
-                            .aspectRatio(1f)
-                            .clip(RoundedCornerShape(4.dp))
+                            .height(48.dp)
+                            .background(if (isSelected) selectedBg else defaultBg, GridTileShape)
+                            .border(if (isSelected) 1.5.dp else 0.5.dp, if (isSelected) selectedBorder else defaultBorder, GridTileShape)
                             .clickable { onTileClick(key) }
+                            .padding(2.dp)
                             .testTag("${tagPrefix}_$key"),
-                        shape = RoundedCornerShape(4.dp),
-                        color = if (isSelected) {
-                            MaterialTheme.colorScheme.primaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.surfaceVariant
-                        },
-                        border = BorderStroke(
-                            width = if (isSelected) 1.5.dp else 0.5.dp,
-                            color = if (isSelected) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
-                            }
-                        )
+                        contentAlignment = Alignment.Center
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(2.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = displayLabel,
-                                style = tileTextStyle,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                color = if (isSelected) {
-                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.onSurface
-                                },
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                textAlign = TextAlign.Center
-                            )
-                        }
+                        Text(
+                            text = displayLabel,
+                            style = tileTextStyle,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                            color = if (isSelected) selectedFg else defaultFg,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.Center
+                        )
                     }
                 }
                 repeat(columns - rowItems.size) {
-                    Spacer(modifier = Modifier.weight(1f))
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun BookTileGrid(
-    books: List<BibleBookMeta>,
-    columns: Int,
-    selectedBookId: String,
-    onBookClick: (BibleBookMeta) -> Unit
-) {
-    val rows = remember(books, columns) { books.chunked(columns) }
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        rows.forEach { rowBooks ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                rowBooks.forEach { book ->
-                    val abbr = getBookAbbreviation(book.id, book.nameEs)
-                    val isSelected = book.id == selectedBookId
-                    val isAlternateGroup = book.group in setOf(
-                        "Históricos",
-                        "Profetas",
-                        "Hechos",
-                        "Epístolas Generales"
-                    )
-                    val tileColor = when {
-                        isSelected -> MaterialTheme.colorScheme.primaryContainer
-                        isAlternateGroup -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f)
-                        else -> MaterialTheme.colorScheme.surfaceVariant
-                    }
-                    val textColor = when {
-                        isSelected -> MaterialTheme.colorScheme.onPrimaryContainer
-                        isAlternateGroup -> MaterialTheme.colorScheme.onSecondaryContainer
-                        else -> MaterialTheme.colorScheme.onSurface
-                    }
-                    val borderColor = if (isSelected) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
-                    }
-
-                    Surface(
-                        modifier = Modifier
-                            .weight(1f)
-                            .aspectRatio(1f)
-                            .clip(RoundedCornerShape(4.dp))
-                            .clickable { onBookClick(book) }
-                            .testTag("book_card_${book.id}"),
-                        shape = RoundedCornerShape(4.dp),
-                        color = tileColor,
-                        border = BorderStroke(if (isSelected) 1.5.dp else 0.5.dp, borderColor)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(2.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = abbr,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
-                                color = textColor,
-                                textAlign = TextAlign.Center,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-                }
-                repeat(columns - rowBooks.size) {
                     Spacer(modifier = Modifier.weight(1f))
                 }
             }

@@ -1,6 +1,8 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.BorderStroke
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -20,14 +22,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.annotation.DrawableRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -39,7 +39,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
@@ -51,6 +50,8 @@ import com.example.R
 import com.example.ui.components.ScholarCard
 import com.example.ui.theme.GentiumPlusFamily
 import com.example.ui.theme.JetBrainsMonoFamily
+
+private val LearnBoxShape = RoundedCornerShape(6.dp)
 
 private data class LearnModuleInfo(
     val id: Int,
@@ -90,8 +91,8 @@ fun LearnGreekScreen(
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        contentPadding = PaddingValues(top = 6.dp, bottom = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         // Module Selector
         item(key = "module_selector") {
@@ -101,43 +102,42 @@ fun LearnGreekScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(8.dp))
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     LEARN_MODULES.forEach { mod ->
                         val active = activeModule == mod.id
-                        Surface(
+                        Row(
                             modifier = Modifier
-                                .heightIn(min = 48.dp)
-                                .clip(RoundedCornerShape(12.dp))
+                                .heightIn(min = 42.dp)
+                                .background(
+                                    if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                                    LearnBoxShape
+                                )
+                                .border(
+                                    1.dp,
+                                    if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                                    LearnBoxShape
+                                )
                                 .clickable { onSelectModule(mod.id) }
+                                .padding(horizontal = 10.dp, vertical = 6.dp)
                                 .testTag("learn_module_${mod.id}"),
-                            shape = RoundedCornerShape(12.dp),
-                            color = if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
-                            border = BorderStroke(
-                                1.dp,
-                                if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-                            )
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Icon(
-                                    painter = painterResource(mod.iconRes),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp),
-                                    tint = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Text(
-                                    text = mod.label,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
-                                )
-                            }
+                            Icon(
+                                painter = painterResource(mod.iconRes),
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                                tint = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                text = mod.label,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+                            )
                         }
                     }
                 }
@@ -160,118 +160,109 @@ fun LearnGreekScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        Spacer(modifier = Modifier.height(14.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
 
                         FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             LearnGreekData.ALPHABET.forEach { letter ->
                                 val isSel = selectedLetter.name == letter.name
-                                Surface(
+                                Column(
                                     modifier = Modifier
-                                        .width(82.dp)
-                                        .heightIn(min = 56.dp)
-                                        .clip(RoundedCornerShape(12.dp))
+                                        .width(80.dp)
+                                        .heightIn(min = 52.dp)
+                                        .background(
+                                            if (isSel) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                                            LearnBoxShape
+                                        )
+                                        .border(
+                                            1.dp,
+                                            if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                                            LearnBoxShape
+                                        )
                                         .clickable { selectedLetter = letter }
+                                        .padding(6.dp)
                                         .testTag("alpha_${letter.beta}"),
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = if (isSel) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-                                    border = BorderStroke(
-                                        1.dp,
-                                        if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-                                    )
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center
                                 ) {
-                                    Column(
-                                        modifier = Modifier.padding(8.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.Center
-                                    ) {
-                                        Text(
-                                            text = "${letter.upper} ${letter.lower}${letter.finalForm?.let { "/$it" } ?: ""}",
-                                            fontFamily = GentiumPlusFamily,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 18.sp,
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        )
-                                        Text(
-                                            text = letter.name,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            fontSize = 11.sp,
-                                            maxLines = 1,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
+                                    Text(
+                                        text = "${letter.upper} ${letter.lower}${letter.finalForm?.let { "/$it" } ?: ""}",
+                                        fontFamily = GentiumPlusFamily,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 18.sp,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = letter.name,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        fontSize = 11.sp,
+                                        maxLines = 1,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
                                 }
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(12.dp))
 
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(MaterialTheme.colorScheme.surfaceVariant, LearnBoxShape)
+                                .padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Column(
+                            Text(
+                                text = "${selectedLetter.name} · Transliteración: ${selectedLetter.translit} · Beta Code: ${selectedLetter.beta}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                text = "${selectedLetter.upper} ${selectedLetter.lower}${selectedLetter.finalForm?.let { " (final: $it)" } ?: ""}",
+                                fontFamily = GentiumPlusFamily,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 26.sp,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = "Sonido: ${selectedLetter.sound}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(14.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                                    .background(MaterialTheme.colorScheme.surface, LearnBoxShape)
+                                    .border(1.dp, MaterialTheme.colorScheme.outline, LearnBoxShape)
+                                    .padding(10.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    text = "${selectedLetter.name} · Transliteración: ${selectedLetter.translit} · Beta Code: ${selectedLetter.beta}",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Text(
-                                    text = "${selectedLetter.upper} ${selectedLetter.lower}${selectedLetter.finalForm?.let { " (final: $it)" } ?: ""}",
-                                    fontFamily = GentiumPlusFamily,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 28.sp,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = "Sonido: ${selectedLetter.sound}",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Surface(
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = MaterialTheme.colorScheme.surface,
-                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-                                ) {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(12.dp),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Column {
-                                            Text(
-                                                text = "Ejemplo bíblico",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                            Text(
-                                                text = selectedLetter.exampleGreek,
-                                                fontFamily = GentiumPlusFamily,
-                                                fontWeight = FontWeight.Bold,
-                                                fontSize = 20.sp,
-                                                color = MaterialTheme.colorScheme.primary
-                                            )
-                                            Text(
-                                                text = selectedLetter.exampleGloss,
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurface
-                                            )
-                                        }
-                                        TextButton(onClick = { jumpTarget(selectedLetter.exampleRef) }) {
-                                            Text("Ver en interlineal")
-                                            Spacer(modifier = Modifier.size(4.dp))
-                                            Icon(painter = painterResource(R.drawable.ic_call_made), contentDescription = null, modifier = Modifier.size(14.dp))
-                                        }
-                                    }
+                                Column {
+                                    Text(
+                                        text = "Ejemplo bíblico",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Text(
+                                        text = selectedLetter.exampleGreek,
+                                        fontFamily = GentiumPlusFamily,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 20.sp,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                    Text(
+                                        text = selectedLetter.exampleGloss,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                                TextButton(onClick = { jumpTarget(selectedLetter.exampleRef) }) {
+                                    Text("Ver en interlineal")
+                                    Spacer(modifier = Modifier.size(4.dp))
+                                    Icon(painter = painterResource(R.drawable.ic_call_made), contentDescription = null, modifier = Modifier.size(14.dp))
                                 }
                             }
                         }
@@ -287,43 +278,42 @@ fun LearnGreekScreen(
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .border(1.dp, MaterialTheme.colorScheme.outline, LearnBoxShape)
                         ) {
-                            Column {
-                                LearnGreekData.DIACRITIC_EXAMPLES.forEachIndexed { idx, ex ->
-                                    if (idx > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                                    Column(
-                                        modifier = Modifier.padding(14.dp),
-                                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                            LearnGreekData.DIACRITIC_EXAMPLES.forEachIndexed { idx, ex ->
+                                if (idx > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                Column(
+                                    modifier = Modifier.padding(12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                        ) {
-                                            Text(
-                                                text = ex.word,
-                                                fontFamily = GentiumPlusFamily,
-                                                fontWeight = FontWeight.Bold,
-                                                fontSize = 22.sp,
-                                                color = MaterialTheme.colorScheme.onSurface
-                                            )
-                                            Text(
-                                                text = ex.translit,
-                                                style = MaterialTheme.typography.bodySmall,
-                                                fontStyle = FontStyle.Italic,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        }
-                                        ex.marks.forEach { m ->
-                                            Text(
-                                                text = "• $m",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        }
+                                        Text(
+                                            text = ex.word,
+                                            fontFamily = GentiumPlusFamily,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 21.sp,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                        Text(
+                                            text = ex.translit,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            fontStyle = FontStyle.Italic,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    ex.marks.forEach { m ->
+                                        Text(
+                                            text = "• $m",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
                                     }
                                 }
                             }
@@ -343,117 +333,108 @@ fun LearnGreekScreen(
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "En griego una sola palabra combina varias piezas con significado propio: prefijo + aumento + raíz + sufijo de tiempo o modo + terminación personal o de caso. Selecciona una palabra real para desmontarla.",
+                            text = "En griego una sola palabra combina varias piezas con significado propio: prefijo + aumento + raíz + sufijo de tiempo o modo + terminación personal o de caso.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
 
                         FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             LearnGreekData.DISSECTED_WORDS.forEach { dw ->
                                 val active = selectedDissect.word == dw.word
-                                Surface(
+                                Text(
+                                    text = dw.word,
+                                    fontFamily = GentiumPlusFamily,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 16.sp,
+                                    color = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier
-                                        .heightIn(min = 44.dp)
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .clickable { selectedDissect = dw },
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
-                                    border = BorderStroke(
-                                        1.dp,
-                                        if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-                                    )
-                                ) {
-                                    Text(
-                                        text = dw.word,
-                                        fontFamily = GentiumPlusFamily,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 16.sp,
-                                        color = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
-                                    )
-                                }
+                                        .heightIn(min = 42.dp)
+                                        .background(
+                                            if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                                            LearnBoxShape
+                                        )
+                                        .border(
+                                            1.dp,
+                                            if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                                            LearnBoxShape
+                                        )
+                                        .clickable { selectedDissect = dw }
+                                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                                )
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(14.dp))
+                        Spacer(modifier = Modifier.height(12.dp))
 
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(MaterialTheme.colorScheme.surfaceVariant, LearnBoxShape)
+                                .padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(14.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = selectedDissect.word,
-                                            fontFamily = GentiumPlusFamily,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 26.sp,
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        )
-                                        Text(
-                                            text = "«${selectedDissect.gloss}» · ${selectedDissect.refLabel}",
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            fontWeight = FontWeight.Medium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                    OutlinedButton(onClick = { jumpTarget(selectedDissect.target) }) {
-                                        Text("Abrir en ${selectedDissect.refLabel}")
-                                        Spacer(modifier = Modifier.size(4.dp))
-                                        Icon(painter = painterResource(R.drawable.ic_call_made), contentDescription = null, modifier = Modifier.size(14.dp))
-                                    }
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = selectedDissect.word,
+                                        fontFamily = GentiumPlusFamily,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 24.sp,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = "«${selectedDissect.gloss}» · ${selectedDissect.refLabel}",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.Medium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
                                 }
+                                OutlinedButton(onClick = { jumpTarget(selectedDissect.target) }) {
+                                    Text("Abrir en ${selectedDissect.refLabel}")
+                                    Spacer(modifier = Modifier.size(4.dp))
+                                    Icon(painter = painterResource(R.drawable.ic_call_made), contentDescription = null, modifier = Modifier.size(14.dp))
+                                }
+                            }
 
-                                Text(
-                                    text = selectedDissect.summary,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                            Text(
+                                text = selectedDissect.summary,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
 
-                                selectedDissect.pieces.forEachIndexed { idx, pc ->
-                                    Surface(
-                                        shape = RoundedCornerShape(10.dp),
-                                        color = MaterialTheme.colorScheme.surface,
-                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-                                    ) {
-                                        Column(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(12.dp)
-                                        ) {
-                                            Text(
-                                                text = "${idx + 1}. ${pc.role}",
-                                                style = MaterialTheme.typography.labelMedium,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                            Text(
-                                                text = pc.part,
-                                                fontFamily = GentiumPlusFamily,
-                                                fontWeight = FontWeight.Bold,
-                                                fontSize = 22.sp,
-                                                color = MaterialTheme.colorScheme.primary
-                                            )
-                                            Text(
-                                                text = pc.detail,
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurface
-                                            )
-                                        }
-                                    }
+                            selectedDissect.pieces.forEachIndexed { idx, pc ->
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(MaterialTheme.colorScheme.surface, LearnBoxShape)
+                                        .border(1.dp, MaterialTheme.colorScheme.outline, LearnBoxShape)
+                                        .padding(10.dp)
+                                ) {
+                                    Text(
+                                        text = "${idx + 1}. ${pc.role}",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Text(
+                                        text = pc.part,
+                                        fontFamily = GentiumPlusFamily,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 21.sp,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                    Text(
+                                        text = pc.detail,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
                                 }
                             }
                         }
@@ -476,73 +457,68 @@ fun LearnGreekScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
 
                         FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             LearnGreekData.CASES_DATA.forEachIndexed { idx, c ->
                                 val active = selectedCaseIdx == idx
-                                Surface(
+                                Text(
+                                    text = "${c.name} (${c.code})",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier
-                                        .heightIn(min = 42.dp)
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .clickable { selectedCaseIdx = idx },
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
-                                    border = BorderStroke(
-                                        1.dp,
-                                        if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-                                    )
-                                ) {
-                                    Text(
-                                        text = "${c.name} (${c.code})",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
-                                    )
-                                }
+                                        .heightIn(min = 40.dp)
+                                        .background(
+                                            if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                                            LearnBoxShape
+                                        )
+                                        .border(
+                                            1.dp,
+                                            if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                                            LearnBoxShape
+                                        )
+                                        .clickable { selectedCaseIdx = idx }
+                                        .padding(horizontal = 10.dp, vertical = 8.dp)
+                                )
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
                         val chosenCase = LearnGreekData.CASES_DATA[selectedCaseIdx]
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(MaterialTheme.colorScheme.surfaceVariant, LearnBoxShape)
+                                .padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(14.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Text(
-                                    text = "Caso ${chosenCase.name}",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = chosenCase.functionEs,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = chosenCase.articleExample,
-                                    fontFamily = GentiumPlusFamily,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 18.sp,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                                Text(
-                                    text = chosenCase.corpusExample,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
+                            Text(
+                                text = "Caso ${chosenCase.name}",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = chosenCase.functionEs,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = chosenCase.articleExample,
+                                fontFamily = GentiumPlusFamily,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 18.sp,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Text(
+                                text = chosenCase.corpusExample,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                 }
@@ -562,7 +538,7 @@ fun LearnGreekScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
 
                         Column(modifier = Modifier.horizontalScroll(rememberScrollState())) {
                             ArticleTableRow("Caso", "Masc. Sg./Pl.", "Fem. Sg./Pl.", "Neutro Sg./Pl.", isHeader = true)
@@ -588,8 +564,8 @@ fun LearnGreekScreen(
                             style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.onSurface
                         )
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             VerbConceptBox(
                                 title = "1. Aspecto (cómo ocurre)",
                                 bullets = listOf(
@@ -628,92 +604,86 @@ fun LearnGreekScreen(
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
                         FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             LearnGreekData.CODE_BREAKDOWNS.forEachIndexed { idx, cb ->
                                 val active = selectedCodeIdx == idx
-                                Surface(
+                                Text(
+                                    text = cb.code,
+                                    fontFamily = JetBrainsMonoFamily,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier
-                                        .heightIn(min = 42.dp)
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .clickable { selectedCodeIdx = idx },
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
-                                    border = BorderStroke(
-                                        1.dp,
-                                        if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-                                    )
-                                ) {
-                                    Text(
-                                        text = cb.code,
-                                        fontFamily = JetBrainsMonoFamily,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
-                                    )
-                                }
+                                        .heightIn(min = 40.dp)
+                                        .background(
+                                            if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                                            LearnBoxShape
+                                        )
+                                        .border(
+                                            1.dp,
+                                            if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                                            LearnBoxShape
+                                        )
+                                        .clickable { selectedCodeIdx = idx }
+                                        .padding(horizontal = 10.dp, vertical = 8.dp)
+                                )
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
                         val cb = LearnGreekData.CODE_BREAKDOWNS[selectedCodeIdx]
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(MaterialTheme.colorScheme.surfaceVariant, LearnBoxShape)
+                                .padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(14.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = cb.word,
-                                        fontFamily = GentiumPlusFamily,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 24.sp,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Text(
-                                        text = "Sistema: ${cb.system}",
-                                        fontFamily = JetBrainsMonoFamily,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                FlowRow(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    cb.parts.forEach { pt ->
-                                        Surface(
-                                            shape = RoundedCornerShape(8.dp),
-                                            color = MaterialTheme.colorScheme.surface,
-                                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-                                        ) {
-                                            Column(modifier = Modifier.padding(10.dp)) {
-                                                Text(
-                                                    text = pt.tok,
-                                                    fontFamily = JetBrainsMonoFamily,
-                                                    fontWeight = FontWeight.Bold,
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                    color = MaterialTheme.colorScheme.primary
-                                                )
-                                                Text(
-                                                    text = pt.desc,
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    color = MaterialTheme.colorScheme.onSurface
-                                                )
-                                            }
-                                        }
+                                Text(
+                                    text = cb.word,
+                                    fontFamily = GentiumPlusFamily,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 22.sp,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = "Sistema: ${cb.system}",
+                                    fontFamily = JetBrainsMonoFamily,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                cb.parts.forEach { pt ->
+                                    Column(
+                                        modifier = Modifier
+                                            .background(MaterialTheme.colorScheme.surface, LearnBoxShape)
+                                            .border(1.dp, MaterialTheme.colorScheme.outline, LearnBoxShape)
+                                            .padding(8.dp)
+                                    ) {
+                                        Text(
+                                            text = pt.tok,
+                                            fontFamily = JetBrainsMonoFamily,
+                                            fontWeight = FontWeight.Bold,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                        Text(
+                                            text = pt.desc,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
                                     }
                                 }
                             }
@@ -731,8 +701,8 @@ fun LearnGreekScreen(
                             style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.onSurface
                         )
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             SyntaxRuleCard(
                                 title = "1. Orden verbal inicial (V-S-O) y parataxis con καί",
                                 refLabel = "Ver Gn 1:1",
@@ -787,7 +757,7 @@ fun LearnGreekScreen(
                             OutlinedButton(
                                 onClick = { answers.clear() },
                                 modifier = Modifier
-                                    .heightIn(min = 44.dp)
+                                    .heightIn(min = 42.dp)
                                     .testTag("reset_quiz_button")
                             ) {
                                 Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -796,78 +766,69 @@ fun LearnGreekScreen(
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(14.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
 
-                        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             LearnGreekData.PRACTICE_QUESTIONS.forEachIndexed { qIdx, q ->
                                 val picked = answers[q.id]
                                 val isAnswered = picked != null
                                 val isRight = picked == q.correctIdx
 
-                                Surface(
-                                    shape = RoundedCornerShape(12.dp),
-                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .border(1.dp, MaterialTheme.colorScheme.outline, LearnBoxShape)
+                                        .padding(12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(14.dp),
-                                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
+                                    Text(
+                                        text = "${qIdx + 1}. ${q.prompt}",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    if (q.greekPrompt != null) {
                                         Text(
-                                            text = "${qIdx + 1}. ${q.prompt}",
-                                            style = MaterialTheme.typography.titleSmall,
-                                            color = MaterialTheme.colorScheme.onSurface
+                                            text = q.greekPrompt,
+                                            fontFamily = GentiumPlusFamily,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 21.sp,
+                                            color = MaterialTheme.colorScheme.primary
                                         )
-                                        if (q.greekPrompt != null) {
-                                            Text(
-                                                text = q.greekPrompt,
-                                                fontFamily = GentiumPlusFamily,
-                                                fontWeight = FontWeight.Bold,
-                                                fontSize = 22.sp,
-                                                color = MaterialTheme.colorScheme.primary
-                                            )
+                                    }
+                                    q.options.forEachIndexed { oIdx, opt ->
+                                        val chosen = picked == oIdx
+                                        val correctOpt = oIdx == q.correctIdx
+                                        val bg = when {
+                                            isAnswered && correctOpt -> MaterialTheme.colorScheme.secondaryContainer
+                                            isAnswered && chosen -> MaterialTheme.colorScheme.errorContainer
+                                            else -> MaterialTheme.colorScheme.surface
                                         }
-                                        q.options.forEachIndexed { oIdx, opt ->
-                                            val chosen = picked == oIdx
-                                            val correctOpt = oIdx == q.correctIdx
-                                            val bg = when {
-                                                isAnswered && correctOpt -> MaterialTheme.colorScheme.secondaryContainer
-                                                isAnswered && chosen -> MaterialTheme.colorScheme.errorContainer
-                                                else -> MaterialTheme.colorScheme.surface
-                                            }
-                                            val border = when {
-                                                isAnswered && correctOpt -> MaterialTheme.colorScheme.secondary
-                                                isAnswered && chosen -> MaterialTheme.colorScheme.error
-                                                else -> MaterialTheme.colorScheme.outline
-                                            }
-                                            Surface(
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .heightIn(min = 48.dp)
-                                                    .clip(RoundedCornerShape(10.dp))
-                                                    .clickable { answers[q.id] = oIdx }
-                                                    .testTag("quiz_${q.id}_$oIdx"),
-                                                shape = RoundedCornerShape(10.dp),
-                                                color = bg,
-                                                border = BorderStroke(1.dp, border)
-                                            ) {
-                                                Text(
-                                                    text = opt,
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    fontWeight = FontWeight.Medium,
-                                                    color = MaterialTheme.colorScheme.onSurface,
-                                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp)
-                                                )
-                                            }
+                                        val borderColor = when {
+                                            isAnswered && correctOpt -> MaterialTheme.colorScheme.secondary
+                                            isAnswered && chosen -> MaterialTheme.colorScheme.error
+                                            else -> MaterialTheme.colorScheme.outline
                                         }
-                                        if (isAnswered) {
-                                            Text(
-                                                text = "${if (isRight) "Correcto:" else "Revisa:"} ${q.explanation}",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        }
+                                        Text(
+                                            text = opt,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            fontWeight = FontWeight.Medium,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .heightIn(min = 44.dp)
+                                                .background(bg, LearnBoxShape)
+                                                .border(1.dp, borderColor, LearnBoxShape)
+                                                .clickable { answers[q.id] = oIdx }
+                                                .padding(horizontal = 10.dp, vertical = 10.dp)
+                                                .testTag("quiz_${q.id}_$oIdx")
+                                        )
+                                    }
+                                    if (isAnswered) {
+                                        Text(
+                                            text = "${if (isRight) "Correcto:" else "Revisa:"} ${q.explanation}",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
                                     }
                                 }
                             }
@@ -914,28 +875,24 @@ private fun ArticleTableRow(
 
 @Composable
 private fun VerbConceptBox(title: String, bullets: List<String>) {
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(1.dp, MaterialTheme.colorScheme.outline, LearnBoxShape)
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        bullets.forEach { b ->
             Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface
+                text = "• $b",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            bullets.forEach { b ->
-                Text(
-                    text = "• $b",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
         }
     }
 }
@@ -947,38 +904,34 @@ private fun SyntaxRuleCard(
     body: String,
     onJump: () -> Unit
 ) {
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(1.dp, MaterialTheme.colorScheme.outline, LearnBoxShape)
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f)
-                )
-                TextButton(onClick = onJump) {
-                    Text(refLabel)
-                    Spacer(modifier = Modifier.size(4.dp))
-                    Icon(painter = painterResource(R.drawable.ic_call_made), contentDescription = null, modifier = Modifier.size(14.dp))
-                }
-            }
             Text(
-                text = body,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
             )
+            TextButton(onClick = onJump) {
+                Text(refLabel)
+                Spacer(modifier = Modifier.size(4.dp))
+                Icon(painter = painterResource(R.drawable.ic_call_made), contentDescription = null, modifier = Modifier.size(14.dp))
+            }
         }
+        Text(
+            text = body,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }

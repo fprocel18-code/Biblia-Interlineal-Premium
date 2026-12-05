@@ -1,16 +1,23 @@
 package com.example.ui.components
 
-import androidx.compose.foundation.BorderStroke
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -21,18 +28,14 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,7 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -56,7 +59,9 @@ import com.example.ui.theme.GentiumPlusFamily
 import com.example.ui.theme.JetBrainsMonoFamily
 import com.example.utils.CcatParser
 
-@OptIn(ExperimentalMaterial3Api::class)
+private val FlatBoxShape = RoundedCornerShape(6.dp)
+private val SheetTopShape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
+
 @Composable
 fun WordDetailBottomSheet(
     word: WordData,
@@ -83,44 +88,60 @@ fun WordDetailBottomSheet(
     onJumpToRef: (String) -> Unit,
     onOpenLearnModule: (Int) -> Unit
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(
-        onDismissRequest = onClose,
-        sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface
+    BackHandler(onBack = onClose)
+
+    val scrimInteraction = remember { MutableInteractionSource() }
+    val sheetInteraction = remember { MutableInteractionSource() }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.45f))
+            .clickable(interactionSource = scrimInteraction, indication = null, onClick = onClose),
+        contentAlignment = Alignment.BottomCenter
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 32.dp)
+                .fillMaxHeight(0.84f)
+                .background(MaterialTheme.colorScheme.surface, SheetTopShape)
+                .border(1.dp, MaterialTheme.colorScheme.outline, SheetTopShape)
+                .clickable(interactionSource = sheetInteraction, indication = null, onClick = {})
+                .navigationBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 12.dp)
         ) {
-            WordDetailContent(
-                word = word,
-                verseRefDisplay = verseRefDisplay,
-                activeBookName = activeBookName,
-                resolvedTflsjKey = resolvedTflsjKey,
-                resolvedTflsjText = resolvedTflsjText,
-                autoTranslateStepBible = autoTranslateStepBible,
-                translatedTbesgKey = translatedTbesgKey,
-                translatedTbesgGloss = translatedTbesgGloss,
-                translatedTbesgEntry = translatedTbesgEntry,
-                translatedTbesgFailed = translatedTbesgFailed,
-                translatedTflsjKey = translatedTflsjKey,
-                translatedTflsjText = translatedTflsjText,
-                translatedTflsjFailed = translatedTflsjFailed,
-                onToggleAutoTranslate = onToggleAutoTranslate,
-                openStrongsStatus = openStrongsStatus,
-                resolvedOpenStrongsKey = resolvedOpenStrongsKey,
-                resolvedOpenStrongsEntry = resolvedOpenStrongsEntry,
-                translatedOpenStrongsText = translatedOpenStrongsText,
-                translatedOpenStrongsDoneKey = translatedOpenStrongsDoneKey,
-                onRetryOpenStrongs = onRetryOpenStrongs,
-                onClose = onClose,
-                onJumpToRef = onJumpToRef,
-                onOpenLearnModule = onOpenLearnModule
-            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(bottom = 16.dp)
+            ) {
+                WordDetailContent(
+                    word = word,
+                    verseRefDisplay = verseRefDisplay,
+                    activeBookName = activeBookName,
+                    resolvedTflsjKey = resolvedTflsjKey,
+                    resolvedTflsjText = resolvedTflsjText,
+                    autoTranslateStepBible = autoTranslateStepBible,
+                    translatedTbesgKey = translatedTbesgKey,
+                    translatedTbesgGloss = translatedTbesgGloss,
+                    translatedTbesgEntry = translatedTbesgEntry,
+                    translatedTbesgFailed = translatedTbesgFailed,
+                    translatedTflsjKey = translatedTflsjKey,
+                    translatedTflsjText = translatedTflsjText,
+                    translatedTflsjFailed = translatedTflsjFailed,
+                    onToggleAutoTranslate = onToggleAutoTranslate,
+                    openStrongsStatus = openStrongsStatus,
+                    resolvedOpenStrongsKey = resolvedOpenStrongsKey,
+                    resolvedOpenStrongsEntry = resolvedOpenStrongsEntry,
+                    translatedOpenStrongsText = translatedOpenStrongsText,
+                    translatedOpenStrongsDoneKey = translatedOpenStrongsDoneKey,
+                    onRetryOpenStrongs = onRetryOpenStrongs,
+                    onClose = onClose,
+                    onJumpToRef = onJumpToRef,
+                    onOpenLearnModule = onOpenLearnModule
+                )
+            }
         }
     }
 }
@@ -168,7 +189,7 @@ fun WordDetailSidebar(
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "Aquí verás la guía pedagógica, el diccionario Strong integrado (traducido automáticamente al español), el análisis morfológico completo, las definiciones léxicas STEPBible (TBESG y TFLSJ), variantes textuales y ocurrencias en el corpus.",
+                text = "Aquí verás la guía pedagógica, el diccionario Strong integrado (traducido al español), el análisis morfológico completo, las definiciones STEPBible (TBESG y TFLSJ), variantes y ocurrencias.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -253,14 +274,13 @@ fun WordDetailContent(
         rawTflsjText
     }
 
-    // Accordion expansion states
     var expandGuide by remember(word.id) { mutableStateOf(false) }
     var expandMorph by remember(word.id) { mutableStateOf(true) }
     var expandLexicon by remember(word.id) { mutableStateOf(true) }
     var expandOccurrences by remember(word.id) { mutableStateOf(false) }
     var expandVariants by remember(word.id) { mutableStateOf(false) }
 
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         // Header block
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -294,19 +314,18 @@ fun WordDetailContent(
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = word.greekForm,
                     fontFamily = GentiumPlusFamily,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 28.sp,
-                    lineHeight = 34.sp,
+                    fontSize = 26.sp,
+                    lineHeight = 32.sp,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                Spacer(modifier = Modifier.height(2.dp))
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
                         text = word.transliteration,
@@ -337,165 +356,162 @@ fun WordDetailContent(
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-        // Built-in OpenScriptures Strong's Dictionary (EN -> ES translated automatically)
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
-            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f))
+        // Built-in OpenScriptures Strong's Dictionary (EN -> ES)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.primaryContainer, FlatBoxShape)
+                .border(1.dp, MaterialTheme.colorScheme.primary, FlatBoxShape)
+                .padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Column(
-                modifier = Modifier.padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    val strongEntry = if (resolvedOpenStrongsKey == word.id) resolvedOpenStrongsEntry else null
-                    Text(
-                        text = if (strongEntry != null) {
-                            "DICCIONARIO STRONG · ${strongEntry.code}"
-                        } else {
-                            "DICCIONARIO STRONG INTEGRADO"
-                        },
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.weight(1f)
-                    )
-                    if (strongEntry != null) {
-                        TextButton(
-                            onClick = onToggleAutoTranslate,
-                            modifier = Modifier
-                                .heightIn(min = 36.dp)
-                                .testTag("toggle_open_strongs_translate_button")
-                        ) {
-                            Text(
-                                text = if (autoTranslateStepBible) "Ver original (EN)" else "Traducir (ES)",
-                                style = MaterialTheme.typography.labelSmall
-                            )
-                        }
-                    }
-                }
-
-                when {
-                    openStrongsStatus.isDownloading -> {
-                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                val strongEntry = if (resolvedOpenStrongsKey == word.id) resolvedOpenStrongsEntry else null
+                Text(
+                    text = if (strongEntry != null) {
+                        "DICCIONARIO STRONG · ${strongEntry.code}"
+                    } else {
+                        "DICCIONARIO STRONG INTEGRADO"
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f)
+                )
+                if (strongEntry != null) {
+                    TextButton(
+                        onClick = onToggleAutoTranslate,
+                        modifier = Modifier
+                            .heightIn(min = 36.dp)
+                            .testTag("toggle_open_strongs_translate_button")
+                    ) {
                         Text(
-                            text = "Descargando diccionario Strong oficial (griego y hebreo)… Se traducirá y guardará sin conexión.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    !openStrongsStatus.isReady && openStrongsStatus.error != null -> {
-                        Text(
-                            text = openStrongsStatus.error,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                        OutlinedButton(
-                            onClick = onRetryOpenStrongs,
-                            shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier
-                                .heightIn(min = 48.dp)
-                                .testTag("retry_open_strongs_button")
-                        ) {
-                            Text("Descargar diccionario Strong")
-                        }
-                    }
-                    word.strongsId.isBlank() || word.strongsId == "sin dato" -> {
-                        Text(
-                            text = "Esta forma no tiene código Strong asignado en el índice del corpus.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    openStrongsStatus.isReady && resolvedOpenStrongsKey == word.id && resolvedOpenStrongsEntry != null -> {
-                        val entry = resolvedOpenStrongsEntry
-                        val rawEn = entry.toFormattedEnglishText()
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            if (entry.lemma.isNotBlank()) {
-                                Text(
-                                    text = entry.lemma,
-                                    fontFamily = GentiumPlusFamily,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 18.sp,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                            if (entry.translit.isNotBlank()) {
-                                Text(
-                                    text = entry.translit,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontStyle = FontStyle.Italic,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            if (entry.pronunciation.isNotBlank()) {
-                                Text(
-                                    text = "(${entry.pronunciation})",
-                                    fontFamily = JetBrainsMonoFamily,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-                        val isTranslatingStrong = autoTranslateStepBible &&
-                            translatedOpenStrongsDoneKey != word.id &&
-                            rawEn.isNotBlank()
-                        val hasStrongEs = !translatedOpenStrongsText.isNullOrBlank()
-                        Text(
-                            text = when {
-                                isTranslatingStrong -> "Traduciendo al español…"
-                                autoTranslateStepBible && hasStrongEs -> "Traducción automática al español"
-                                autoTranslateStepBible -> "En inglés (sin conexión para traducir)"
-                                else -> "Original en inglés (James Strong)"
-                            },
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        val displayStrongText = if (autoTranslateStepBible && hasStrongEs) {
-                            translatedOpenStrongsText
-                        } else {
-                            rawEn
-                        }
-                        Text(
-                            text = displayStrongText.ifBlank { "(Entrada sin definición)" },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                    openStrongsStatus.isReady && resolvedOpenStrongsKey == word.id -> {
-                        Text(
-                            text = "Sin entrada Strong integrada para ${word.strongsId}.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    else -> {
-                        Text(
-                            text = "Consultando diccionario Strong (${word.strongsId})…",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            text = if (autoTranslateStepBible) "Ver original (EN)" else "Traducir (ES)",
+                            style = MaterialTheme.typography.labelSmall
                         )
                     }
                 }
             }
+
+            when {
+                openStrongsStatus.isDownloading -> {
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    Text(
+                        text = "Descargando diccionario Strong oficial (griego y hebreo)… Se traducirá y guardará sin conexión.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                !openStrongsStatus.isReady && openStrongsStatus.error != null -> {
+                    Text(
+                        text = openStrongsStatus.error,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                    OutlinedButton(
+                        onClick = onRetryOpenStrongs,
+                        shape = FlatBoxShape,
+                        modifier = Modifier
+                            .heightIn(min = 44.dp)
+                            .testTag("retry_open_strongs_button")
+                    ) {
+                        Text("Descargar diccionario Strong")
+                    }
+                }
+                word.strongsId.isBlank() || word.strongsId == "sin dato" -> {
+                    Text(
+                        text = "Esta forma no tiene código Strong asignado en el índice del corpus.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                openStrongsStatus.isReady && resolvedOpenStrongsKey == word.id && resolvedOpenStrongsEntry != null -> {
+                    val entry = resolvedOpenStrongsEntry
+                    val rawEn = entry.toFormattedEnglishText()
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        if (entry.lemma.isNotBlank()) {
+                            Text(
+                                text = entry.lemma,
+                                fontFamily = GentiumPlusFamily,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 18.sp,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                        if (entry.translit.isNotBlank()) {
+                            Text(
+                                text = entry.translit,
+                                style = MaterialTheme.typography.bodySmall,
+                                fontStyle = FontStyle.Italic,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        if (entry.pronunciation.isNotBlank()) {
+                            Text(
+                                text = "(${entry.pronunciation})",
+                                fontFamily = JetBrainsMonoFamily,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    val isTranslatingStrong = autoTranslateStepBible &&
+                        translatedOpenStrongsDoneKey != word.id &&
+                        rawEn.isNotBlank()
+                    val hasStrongEs = !translatedOpenStrongsText.isNullOrBlank()
+                    Text(
+                        text = when {
+                            isTranslatingStrong -> "Traduciendo al español…"
+                            autoTranslateStepBible && hasStrongEs -> "Traducción automática al español"
+                            autoTranslateStepBible -> "En inglés (sin conexión para traducir)"
+                            else -> "Original en inglés (James Strong)"
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    val displayStrongText = if (autoTranslateStepBible && hasStrongEs) {
+                        translatedOpenStrongsText
+                    } else {
+                        rawEn
+                    }
+                    Text(
+                        text = displayStrongText.ifBlank { "(Entrada sin definición)" },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+                openStrongsStatus.isReady && resolvedOpenStrongsKey == word.id -> {
+                    Text(
+                        text = "Sin entrada Strong integrada para ${word.strongsId}.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                else -> {
+                    Text(
+                        text = "Consultando diccionario Strong (${word.strongsId})…",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
         }
 
-        // 1. ACCORDION: Beginner Step-by-Step Guide
-        AccordionSection(
-            title = "Guía pedagógica para principiantes",
+        // Flat Accordion Sections separated cleanly with dividers (zero nested Surfaces)
+        FlatAccordionSection(
+            title = "Guía pedagógica",
             subtitle = guide.posCategory.label,
             expanded = expandGuide,
             onToggle = { expandGuide = !expandGuide }
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     text = guide.roleExplanation,
                     style = MaterialTheme.typography.bodySmall,
@@ -510,7 +526,7 @@ fun WordDetailContent(
                     onClick = { onOpenLearnModule(guide.recommendedModule) },
                     modifier = Modifier.testTag("inspector_learn_module_button")
                 ) {
-                    Text("Estudiar este tema en Aprender (Módulo ${guide.recommendedModule})")
+                    Text("Estudiar en Aprender (Módulo ${guide.recommendedModule})")
                     Spacer(modifier = Modifier.size(4.dp))
                     Icon(
                         painter = painterResource(R.drawable.ic_call_made),
@@ -521,14 +537,13 @@ fun WordDetailContent(
             }
         }
 
-        // 3. ACCORDION: Morphology & Decomposition
-        AccordionSection(
+        FlatAccordionSection(
             title = "Morfología y descomposición",
             subtitle = word.morphCode,
             expanded = expandMorph,
             onToggle = { expandMorph = !expandMorph }
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
@@ -547,70 +562,49 @@ fun WordDetailContent(
                     )
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Column {
-                    Text(
-                        text = "Análisis gramatical",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = word.morphAnalysisEs,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Column {
-                    Text(
-                        text = "Descomposición (prefijo + raíz + análisis)",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = word.decomposition,
-                        fontFamily = GentiumPlusFamily,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
+                Text(
+                    text = "Análisis: ${word.morphAnalysisEs}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = word.decomposition,
+                    fontFamily = GentiumPlusFamily,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 if (word.isLoadedTerm && !word.loadedTermNote.isNullOrEmpty()) {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = MaterialTheme.colorScheme.tertiaryContainer
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(MaterialTheme.colorScheme.tertiaryContainer, FlatBoxShape)
+                            .padding(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.Top
                     ) {
-                        Row(
-                            modifier = Modifier.padding(10.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.Top
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Warning,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.tertiary,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Text(
-                                text = word.loadedTermNote,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onTertiaryContainer
-                            )
-                        }
+                        Icon(
+                            imageVector = Icons.Default.Warning,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.tertiary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = word.loadedTermNote,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer
+                        )
                     }
                 }
             }
         }
 
-        // 4. ACCORDION: STEPBible Lexicons (TBESG & TFLSJ)
-        AccordionSection(
+        FlatAccordionSection(
             title = "Léxico STEPBible (TBESG y TFLSJ)",
             subtitle = displayTbesgGloss,
             expanded = expandLexicon,
             onToggle = { expandLexicon = !expandLexicon }
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -623,7 +617,7 @@ fun WordDetailContent(
                     Text(
                         text = when {
                             isTranslating -> "Traduciendo al español…"
-                            anyFailed -> "En inglés (sin conexión para traducir)"
+                            anyFailed -> "En inglés (sin conexión)"
                             autoTranslateStepBible -> "Traducción automática al español"
                             else -> "Texto original (inglés)"
                         },
@@ -668,18 +662,17 @@ fun WordDetailContent(
             }
         }
 
-        // 5. ACCORDION: Other Occurrences in Book
-        AccordionSection(
+        FlatAccordionSection(
             title = "Otros usos en $activeBookName",
             subtitle = "${word.otherLxxUses.totalInGenesis} apariciones",
             expanded = expandOccurrences,
             onToggle = { expandOccurrences = !expandOccurrences }
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (word.otherLxxUses.sampleRefs.isNotEmpty()) {
                     word.otherLxxUses.sampleRefs.forEachIndexed { idx, occ ->
                         if (idx > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        Column(modifier = Modifier.padding(vertical = 4.dp)) {
+                        Column(modifier = Modifier.padding(vertical = 2.dp)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -716,17 +709,16 @@ fun WordDetailContent(
             }
         }
 
-        // 6. ACCORDION: Manuscript Variants
-        AccordionSection(
+        FlatAccordionSection(
             title = if (word.corpusSource == "NT") "Variantes textuales (TAGNT)" else "Variantes de manuscritos (CCAT)",
             subtitle = if (!word.variants.isNullOrEmpty()) "${word.variants.size} variantes" else word.variantStatus,
             expanded = expandVariants,
             onToggle = { expandVariants = !expandVariants }
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (!word.variants.isNullOrEmpty()) {
                     word.variants.forEach { vBlock ->
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
                                 text = "Base: ${vBlock.baseReading} (${vBlock.baseWitnesses})",
                                 style = MaterialTheme.typography.bodySmall,
@@ -734,32 +726,30 @@ fun WordDetailContent(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             vBlock.readings.forEach { reading ->
-                                Surface(
-                                    shape = RoundedCornerShape(8.dp),
-                                    color = MaterialTheme.colorScheme.surfaceVariant
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(MaterialTheme.colorScheme.surfaceVariant, FlatBoxShape)
+                                        .padding(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp)
                                 ) {
-                                    Column(
-                                        modifier = Modifier.fillMaxWidth().padding(10.dp),
-                                        verticalArrangement = Arrangement.spacedBy(2.dp)
-                                    ) {
-                                        Text(
-                                            text = reading.readingGreek,
-                                            fontFamily = GentiumPlusFamily,
-                                            fontWeight = FontWeight.Bold,
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        )
-                                        Text(
-                                            text = "Testigos: ${reading.witnesses} · ${reading.variantType}",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                        Text(
-                                            text = reading.effectOnMeaning,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        )
-                                    }
+                                    Text(
+                                        text = reading.readingGreek,
+                                        fontFamily = GentiumPlusFamily,
+                                        fontWeight = FontWeight.Bold,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = "Testigos: ${reading.witnesses} · ${reading.variantType}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Text(
+                                        text = reading.effectOnMeaning,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
                                 }
                             }
                         }
@@ -777,58 +767,46 @@ fun WordDetailContent(
 }
 
 @Composable
-private fun AccordionSection(
+private fun FlatAccordionSection(
     title: String,
     subtitle: String,
     expanded: Boolean,
     onToggle: () -> Unit,
     content: @Composable () -> Unit
 ) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onToggle),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.7f))
-    ) {
-        Column(
+    Column(modifier = Modifier.fillMaxWidth()) {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .heightIn(min = 48.dp)
+                .clickable(onClick = onToggle)
+                .padding(vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Icon(
-                    imageVector = if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                    contentDescription = if (expanded) "Contraer" else "Expandir",
-                    tint = MaterialTheme.colorScheme.primary
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+            Icon(
+                imageVector = if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                contentDescription = if (expanded) "Contraer" else "Expandir",
+                tint = MaterialTheme.colorScheme.primary
+            )
+        }
 
-            if (expanded) {
-                Spacer(modifier = Modifier.height(4.dp))
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Spacer(modifier = Modifier.height(4.dp))
+        if (expanded) {
+            Column(modifier = Modifier.padding(bottom = 10.dp)) {
                 content()
             }
         }

@@ -5,7 +5,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.BorderStroke
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,33 +21,28 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.annotation.DrawableRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -53,6 +50,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.data.AppTab
@@ -69,6 +67,8 @@ import com.example.ui.screens.SearchScreen
 import com.example.ui.screens.VerificationScreen
 import com.example.ui.theme.GentiumPlusFamily
 import com.example.ui.theme.SeptuagintaTheme
+
+private val ThemeButtonShape = RoundedCornerShape(6.dp)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -124,6 +124,20 @@ private fun SeptuagintaAppShell(
     }
     val showInspector = uiState.activeTab == AppTab.INTERLINEAR || uiState.activeTab == AppTab.MANUSCRIPT
 
+    val topTitle = when (uiState.activeTab) {
+        AppTab.HOME -> stringResource(R.string.app_name)
+        AppTab.INTERLINEAR ->
+            if (uiState.interlinearMode == InterlinearMode.BATCH1) {
+                "Génesis 1:1–5 · Interlineal"
+            } else {
+                "${activeBookMeta?.nameEs ?: "Corpus"} · Interlineal"
+            }
+        AppTab.LEARN -> "Aprender griego bíblico"
+        AppTab.MANUSCRIPT -> "Manuscrito y uncial"
+        AppTab.SEARCH -> "Buscar y concordancia"
+        AppTab.VERIFICATION -> "Datos, Strong y muestra"
+    }
+
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val isExpanded = maxWidth >= 840.dp
 
@@ -131,7 +145,8 @@ private fun SeptuagintaAppShell(
             containerColor = MaterialTheme.colorScheme.background,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             topBar = {
-                ScholarTopBar(
+                CompactTopBar(
+                    title = topTitle,
                     darkMode = uiState.darkMode,
                     onBrandClick = { viewModel.setActiveTab(AppTab.HOME) },
                     onToggleDarkMode = { viewModel.toggleDarkMode() }
@@ -139,39 +154,10 @@ private fun SeptuagintaAppShell(
             },
             bottomBar = {
                 if (!isExpanded) {
-                    NavigationBar(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars)
-                    ) {
-                        NAV_ITEMS.forEach { item ->
-                            val selected = uiState.activeTab == item.tab
-                            NavigationBarItem(
-                                selected = selected,
-                                onClick = { viewModel.setActiveTab(item.tab) },
-                                icon = {
-                                    if (item.drawableRes != null) {
-                                        Icon(
-                                            painter = painterResource(item.drawableRes),
-                                            contentDescription = stringResource(item.labelRes)
-                                        )
-                                    } else {
-                                        Icon(
-                                            imageVector = (if (selected) item.selectedVector else item.unselectedVector)!!,
-                                            contentDescription = stringResource(item.labelRes)
-                                        )
-                                    }
-                                },
-                                label = {
-                                    Text(
-                                        text = stringResource(item.labelRes),
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                },
-                                modifier = Modifier.testTag("nav_${item.tab.route}")
-                            )
-                        }
-                    }
+                    LightweightBottomTabBar(
+                        activeTab = uiState.activeTab,
+                        onSelectTab = { viewModel.setActiveTab(it) }
+                    )
                 }
             }
         ) { innerPadding ->
@@ -185,7 +171,7 @@ private fun SeptuagintaAppShell(
                         containerColor = MaterialTheme.colorScheme.surface,
                         modifier = Modifier.fillMaxHeight()
                     ) {
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
                         NAV_ITEMS.forEach { item ->
                             val selected = uiState.activeTab == item.tab
                             NavigationRailItem(
@@ -221,53 +207,22 @@ private fun SeptuagintaAppShell(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxSize()
-                        .padding(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(20.dp)
+                        .padding(horizontal = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Column(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight()
                             .widthIn(max = 880.dp)
-                            .padding(top = 14.dp)
                     ) {
-                        if (uiState.activeTab != AppTab.HOME) {
-                            // Scholarly context header
-                            val headerTitle = when (uiState.activeTab) {
-                                AppTab.HOME -> ""
-                                AppTab.INTERLINEAR ->
-                                    if (uiState.interlinearMode == InterlinearMode.BATCH1) {
-                                        "Génesis 1:1–5 · Interlineal griego–español"
-                                    } else {
-                                        "${activeBookMeta?.nameEs ?: "Corpus bíblico"} · Interlineal griego–español"
-                                    }
-                                AppTab.LEARN -> "Aprender griego bíblico desde cero"
-                                AppTab.MANUSCRIPT -> "Vista fotografía y transcripción uncial"
-                                AppTab.SEARCH -> "Concordancia y búsqueda bíblica (86 libros)"
-                                AppTab.VERIFICATION -> "JSON estructurado, discrepancias y muestra"
-                            }
-
+                        uiState.corpusError?.let { err ->
                             Text(
-                                text = headerTitle,
-                                fontFamily = GentiumPlusFamily,
-                                style = MaterialTheme.typography.headlineMedium,
-                                color = MaterialTheme.colorScheme.onBackground
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = stringResource(R.string.app_subtitle),
+                                text = err,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.padding(top = 6.dp, bottom = 4.dp)
                             )
-                            uiState.corpusError?.let { err ->
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = err,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.error
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(14.dp))
                         }
 
                         Box(modifier = Modifier.weight(1f)) {
@@ -394,7 +349,7 @@ private fun SeptuagintaAppShell(
                             modifier = Modifier
                                 .width(400.dp)
                                 .fillMaxHeight()
-                                .padding(top = 14.dp, bottom = 16.dp)
+                                .padding(top = 10.dp, bottom = 12.dp)
                         )
                     }
                 }
@@ -432,68 +387,140 @@ private fun SeptuagintaAppShell(
 }
 
 @Composable
-private fun ScholarTopBar(
+private fun CompactTopBar(
+    title: String,
     darkMode: Boolean,
     onBrandClick: () -> Unit,
     onToggleDarkMode: () -> Unit
 ) {
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        modifier = Modifier.fillMaxWidth()
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface)
     ) {
-        Column {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .height(48.dp)
+                .padding(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = title,
+                fontFamily = GentiumPlusFamily,
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable(onClick = onBrandClick)
+                    .padding(horizontal = 4.dp, vertical = 6.dp)
+                    .testTag("brand_wordmark")
+            )
+
             Row(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .statusBarsPadding()
-                    .height(56.dp)
-                    .padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                    .heightIn(min = 38.dp)
+                    .background(MaterialTheme.colorScheme.surfaceVariant, ThemeButtonShape)
+                    .border(1.dp, MaterialTheme.colorScheme.outline, ThemeButtonShape)
+                    .clickable(onClick = onToggleDarkMode)
+                    .padding(horizontal = 10.dp, vertical = 6.dp)
+                    .testTag("theme_toggle_button"),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
             ) {
-                Text(
-                    text = stringResource(R.string.app_name),
-                    fontFamily = GentiumPlusFamily,
-                    fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable(onClick = onBrandClick)
-                        .padding(horizontal = 6.dp, vertical = 6.dp)
-                        .testTag("brand_wordmark")
+                Icon(
+                    painter = painterResource(if (darkMode) R.drawable.ic_light_mode else R.drawable.ic_dark_mode),
+                    contentDescription = if (darkMode) "Cambiar a modo claro" else "Cambiar a modo oscuro",
+                    modifier = Modifier.size(15.dp),
+                    tint = MaterialTheme.colorScheme.onSurface
                 )
+                Text(
+                    text = stringResource(if (darkMode) R.string.theme_light else R.string.theme_dark),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+    }
+}
 
-                Surface(
+@Composable
+private fun LightweightBottomTabBar(
+    activeTab: AppTab,
+    onSelectTab: (AppTab) -> Unit
+) {
+    val bgColor = MaterialTheme.colorScheme.surface
+    val activeColor = MaterialTheme.colorScheme.primary
+    val inactiveColor = MaterialTheme.colorScheme.onSurfaceVariant
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(bgColor)
+    ) {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .height(54.dp)
+        ) {
+            NAV_ITEMS.forEach { item ->
+                val selected = activeTab == item.tab
+                val tint = if (selected) activeColor else inactiveColor
+                val label = stringResource(item.labelRes)
+                Column(
                     modifier = Modifier
-                        .heightIn(min = 40.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .clickable(onClick = onToggleDarkMode)
-                        .testTag("theme_toggle_button"),
-                    shape = RoundedCornerShape(10.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .clickable { onSelectTab(item.tab) }
+                        .testTag("nav_${item.tab.route}"),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Top
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(0.55f)
+                            .height(2.5.dp)
+                            .background(if (selected) activeColor else Color.Transparent)
+                    )
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
                     ) {
-                        Icon(
-                            painter = painterResource(if (darkMode) R.drawable.ic_light_mode else R.drawable.ic_dark_mode),
-                            contentDescription = if (darkMode) "Cambiar a modo claro" else "Cambiar a modo oscuro",
-                            modifier = Modifier.size(16.dp),
-                            tint = MaterialTheme.colorScheme.onSurface
-                        )
+                        if (item.drawableRes != null) {
+                            Icon(
+                                painter = painterResource(item.drawableRes),
+                                contentDescription = label,
+                                tint = tint,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        } else {
+                            Icon(
+                                imageVector = (if (selected) item.selectedVector else item.unselectedVector)!!,
+                                contentDescription = label,
+                                tint = tint,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
                         Text(
-                            text = stringResource(if (darkMode) R.string.theme_light else R.string.theme_dark),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurface
+                            text = label,
+                            fontSize = 10.sp,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                            color = tint,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
         }
     }
 }

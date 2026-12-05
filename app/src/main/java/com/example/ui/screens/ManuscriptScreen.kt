@@ -4,7 +4,8 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -35,7 +36,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -44,7 +44,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
@@ -156,104 +155,101 @@ fun ManuscriptScreen(
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                     if (uploadedImageUri == null) {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                        val slotShape = RoundedCornerShape(8.dp)
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(
+                                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                                    slotShape
+                                )
+                                .border(1.dp, MaterialTheme.colorScheme.outline, slotShape)
+                                .padding(20.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(24.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Text(
-                                    text = "Espacio reservado para fotografía de manuscrito",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = "No se ha incluido ninguna imagen externa sin licencia verificada. Cuando cargues una fotografía de papiro o códice, podrás tocar sobre la imagen para enlazar cada palabra manuscrita con su entrada en la interlineal.",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
+                            Text(
+                                text = "Espacio reservado para fotografía de manuscrito",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = "No se ha incluido ninguna imagen externa sin licencia verificada. Cuando cargues una fotografía de papiro o códice, podrás tocar sobre la imagen para enlazar cada palabra manuscrita con su entrada en la interlineal.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     } else {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant
+                        val toolbarShape = RoundedCornerShape(8.dp)
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(MaterialTheme.colorScheme.surfaceVariant, toolbarShape)
+                                .padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(12.dp),
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_link),
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(
+                                    text = "Enlazar palabra sobre la imagen:",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Icon(
-                                        painter = painterResource(R.drawable.ic_link),
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                    Text(
-                                        text = "Enlazar palabra sobre la imagen:",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                }
-                                FlowRow(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Box {
-                                        OutlinedButton(
-                                            onClick = { showWordPicker = true },
-                                            modifier = Modifier.heightIn(min = 44.dp)
-                                        ) {
-                                            Text(
-                                                text = linkingPair?.let { "${it.second} · ${it.first.greekForm}" }
-                                                    ?: "Selecciona palabra para marcar…",
-                                                fontFamily = GentiumPlusFamily
-                                            )
-                                            Icon(Icons.Default.ArrowDropDown, contentDescription = null)
-                                        }
-                                        DropdownMenu(
-                                            expanded = showWordPicker,
-                                            onDismissRequest = { showWordPicker = false }
-                                        ) {
-                                            allWords.forEach { (w, ref) ->
-                                                DropdownMenuItem(
-                                                    text = {
-                                                        Text(
-                                                            "$ref · ${w.greekForm} (${w.glossEs})",
-                                                            fontFamily = GentiumPlusFamily
-                                                        )
-                                                    },
-                                                    onClick = {
-                                                        linkingPair = w to ref
-                                                        showWordPicker = false
-                                                    }
-                                                )
-                                            }
-                                        }
-                                    }
+                                Box {
                                     OutlinedButton(
-                                        onClick = {
-                                            linkingPair = null
-                                            onPickImage(null)
-                                        },
+                                        onClick = { showWordPicker = true },
                                         modifier = Modifier.heightIn(min = 44.dp)
                                     ) {
-                                        Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
-                                        Spacer(modifier = Modifier.size(4.dp))
-                                        Text("Quitar imagen")
+                                        Text(
+                                            text = linkingPair?.let { "${it.second} · ${it.first.greekForm}" }
+                                                ?: "Selecciona palabra para marcar…",
+                                            fontFamily = GentiumPlusFamily
+                                        )
+                                        Icon(Icons.Default.ArrowDropDown, contentDescription = null)
                                     }
+                                    DropdownMenu(
+                                        expanded = showWordPicker,
+                                        onDismissRequest = { showWordPicker = false }
+                                    ) {
+                                        allWords.forEach { (w, ref) ->
+                                            DropdownMenuItem(
+                                                text = {
+                                                    Text(
+                                                        "$ref · ${w.greekForm} (${w.glossEs})",
+                                                        fontFamily = GentiumPlusFamily
+                                                    )
+                                                },
+                                                onClick = {
+                                                    linkingPair = w to ref
+                                                    showWordPicker = false
+                                                }
+                                            )
+                                        }
+                                    }
+                                }
+                                OutlinedButton(
+                                    onClick = {
+                                        linkingPair = null
+                                        onPickImage(null)
+                                    },
+                                    modifier = Modifier.heightIn(min = 44.dp)
+                                ) {
+                                    Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(modifier = Modifier.size(4.dp))
+                                    Text("Quitar imagen")
                                 }
                             }
                         }
@@ -271,7 +267,7 @@ fun ManuscriptScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 220.dp, max = 420.dp)
-                                .clip(RoundedCornerShape(12.dp))
+                                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f), RoundedCornerShape(8.dp))
                                 .pointerInput(linkingPair) {
                                     detectTapGestures { offset ->
                                         val activePair = linkingPair ?: return@detectTapGestures
@@ -295,7 +291,8 @@ fun ManuscriptScreen(
                             hotspots.forEach { hs ->
                                 val match = allWords.find { it.first.id == hs.wordId }
                                 val isSel = selectedWordId == hs.wordId
-                                Surface(
+                                val hotspotShape = RoundedCornerShape(6.dp)
+                                Box(
                                     modifier = Modifier
                                         .offset {
                                             IntOffset(
@@ -303,20 +300,22 @@ fun ManuscriptScreen(
                                                 (hs.yFraction * boxH).roundToInt() - 20
                                             )
                                         }
+                                        .background(
+                                            color = if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
+                                            shape = hotspotShape
+                                        )
+                                        .border(1.dp, MaterialTheme.colorScheme.surface, hotspotShape)
                                         .clickable {
                                             if (match != null) onSelectWord(match.first, match.second)
-                                        },
-                                    shape = RoundedCornerShape(8.dp),
-                                    color = if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
-                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.surface)
+                                        }
+                                        .padding(horizontal = 8.dp, vertical = 4.dp)
                                 ) {
                                     Text(
                                         text = hs.greekForm,
                                         fontFamily = GentiumPlusFamily,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 13.sp,
-                                        color = MaterialTheme.colorScheme.surface,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                        color = MaterialTheme.colorScheme.surface
                                     )
                                 }
                             }
@@ -361,59 +360,57 @@ fun ManuscriptScreen(
                         )
                     }
 
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                    val uncialContainerShape = RoundedCornerShape(8.dp)
+                    val uncialChipShape = RoundedCornerShape(5.dp)
+                    FlowRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(MaterialTheme.colorScheme.surfaceVariant, uncialContainerShape)
+                            .border(1.dp, MaterialTheme.colorScheme.outline, uncialContainerShape)
+                            .padding(14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(if (scriptioContinua) 2.dp else 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        FlowRow(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(if (scriptioContinua) 2.dp else 10.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            allWords.forEach { (word, verseRef) ->
-                                val token = remember(word.id, nominaSacra) {
-                                    toUncialToken(word, nominaSacra)
-                                }
-                                val isSelected = selectedWordId == word.id
-                                val lineColor = if (isSelected) {
-                                    MaterialTheme.colorScheme.onPrimary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurface
-                                }
-                                Surface(
-                                    modifier = Modifier
-                                        .heightIn(min = 40.dp)
-                                        .clip(RoundedCornerShape(6.dp))
-                                        .clickable { onSelectWord(word, verseRef) }
-                                        .testTag("uncial_${word.id}"),
-                                    shape = RoundedCornerShape(6.dp),
-                                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
-                                ) {
-                                    Text(
-                                        text = token.text,
-                                        fontFamily = GentiumPlusFamily,
-                                        fontSize = 18.sp,
-                                        letterSpacing = 1.sp,
-                                        color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                                        modifier = Modifier
-                                            .padding(horizontal = 4.dp, vertical = 6.dp)
-                                            .then(
-                                                if (token.isNomenSacrum) {
-                                                    Modifier.drawBehind {
-                                                        drawLine(
-                                                            color = lineColor,
-                                                            start = Offset(0f, 2f),
-                                                            end = Offset(size.width, 2f),
-                                                            strokeWidth = 2.5f
-                                                        )
-                                                    }
-                                                } else Modifier
-                                            )
+                        allWords.forEach { (word, verseRef) ->
+                            val token = remember(word.id, nominaSacra) {
+                                toUncialToken(word, nominaSacra)
+                            }
+                            val isSelected = selectedWordId == word.id
+                            val lineColor = if (isSelected) {
+                                MaterialTheme.colorScheme.onPrimary
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .heightIn(min = 40.dp)
+                                    .then(
+                                        if (isSelected) {
+                                            Modifier.background(MaterialTheme.colorScheme.primary, uncialChipShape)
+                                        } else Modifier
                                     )
-                                }
+                                    .clickable { onSelectWord(word, verseRef) }
+                                    .padding(horizontal = 4.dp, vertical = 6.dp)
+                                    .testTag("uncial_${word.id}"),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = token.text,
+                                    fontFamily = GentiumPlusFamily,
+                                    fontSize = 18.sp,
+                                    letterSpacing = 1.sp,
+                                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                                    modifier = if (token.isNomenSacrum) {
+                                        Modifier.drawBehind {
+                                            drawLine(
+                                                color = lineColor,
+                                                start = Offset(0f, 2f),
+                                                end = Offset(size.width, 2f),
+                                                strokeWidth = 2.5f
+                                            )
+                                        }
+                                    } else Modifier
+                                )
                             }
                         }
                     }
@@ -437,27 +434,24 @@ fun ManuscriptScreen(
 
 @Composable
 private fun WitnessCard(title: String, description: String) {
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+    val shape = RoundedCornerShape(8.dp)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(1.dp, MaterialTheme.colorScheme.outline, shape)
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Text(
+            text = description,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }

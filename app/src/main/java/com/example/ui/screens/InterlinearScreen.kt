@@ -1,7 +1,7 @@
 package com.example.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -25,14 +26,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -45,7 +43,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -53,10 +50,13 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import com.example.R
 import com.example.data.BibleBookMeta
 import com.example.data.BookCorpus
@@ -74,6 +74,10 @@ import com.example.utils.CcatParser
 import com.example.utils.PosCategory
 import java.text.NumberFormat
 import java.util.Locale
+
+private val WordTileShape = RoundedCornerShape(6.dp)
+private val ControlShape = RoundedCornerShape(6.dp)
+private val PickerDialogShape = RoundedCornerShape(12.dp)
 
 private enum class TestamentFilter(val label: String) {
     ALL("Todo"),
@@ -109,12 +113,13 @@ fun InterlinearScreen(
     var showGloss by remember { mutableStateOf(true) }
     var showMorph by remember { mutableStateOf(true) }
     var showBeginnerTags by remember { mutableStateOf(false) }
+    var showOptionsPanel by remember { mutableStateOf(false) }
     var testamentFilter by remember { mutableStateOf(TestamentFilter.ALL) }
     val expandedNotes = remember { mutableStateMapOf(1 to true) }
-    var showVerseSyntaxHelper by remember { mutableStateOf(true) }
+    var showVerseSyntaxHelper by remember { mutableStateOf(false) }
     var showBookDialog by remember { mutableStateOf(false) }
-    var showChapterMenu by remember { mutableStateOf(false) }
-    var showVerseMenu by remember { mutableStateOf(false) }
+    var showChapterDialog by remember { mutableStateOf(false) }
+    var showVerseDialog by remember { mutableStateOf(false) }
 
     val filteredCatalog = remember(catalog, testamentFilter) {
         when (testamentFilter) {
@@ -182,6 +187,44 @@ fun InterlinearScreen(
         )
     }
 
+    if (showChapterDialog && chapters.isNotEmpty()) {
+        val chapterOptions = remember(chapters) {
+            chapters.map { ch -> ch.c to if (ch.c == "Prolog") "Pról." else ch.c }
+        }
+        FastNumberPickerDialog(
+            title = "${activeBook?.nameEs ?: ""} · Capítulos",
+            items = chapterOptions,
+            selectedKey = currentChapterObj?.c ?: activeChapterKey,
+            onSelect = { chKey ->
+                showChapterDialog = false
+                val targetCh = chapters.firstOrNull { it.c == chKey }
+                val firstV = targetCh?.vs?.firstOrNull()?.v ?: "1"
+                onNavigate(chKey, firstV)
+            },
+            onDismiss = { showChapterDialog = false }
+        )
+    }
+
+    if (showVerseDialog && versesInChapter.isNotEmpty()) {
+        val verseOptions = remember(versesInChapter) {
+            versesInChapter.map { v ->
+                val lbl = if (v.sp.isNotEmpty() && v.sp != v.gr) "${v.gr}(${v.sp})" else v.v
+                v.v to lbl
+            }
+        }
+        val chDisplay = if (currentChapterObj?.c == "Prolog") "Prólogo" else "Cap. ${currentChapterObj?.c ?: activeChapterKey}"
+        FastNumberPickerDialog(
+            title = "${activeBook?.nameEs ?: ""} $chDisplay · Versículos",
+            items = verseOptions,
+            selectedKey = currentVerseRaw?.v ?: activeVerseKey,
+            onSelect = { vKey ->
+                showVerseDialog = false
+                onNavigate(currentChapterObj?.c ?: activeChapterKey, vKey)
+            },
+            onDismiss = { showVerseDialog = false }
+        )
+    }
+
     val listState = rememberLazyListState()
 
     LaunchedEffect(mode, activeBookId, activeChapterKey, activeVerseKey, batchVerses.size) {
@@ -196,29 +239,89 @@ fun InterlinearScreen(
     LazyColumn(
         state = listState,
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        contentPadding = PaddingValues(top = 6.dp, bottom = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        // Toolbar Card
+        // Compact Toolbar Card
         item(key = "toolbar") {
-            ScholarCard {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SegmentedTabs(
-                        items = listOf(
-                            InterlinearMode.BATCH1 to "Tanda 1: Gn 1:1–5",
-                            InterlinearMode.CORPUS to "Corpus (${catalog.size.takeIf { it > 0 } ?: 86} libros)"
-                        ),
-                        selected = mode,
-                        onSelect = onModeChange,
-                        tagPrefix = "mode"
-                    )
-
+            ScholarCard(contentPadding = PaddingValues(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // Row 1: Direct Book / Chapter / Verse + Prev/Next navigation
                     FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        CompactSelectorButton(
+                            text = activeBookMeta?.nameEs ?: "Génesis",
+                            hasDropdown = true,
+                            onClick = { showBookDialog = true },
+                            modifier = Modifier.testTag("book_selector_button")
+                        )
+
+                        if (mode == InterlinearMode.CORPUS && activeBook != null && chapters.isNotEmpty()) {
+                            val chLabel = if (currentChapterObj?.c == "Prolog") "Pról." else "Cap. ${currentChapterObj?.c ?: activeChapterKey}"
+                            CompactSelectorButton(
+                                text = chLabel,
+                                hasDropdown = true,
+                                onClick = { showChapterDialog = true },
+                                modifier = Modifier.testTag("chapter_selector_button")
+                            )
+
+                            val vLabel = if (currentVerseRaw != null && currentVerseRaw.sp.isNotEmpty() && currentVerseRaw.sp != currentVerseRaw.gr) {
+                                "v.${currentVerseRaw.gr}(${currentVerseRaw.sp})"
+                            } else {
+                                "v.${currentVerseRaw?.v ?: activeVerseKey}"
+                            }
+                            CompactSelectorButton(
+                                text = vLabel,
+                                hasDropdown = true,
+                                onClick = { showVerseDialog = true },
+                                modifier = Modifier.testTag("verse_selector_button")
+                            )
+
+                            CompactNavArrowButton(
+                                isPrev = true,
+                                enabled = !isAtFirstVerse,
+                                onClick = {
+                                    if (safeVerseIdx > 0) {
+                                        onNavigate(currentChapterObj!!.c, versesInChapter[safeVerseIdx - 1].v)
+                                    } else if (safeChapterIdx > 0) {
+                                        val prevCh = chapters[safeChapterIdx - 1]
+                                        prevCh.vs.lastOrNull()?.let { onNavigate(prevCh.c, it.v) }
+                                    }
+                                },
+                                modifier = Modifier.testTag("prev_verse_button")
+                            )
+
+                            CompactNavArrowButton(
+                                isPrev = false,
+                                enabled = !isAtLastVerse,
+                                onClick = {
+                                    if (safeVerseIdx < versesInChapter.lastIndex) {
+                                        onNavigate(currentChapterObj!!.c, versesInChapter[safeVerseIdx + 1].v)
+                                    } else if (safeChapterIdx < chapters.lastIndex) {
+                                        val nextCh = chapters[safeChapterIdx + 1]
+                                        nextCh.vs.firstOrNull()?.let { onNavigate(nextCh.c, it.v) }
+                                    }
+                                },
+                                modifier = Modifier.testTag("next_verse_button")
+                            )
+                        } else if (mode == InterlinearMode.BATCH1) {
+                            CompactSelectorButton(
+                                text = "Tanda 1: Gn 1:1–5",
+                                hasDropdown = false,
+                                onClick = { onModeChange(InterlinearMode.CORPUS) }
+                            )
+                        }
+                    }
+
+                    // Row 2: Quick display toggles + collapsible Options button
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         FilterToggleChip(
-                            label = "Transliteración",
+                            label = "Translit.",
                             selected = showTranslit,
                             onClick = { showTranslit = !showTranslit },
                             modifier = Modifier.testTag("toggle_translit")
@@ -230,65 +333,94 @@ fun InterlinearScreen(
                             modifier = Modifier.testTag("toggle_gloss")
                         )
                         FilterToggleChip(
-                            label = "Morfología",
+                            label = "Morf.",
                             selected = showMorph,
                             onClick = { showMorph = !showMorph },
                             modifier = Modifier.testTag("toggle_morph")
                         )
                         FilterToggleChip(
-                            label = "Guía visual",
+                            label = "Guía",
                             selected = showBeginnerTags,
                             onClick = { showBeginnerTags = !showBeginnerTags },
                             useSecondaryAccent = true,
-                            leadingIcon = {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_school),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp),
-                                    tint = if (showBeginnerTags) {
-                                        MaterialTheme.colorScheme.onSecondaryContainer
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    }
-                                )
-                            },
                             modifier = Modifier.testTag("toggle_beginner_tags")
+                        )
+                        FilterToggleChip(
+                            label = if (showOptionsPanel) "Opciones ▲" else "Opciones ▾",
+                            selected = showOptionsPanel,
+                            onClick = { showOptionsPanel = !showOptionsPanel },
+                            modifier = Modifier.testTag("toggle_interlinear_options")
                         )
                     }
 
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    // Compact status strip for active NT filter when options panel is collapsed
+                    if (activeBookMeta?.testament == "NT" && !showOptionsPanel) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(MaterialTheme.colorScheme.primaryContainer, ControlShape)
+                                .clickable { showOptionsPanel = true }
+                                .padding(horizontal = 10.dp, vertical = 5.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Edición NT activa: ${ntTextFilterMode.label}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                            Text(
+                                text = "Cambiar",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
 
-                    // Testament filter & book stats
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        TestamentFilter.entries.forEach { tf ->
-                            val tfLabel = if (tf == TestamentFilter.ALL) {
-                                "Todo (${catalog.size.takeIf { it > 0 } ?: 86})"
-                            } else tf.label
-                            val active = testamentFilter == tf
-                            Surface(
-                                modifier = Modifier
-                                    .heightIn(min = 38.dp)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .clickable {
-                                        testamentFilter = tf
-                                        if (tf != TestamentFilter.ALL &&
-                                            activeBookMeta != null &&
-                                            activeBookMeta.testament != tf.name
-                                        ) {
-                                            catalog.firstOrNull { it.testament == tf.name }?.let { first ->
-                                                onSelectBook(first.id)
-                                                onModeChange(InterlinearMode.CORPUS)
+                    // Collapsible Secondary Options (Mode, Testament Filter, NT Edition Filter, Stats, Legend)
+                    if (showOptionsPanel) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+                        SegmentedTabs(
+                            items = listOf(
+                                InterlinearMode.BATCH1 to "Tanda 1: Gn 1:1–5",
+                                InterlinearMode.CORPUS to "Corpus (${catalog.size.takeIf { it > 0 } ?: 86} libros)"
+                            ),
+                            selected = mode,
+                            onSelect = onModeChange,
+                            tagPrefix = "mode"
+                        )
+
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            TestamentFilter.entries.forEach { tf ->
+                                val tfLabel = if (tf == TestamentFilter.ALL) {
+                                    "Todo (${catalog.size.takeIf { it > 0 } ?: 86})"
+                                } else tf.label
+                                val active = testamentFilter == tf
+                                Box(
+                                    modifier = Modifier
+                                        .heightIn(min = 36.dp)
+                                        .background(
+                                            if (active) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.surfaceVariant,
+                                            ControlShape
+                                        )
+                                        .clickable {
+                                            testamentFilter = tf
+                                            if (tf != TestamentFilter.ALL &&
+                                                activeBookMeta != null &&
+                                                activeBookMeta.testament != tf.name
+                                            ) {
+                                                catalog.firstOrNull { it.testament == tf.name }?.let { first ->
+                                                    onSelectBook(first.id)
+                                                    onModeChange(InterlinearMode.CORPUS)
+                                                }
                                             }
                                         }
-                                    },
-                                shape = RoundedCornerShape(8.dp),
-                                color = if (active) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.surfaceVariant
-                            ) {
-                                Box(
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                                        .padding(horizontal = 10.dp, vertical = 6.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
@@ -299,42 +431,40 @@ fun InterlinearScreen(
                                 }
                             }
                         }
-                    }
 
-                    if (activeBookMeta != null) {
-                        val nf = NumberFormat.getIntegerInstance(Locale("es", "ES"))
-                        Text(
-                            text = "${activeBookMeta.chaptersCount} caps. · ${activeBookMeta.versesCount} vers. · ${nf.format(activeBookMeta.wordsCount)} palabras",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-
-                    if (activeBookMeta?.testament == "NT") {
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (activeBookMeta != null) {
+                            val nf = remember { NumberFormat.getIntegerInstance(Locale("es", "ES")) }
                             Text(
-                                text = "Filtro de textos NT (omisión de espurios TR):",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
+                                text = "${activeBookMeta.nameEs} (${activeBookMeta.nameGreek}): ${activeBookMeta.chaptersCount} caps. · ${activeBookMeta.versesCount} vers. · ${nf.format(activeBookMeta.wordsCount)} palabras",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                NtTextFilterMode.entries.forEach { ntMode ->
-                                    val active = ntTextFilterMode == ntMode
-                                    Surface(
-                                        modifier = Modifier
-                                            .heightIn(min = 36.dp)
-                                            .clip(RoundedCornerShape(8.dp))
-                                            .clickable { onNtFilterModeChange(ntMode) },
-                                        shape = RoundedCornerShape(8.dp),
-                                        color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
-                                    ) {
+                        }
+
+                        if (activeBookMeta?.testament == "NT") {
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(
+                                    text = "Filtro de textos NT (omisión de espurios TR):",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    NtTextFilterMode.entries.forEach { ntMode ->
+                                        val active = ntTextFilterMode == ntMode
                                         Box(
-                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                            modifier = Modifier
+                                                .heightIn(min = 36.dp)
+                                                .background(
+                                                    if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                                                    ControlShape
+                                                )
+                                                .clickable { onNtFilterModeChange(ntMode) }
+                                                .padding(horizontal = 10.dp, vertical = 6.dp),
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Text(
@@ -345,179 +475,36 @@ fun InterlinearScreen(
                                         }
                                     }
                                 }
+                                Text(
+                                    text = when (ntTextFilterMode) {
+                                        NtTextFilterMode.NA28 ->
+                                            "Activo: lectura crítica NA28 (omite añadidos exclusivos de TR/Biz., como Hch 8:37, Ap 1:11 «Alfa y Omega» o 1 Jn 5:7-8)."
+                                        NtTextFilterMode.TR ->
+                                            "Activo: Textus Receptus (incluye añadidos tradicionales del TR y omite variantes exclusivas de NA28)."
+                                        NtTextFilterMode.TAGNT ->
+                                            "Activo: texto combinado TAGNT completo (NA28 + TR + Bizantino juntos)."
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
+                        }
+
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
                             Text(
-                                text = when (ntTextFilterMode) {
-                                    NtTextFilterMode.NA28 ->
-                                        "Activo: lectura crítica NA28 (omite añadidos exclusivos de TR/Biz., como Hch 8:37, Ap 1:11 «Alfa y Omega» o 1 Jn 5:7-8)."
-                                    NtTextFilterMode.TR ->
-                                        "Activo: Textus Receptus (incluye añadidos tradicionales del TR y omite variantes exclusivas de NA28)."
-                                    NtTextFilterMode.TAGNT ->
-                                        "Activo: texto combinado TAGNT completo (NA28 + TR + Bizantino juntos)."
-                                },
+                                text = "Marcas:",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                            LegendMark("*", "variante", MaterialTheme.colorScheme.primary)
+                            LegendMark("+", "prefijo", MaterialTheme.colorScheme.onSurface)
+                            LegendMark("†", "término cargado", MaterialTheme.colorScheme.tertiary)
                         }
-                    }
-
-                    // Book / Chapter / Verse Selectors
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        OutlinedButton(
-                            onClick = { showBookDialog = true },
-                            shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                            modifier = Modifier
-                                .heightIn(min = 48.dp)
-                                .testTag("book_selector_button")
-                        ) {
-                            Text(
-                                text = activeBookMeta?.let { "${it.nameEs} · ${it.nameGreek}" } ?: "Génesis",
-                                fontFamily = GentiumPlusFamily,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Spacer(modifier = Modifier.size(4.dp))
-                            Icon(
-                                imageVector = Icons.Default.ArrowDropDown,
-                                contentDescription = "Cambiar libro",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-
-                        if (mode == InterlinearMode.CORPUS && activeBook != null && chapters.isNotEmpty()) {
-                            Box {
-                                OutlinedButton(
-                                    onClick = { showChapterMenu = true },
-                                    shape = RoundedCornerShape(10.dp),
-                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                                    modifier = Modifier
-                                        .heightIn(min = 48.dp)
-                                        .testTag("chapter_selector_button")
-                                ) {
-                                    val chLabel = if (currentChapterObj?.c == "Prolog") "Prólogo" else "Cap. ${currentChapterObj?.c ?: activeChapterKey}"
-                                    Text(chLabel, color = MaterialTheme.colorScheme.onSurface)
-                                    Icon(Icons.Default.ArrowDropDown, contentDescription = "Cambiar capítulo")
-                                }
-                                DropdownMenu(
-                                    expanded = showChapterMenu,
-                                    onDismissRequest = { showChapterMenu = false }
-                                ) {
-                                    chapters.forEach { ch ->
-                                        DropdownMenuItem(
-                                            text = { Text(if (ch.c == "Prolog") "Prólogo" else "Capítulo ${ch.c}") },
-                                            onClick = {
-                                                showChapterMenu = false
-                                                val firstV = ch.vs.firstOrNull()?.v ?: "1"
-                                                onNavigate(ch.c, firstV)
-                                            }
-                                        )
-                                    }
-                                }
-                            }
-
-                            Box {
-                                OutlinedButton(
-                                    onClick = { showVerseMenu = true },
-                                    shape = RoundedCornerShape(10.dp),
-                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                                    modifier = Modifier
-                                        .heightIn(min = 48.dp)
-                                        .testTag("verse_selector_button")
-                                ) {
-                                    val vLabel = if (currentVerseRaw != null && currentVerseRaw.sp.isNotEmpty() && currentVerseRaw.sp != currentVerseRaw.gr) {
-                                        "Vers. ${currentVerseRaw.gr} (${currentVerseRaw.sp})"
-                                    } else {
-                                        "Vers. ${currentVerseRaw?.v ?: activeVerseKey}"
-                                    }
-                                    Text(vLabel, color = MaterialTheme.colorScheme.onSurface)
-                                    Icon(Icons.Default.ArrowDropDown, contentDescription = "Cambiar versículo")
-                                }
-                                DropdownMenu(
-                                    expanded = showVerseMenu,
-                                    onDismissRequest = { showVerseMenu = false }
-                                ) {
-                                    versesInChapter.forEach { v ->
-                                        val label = if (v.sp.isNotEmpty() && v.sp != v.gr) "${v.gr} (${v.sp})" else v.v
-                                        DropdownMenuItem(
-                                            text = { Text(label) },
-                                            onClick = {
-                                                showVerseMenu = false
-                                                onNavigate(currentChapterObj?.c ?: activeChapterKey, v.v)
-                                            }
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    if (mode == InterlinearMode.CORPUS) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            OutlinedButton(
-                                onClick = {
-                                    if (safeVerseIdx > 0) {
-                                        onNavigate(currentChapterObj!!.c, versesInChapter[safeVerseIdx - 1].v)
-                                    } else if (safeChapterIdx > 0) {
-                                        val prevCh = chapters[safeChapterIdx - 1]
-                                        prevCh.vs.lastOrNull()?.let { onNavigate(prevCh.c, it.v) }
-                                    }
-                                },
-                                enabled = !isAtFirstVerse && activeBook != null,
-                                shape = RoundedCornerShape(10.dp),
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-                                modifier = Modifier
-                                    .heightIn(min = 48.dp)
-                                    .testTag("prev_verse_button")
-                            ) {
-                                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null)
-                                Text("Anterior")
-                            }
-                            OutlinedButton(
-                                onClick = {
-                                    if (safeVerseIdx < versesInChapter.lastIndex) {
-                                        onNavigate(currentChapterObj!!.c, versesInChapter[safeVerseIdx + 1].v)
-                                    } else if (safeChapterIdx < chapters.lastIndex) {
-                                        val nextCh = chapters[safeChapterIdx + 1]
-                                        nextCh.vs.firstOrNull()?.let { onNavigate(nextCh.c, it.v) }
-                                    }
-                                },
-                                enabled = !isAtLastVerse && activeBook != null,
-                                shape = RoundedCornerShape(10.dp),
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-                                modifier = Modifier
-                                    .heightIn(min = 48.dp)
-                                    .testTag("next_verse_button")
-                            ) {
-                                Text("Siguiente")
-                                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-                            }
-                        }
-                    }
-
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
-                    // Textual marks legend
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Text(
-                            text = "Marcas textuales:",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        LegendMark("*", "variante registrada", MaterialTheme.colorScheme.primary)
-                        LegendMark("+", "prefijo reconstruido", MaterialTheme.colorScheme.onSurface)
-                        LegendMark("†", "término cargado", MaterialTheme.colorScheme.tertiary)
                     }
                 }
             }
@@ -525,123 +512,121 @@ fun InterlinearScreen(
 
         // Mode 1: Batch 1 (Gn 1:1-5)
         if (mode == InterlinearMode.BATCH1) {
-            items(batchVerses, key = { it.verseGreek }) { verse ->
-                val notesOpen = expandedNotes[verse.verseGreek] == true
-                ScholarCard {
-                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        // Verse header
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
+            if (batchVerses.isEmpty()) {
+                item(key = "batch1_loading") {
+                    ScholarCard {
+                        Text(
+                            text = "Cargando Tanda 1 (Gn 1:1–5)…",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            } else {
+                items(batchVerses, key = { it.verseGreek }) { verse ->
+                    val notesOpen = expandedNotes[verse.verseGreek] == true
+                    ScholarCard {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Text(
+                                        text = verse.refDisplay,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = verse.bookGreek,
+                                        fontFamily = GentiumPlusFamily,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                                 Text(
-                                    text = verse.refDisplay,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = verse.bookGreek,
-                                    fontFamily = GentiumPlusFamily,
+                                    text = verse.tvtmsNote,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            Text(
-                                text = verse.tvtmsNote,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
 
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-                        // Interlinear Flow
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            verse.words.forEach { w ->
-                                WordInterlinearTile(
-                                    word = w,
-                                    isSelected = selectedWordId == w.id,
-                                    showTranslit = showTranslit,
-                                    showGloss = showGloss,
-                                    showMorph = showMorph,
-                                    showBeginnerTag = showBeginnerTags,
-                                    translatedGlossMap = translatedGlossMap,
-                                    autoTranslateStepBible = autoTranslateStepBible,
-                                    onClick = { onSelectWord(w, verse.refDisplay) }
-                                )
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                verse.words.forEach { w ->
+                                    WordInterlinearTile(
+                                        word = w,
+                                        isSelected = selectedWordId == w.id,
+                                        showTranslit = showTranslit,
+                                        showGloss = showGloss,
+                                        showMorph = showMorph,
+                                        showBeginnerTag = showBeginnerTags,
+                                        translatedGlossMap = translatedGlossMap,
+                                        autoTranslateStepBible = autoTranslateStepBible,
+                                        onClick = { onSelectWord(w, verse.refDisplay) }
+                                    )
+                                }
                             }
-                        }
 
-                        // Continuous Literal Translation
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant
-                        ) {
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(14.dp)
+                                    .background(MaterialTheme.colorScheme.surfaceVariant, ControlShape)
+                                    .padding(10.dp)
                             ) {
                                 Text(
                                     text = "Traducción continua literal (desde el griego)",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-                                Spacer(modifier = Modifier.height(4.dp))
+                                Spacer(modifier = Modifier.height(2.dp))
                                 Text(
                                     text = verse.continuousTranslationEs,
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
-                        }
 
-                        // Expandable Philology & Apparatus
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 48.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .clickable { expandedNotes[verse.verseGreek] = !notesOpen }
-                                .padding(vertical = 4.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "Sintaxis, rasgos de la LXX, paralelo hebreo (TM) y síntesis textual",
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Icon(
-                                painter = painterResource(if (notesOpen) R.drawable.ic_expand_less else R.drawable.ic_expand_more),
-                                contentDescription = if (notesOpen) "Ocultar notas" else "Mostrar notas"
-                            )
-                        }
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 44.dp)
+                                    .clickable { expandedNotes[verse.verseGreek] = !notesOpen }
+                                    .padding(vertical = 2.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "Sintaxis, rasgos de la LXX, paralelo hebreo (TM) y síntesis textual",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Icon(
+                                    painter = painterResource(if (notesOpen) R.drawable.ic_expand_less else R.drawable.ic_expand_more),
+                                    contentDescription = if (notesOpen) "Ocultar notas" else "Mostrar notas"
+                                )
+                            }
 
-                        AnimatedVisibility(visible = notesOpen) {
-                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                PhilologyBulletSection("Sintaxis griega", verse.syntaxNotes)
-                                PhilologyBulletSection("Rasgos propios de la Septuaginta", verse.lxxFeatures)
+                            if (notesOpen) {
+                                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    PhilologyBulletSection("Sintaxis griega", verse.syntaxNotes)
+                                    PhilologyBulletSection("Rasgos propios de la Septuaginta", verse.lxxFeatures)
 
-                                // Hebrew comparison
-                                Surface(
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = MaterialTheme.colorScheme.surface,
-                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-                                ) {
                                     Column(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .padding(14.dp),
-                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                            .background(MaterialTheme.colorScheme.surface, ControlShape)
+                                            .border(1.dp, MaterialTheme.colorScheme.outline, ControlShape)
+                                            .padding(10.dp),
+                                        verticalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
                                         Text(
                                             text = "Comparación con el Texto Masorético (información aparte, sin juicio)",
@@ -675,20 +660,20 @@ fun InterlinearScreen(
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                     }
-                                }
 
-                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text(
-                                        text = "Crítica textual (testigos principales)",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Text(
-                                        text = verse.textualCriticismSummary,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
+                                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text(
+                                            text = "Crítica textual (testigos principales)",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                        Text(
+                                            text = verse.textualCriticismSummary,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -710,10 +695,10 @@ fun InterlinearScreen(
                     }
                 } else {
                     ScholarCard {
-                        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 FlowRow(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                                     verticalArrangement = Arrangement.spacedBy(2.dp)
                                 ) {
                                     Text(
@@ -743,26 +728,22 @@ fun InterlinearScreen(
                             }
 
                             if (isBatch1EligibleVerse) {
-                                Surface(
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = MaterialTheme.colorScheme.primaryContainer
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(MaterialTheme.colorScheme.primaryContainer, ControlShape)
+                                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(12.dp),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(
-                                            text = "Este versículo pertenece a la Tanda 1 verificada con aparato Wevers y análisis filológico completo.",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                            modifier = Modifier.weight(1f)
-                                        )
-                                        TextButton(onClick = { onModeChange(InterlinearMode.BATCH1) }) {
-                                            Text("Ver en Tanda 1", fontWeight = FontWeight.Bold)
-                                        }
+                                    Text(
+                                        text = "Este versículo pertenece a la Tanda 1 verificada con aparato Wevers y análisis completo.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    TextButton(onClick = { onModeChange(InterlinearMode.BATCH1) }) {
+                                        Text("Ver Tanda 1", fontWeight = FontWeight.Bold)
                                     }
                                 }
                             }
@@ -770,8 +751,8 @@ fun InterlinearScreen(
                             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                             FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 corpusWords.forEach { w ->
                                     WordInterlinearTile(
@@ -790,96 +771,95 @@ fun InterlinearScreen(
 
                             if (verseBeginnerStats != null) {
                                 val (verbs, nounsOrArts, connectors) = verseBeginnerStats
-                                Surface(
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = MaterialTheme.colorScheme.surfaceVariant,
-                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(MaterialTheme.colorScheme.surfaceVariant, ControlShape)
+                                        .border(1.dp, MaterialTheme.colorScheme.outline, ControlShape)
+                                        .padding(10.dp)
                                 ) {
-                                    Column(modifier = Modifier.padding(12.dp)) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
                                         Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .heightIn(min = 40.dp)
+                                                .clickable { showVerseSyntaxHelper = !showVerseSyntaxHelper },
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                                         ) {
-                                            Row(
-                                                modifier = Modifier
-                                                    .weight(1f)
-                                                    .heightIn(min = 44.dp)
-                                                    .clickable { showVerseSyntaxHelper = !showVerseSyntaxHelper },
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                            ) {
-                                                Icon(
-                                                    painter = painterResource(R.drawable.ic_school),
-                                                    contentDescription = null,
-                                                    tint = MaterialTheme.colorScheme.primary,
-                                                    modifier = Modifier.size(16.dp)
-                                                )
-                                                Text(
-                                                    text = "Desglose estructural (principiantes)",
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                    fontWeight = FontWeight.SemiBold,
-                                                    color = MaterialTheme.colorScheme.onSurface
-                                                )
-                                                Icon(
-                                                    painter = painterResource(if (showVerseSyntaxHelper) R.drawable.ic_expand_less else R.drawable.ic_expand_more),
-                                                    contentDescription = null,
-                                                    modifier = Modifier.size(16.dp)
-                                                )
-                                            }
-                                            TextButton(onClick = { onOpenLearnModule(5) }) {
-                                                Text("Sintaxis")
-                                                Icon(
-                                                    painter = painterResource(R.drawable.ic_call_made),
-                                                    contentDescription = null,
-                                                    modifier = Modifier.size(14.dp)
-                                                )
-                                            }
+                                            Icon(
+                                                painter = painterResource(R.drawable.ic_school),
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                            Text(
+                                                text = "Desglose estructural (principiantes)",
+                                                style = MaterialTheme.typography.labelMedium,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                            Icon(
+                                                painter = painterResource(if (showVerseSyntaxHelper) R.drawable.ic_expand_less else R.drawable.ic_expand_more),
+                                                contentDescription = null,
+                                                modifier = Modifier.size(16.dp)
+                                            )
                                         }
+                                        TextButton(onClick = { onOpenLearnModule(5) }) {
+                                            Text("Sintaxis")
+                                            Icon(
+                                                painter = painterResource(R.drawable.ic_call_made),
+                                                contentDescription = null,
+                                                modifier = Modifier.size(14.dp)
+                                            )
+                                        }
+                                    }
 
-                                        AnimatedVisibility(visible = showVerseSyntaxHelper) {
-                                            Column(
-                                                modifier = Modifier.padding(top = 6.dp),
-                                                verticalArrangement = Arrangement.spacedBy(6.dp)
-                                            ) {
-                                                Text(
-                                                    text = "Composición (${corpusWords.size} palabras): ${verbs.size} verbo(s) · $nounsOrArts sustantivo(s)/artículo(s) · $connectors conector(es) o partícula(s).",
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                )
-                                                if (verbs.isNotEmpty()) {
-                                                    FlowRow(
-                                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                                                    ) {
+                                    if (showVerseSyntaxHelper) {
+                                        Column(
+                                            modifier = Modifier.padding(top = 4.dp),
+                                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            Text(
+                                                text = "Composición (${corpusWords.size} palabras): ${verbs.size} verbo(s) · $nounsOrArts sustantivo(s)/artículo(s) · $connectors conector(es).",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                            if (verbs.isNotEmpty()) {
+                                                FlowRow(
+                                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                                ) {
+                                                    Text(
+                                                        text = "Verbo(s) eje:",
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = MaterialTheme.colorScheme.onSurface
+                                                    )
+                                                    verbs.forEach { v ->
+                                                        val verbGloss = resolveWordTileGloss(v, translatedGlossMap, autoTranslateStepBible)
                                                         Text(
-                                                            text = "Verbo(s) eje:",
+                                                            text = "${v.greekForm} ($verbGloss)",
+                                                            fontFamily = GentiumPlusFamily,
                                                             style = MaterialTheme.typography.bodySmall,
-                                                            fontWeight = FontWeight.Bold,
-                                                            color = MaterialTheme.colorScheme.onSurface
+                                                            fontWeight = FontWeight.SemiBold,
+                                                            color = MaterialTheme.colorScheme.primary,
+                                                            modifier = Modifier
+                                                                .clickable { onSelectWord(v, verseDisplayRef) }
+                                                                .padding(horizontal = 4.dp)
                                                         )
-                                                        verbs.forEach { v ->
-                                                            val verbGloss = resolveWordTileGloss(v, translatedGlossMap, autoTranslateStepBible)
-                                                            Text(
-                                                                text = "${v.greekForm} ($verbGloss)",
-                                                                fontFamily = GentiumPlusFamily,
-                                                                style = MaterialTheme.typography.bodySmall,
-                                                                fontWeight = FontWeight.SemiBold,
-                                                                color = MaterialTheme.colorScheme.primary,
-                                                                modifier = Modifier
-                                                                    .clip(RoundedCornerShape(6.dp))
-                                                                    .clickable { onSelectWord(v, verseDisplayRef) }
-                                                                    .padding(horizontal = 4.dp)
-                                                            )
-                                                        }
                                                     }
                                                 }
-                                                Text(
-                                                    text = "Consejo: localiza primero el verbo principal y después busca los sustantivos en nominativo (sujeto) y acusativo (objeto directo) sin importar el orden en que aparezcan.",
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                )
                                             }
+                                            Text(
+                                                text = "Consejo: localiza primero el verbo principal y después busca los sustantivos en nominativo (sujeto) y acusativo (objeto directo) sin importar el orden.",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
                                         }
                                     }
                                 }
@@ -887,13 +867,164 @@ fun InterlinearScreen(
 
                             Text(
                                 text = if (activeBook.testament == "LXX") {
-                                    "Fuente directa: CCAT/CATSS lxxmorph (Rahlfs) + STEPBible TBESG/TFLSJ + TVTMS. Las variantes detalladas de Wevers están integradas en Tanda 1 (Gn 1:1–5)."
+                                    "Fuente directa: CCAT/CATSS lxxmorph (Rahlfs) + STEPBible TBESG/TFLSJ + TVTMS."
                                 } else {
-                                    "Fuente directa: STEPBible TAGNT (NA28/TR/Byz) + glosas literales neutras en español + STEPBible TBESG/TFLSJ + TVTMS."
+                                    "Fuente directa: STEPBible TAGNT (NA28/TR/Byz) + glosas literales neutras en español + STEPBible TBESG/TFLSJ."
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CompactSelectorButton(
+    text: String,
+    hasDropdown: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .heightIn(min = 42.dp)
+            .background(MaterialTheme.colorScheme.surface, ControlShape)
+            .border(1.dp, MaterialTheme.colorScheme.outline, ControlShape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        if (hasDropdown) {
+            Icon(
+                imageVector = Icons.Default.ArrowDropDown,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun CompactNavArrowButton(
+    isPrev: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val tint = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline
+    Box(
+        modifier = modifier
+            .size(width = 44.dp, height = 42.dp)
+            .background(MaterialTheme.colorScheme.surface, ControlShape)
+            .border(1.dp, MaterialTheme.colorScheme.outline, ControlShape)
+            .clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = if (isPrev) Icons.AutoMirrored.Filled.KeyboardArrowLeft else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = if (isPrev) "Versículo anterior" else "Versículo siguiente",
+            tint = tint
+        )
+    }
+}
+
+@Composable
+private fun FastNumberPickerDialog(
+    title: String,
+    items: List<Pair<String, String>>,
+    selectedKey: String,
+    onSelect: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val rows = remember(items) { items.chunked(5) }
+    val selectedBg = MaterialTheme.colorScheme.primaryContainer
+    val defaultBg = MaterialTheme.colorScheme.surfaceVariant
+    val selectedFg = MaterialTheme.colorScheme.onPrimaryContainer
+    val defaultFg = MaterialTheme.colorScheme.onSurface
+    val selectedBorder = MaterialTheme.colorScheme.primary
+    val defaultBorder = MaterialTheme.colorScheme.outline
+
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(max = 520.dp)
+                .heightIn(max = 520.dp)
+                .background(MaterialTheme.colorScheme.surface, PickerDialogShape)
+                .border(1.dp, MaterialTheme.colorScheme.outline, PickerDialogShape)
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                IconButton(onClick = onDismiss) {
+                    Icon(Icons.Default.Close, contentDescription = "Cerrar")
+                }
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            LazyColumn(
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                items(rows.size, key = { "picker_row_$it" }) { rowIdx ->
+                    val rowItems = rows[rowIdx]
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        rowItems.forEach { (key, label) ->
+                            val isSel = key == selectedKey
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(46.dp)
+                                    .background(if (isSel) selectedBg else defaultBg, ControlShape)
+                                    .border(if (isSel) 1.5.dp else 0.5.dp, if (isSel) selectedBorder else defaultBorder, ControlShape)
+                                    .clickable { onSelect(key) }
+                                    .padding(2.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = label,
+                                    style = if (label.length >= 4) MaterialTheme.typography.labelMedium else MaterialTheme.typography.titleSmall,
+                                    fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (isSel) selectedFg else defaultFg,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+                        }
+                        repeat(5 - rowItems.size) {
+                            Spacer(modifier = Modifier.weight(1f))
                         }
                     }
                 }
@@ -936,7 +1067,7 @@ private fun WordInterlinearTile(
     val containerColor = if (isSelected) {
         MaterialTheme.colorScheme.primaryContainer
     } else {
-        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+        MaterialTheme.colorScheme.surfaceVariant
     }
     val borderColor = if (isSelected) {
         MaterialTheme.colorScheme.primary
@@ -944,98 +1075,93 @@ private fun WordInterlinearTile(
         MaterialTheme.colorScheme.outline
     }
 
-    Surface(
+    Column(
         modifier = Modifier
             .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .background(containerColor, WordTileShape)
+            .border(if (isSelected) 1.5.dp else 1.dp, borderColor, WordTileShape)
             .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 6.dp)
             .testTag("word_tile_${word.id}"),
-        shape = RoundedCornerShape(12.dp),
-        color = containerColor,
-        border = BorderStroke(if (isSelected) 1.5.dp else 1.dp, borderColor)
+        verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+        if (guide != null) {
+            val catColor = when (guide.posCategory) {
+                PosCategory.VERB -> MaterialTheme.colorScheme.primary
+                PosCategory.NOUN_OR_ARTICLE -> MaterialTheme.colorScheme.secondary
+                PosCategory.ADJ_OR_PRON -> MaterialTheme.colorScheme.tertiary
+                PosCategory.CONNECTOR -> MaterialTheme.colorScheme.onSurfaceVariant
+            }
+            Text(
+                text = guide.posCategory.shortLabel.uppercase(),
+                style = MaterialTheme.typography.labelSmall,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                color = catColor
+            )
+        }
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(3.dp)
         ) {
-            if (guide != null) {
-                val catColor = when (guide.posCategory) {
-                    PosCategory.VERB -> MaterialTheme.colorScheme.primary
-                    PosCategory.NOUN_OR_ARTICLE -> MaterialTheme.colorScheme.secondary
-                    PosCategory.ADJ_OR_PRON -> MaterialTheme.colorScheme.tertiary
-                    PosCategory.CONNECTOR -> MaterialTheme.colorScheme.onSurfaceVariant
-                }
+            Text(
+                text = word.greekForm,
+                fontFamily = GentiumPlusFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 20.sp,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            if (hasVariant) {
                 Text(
-                    text = guide.posCategory.shortLabel.uppercase(),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = catColor
-                )
-            }
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Text(
-                    text = word.greekForm,
-                    fontFamily = GentiumPlusFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 21.sp,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                if (hasVariant) {
-                    Text(
-                        text = "*",
-                        fontFamily = JetBrainsMonoFamily,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-                if (word.prefixReconstructed) {
-                    Text(
-                        text = "+",
-                        fontFamily = JetBrainsMonoFamily,
-                        fontSize = 13.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                if (word.isLoadedTerm) {
-                    Text(
-                        text = "†",
-                        fontFamily = JetBrainsMonoFamily,
-                        fontSize = 13.sp,
-                        color = MaterialTheme.colorScheme.tertiary
-                    )
-                }
-            }
-
-            if (showTranslit) {
-                Text(
-                    text = word.transliteration,
-                    style = MaterialTheme.typography.bodySmall,
-                    fontStyle = FontStyle.Italic,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            if (showGloss) {
-                Text(
-                    text = resolveWordTileGloss(word, translatedGlossMap, autoTranslateStepBible),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-            if (showMorph) {
-                Text(
-                    text = word.morphCode,
+                    text = "*",
                     fontFamily = JetBrainsMonoFamily,
-                    style = MaterialTheme.typography.labelSmall,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            if (word.prefixReconstructed) {
+                Text(
+                    text = "+",
+                    fontFamily = JetBrainsMonoFamily,
+                    fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+            if (word.isLoadedTerm) {
+                Text(
+                    text = "†",
+                    fontFamily = JetBrainsMonoFamily,
+                    fontSize = 13.sp,
+                    color = MaterialTheme.colorScheme.tertiary
+                )
+            }
+        }
+
+        if (showTranslit) {
+            Text(
+                text = word.transliteration,
+                style = MaterialTheme.typography.bodySmall,
+                fontStyle = FontStyle.Italic,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        if (showGloss) {
+            Text(
+                text = resolveWordTileGloss(word, translatedGlossMap, autoTranslateStepBible),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+        if (showMorph) {
+            Text(
+                text = word.morphCode,
+                fontFamily = JetBrainsMonoFamily,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
@@ -1061,7 +1187,7 @@ private fun LegendMark(
 
 @Composable
 private fun PhilologyBulletSection(title: String, items: List<String>) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Text(
             text = title,
             style = MaterialTheme.typography.labelMedium,
