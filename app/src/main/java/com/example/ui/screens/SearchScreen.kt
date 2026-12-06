@@ -105,12 +105,23 @@ fun SearchScreen(
     onTranslateGlosses: (List<String>) -> Unit,
     onSelectBook: (String) -> Unit,
     onJumpToBookVerse: (String, String, String) -> Unit,
+    pendingBookSearchQuery: String? = null,
+    onConsumePendingBookSearchQuery: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var scope by remember { mutableStateOf(SearchScope.GLOBAL) }
     var query by remember { mutableStateOf("") }
     var bookSearchMode by remember { mutableStateOf(BookSearchMode.LEMMA) }
     var showBookDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(pendingBookSearchQuery) {
+        if (!pendingBookSearchQuery.isNullOrBlank()) {
+            scope = SearchScope.BOOK
+            bookSearchMode = BookSearchMode.LEMMA
+            query = pendingBookSearchQuery
+            onConsumePendingBookSearchQuery()
+        }
+    }
 
     val bookMetaMap = remember(catalog) { catalog.associateBy { it.id } }
 

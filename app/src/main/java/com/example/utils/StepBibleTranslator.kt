@@ -5,22 +5,11 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.util.LruCache
-import com.google.android.gms.tasks.Task
-import com.google.mlkit.common.model.DownloadConditions
-import com.google.mlkit.common.model.RemoteModelManager
-import com.google.mlkit.nl.translate.TranslateLanguage
-import com.google.mlkit.nl.translate.TranslateRemoteModel
-import com.google.mlkit.nl.translate.Translation
-import com.google.mlkit.nl.translate.Translator
-import com.google.mlkit.nl.translate.TranslatorOptions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -30,61 +19,13 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 import java.security.MessageDigest
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 
 class StepBibleTranslator(context: Context) {
 
     private val appContext = context.applicationContext
     private val ramCache = LruCache<String, String>(600)
     private val cacheDb = TranslationCacheDb(appContext)
-    private val downloadMutex = Mutex()
     private val requestSemaphore = Semaphore(4)
-
-    private val mlKitTranslator: Translator by lazy {
-        val options = TranslatorOptions.Builder()
-            .setSourceLanguage(TranslateLanguage.ENGLISH)
-            .setTargetLanguage(TranslateLanguage.SPANISH)
-            .build()
-        Translation.getClient(options)
-    }
-
-    @Volatile
-    private var mlKitReady: Boolean = false
-
-    @Volatile
-    private var lastDownloadAttemptMs: Long = 0L
-
-    suspend fun warmUpModel() {
-        withContext(Dispatchers.IO) {
-            if (mlKitReady) return@withContext
-            val downloaded = runCatching {
-                val model = TranslateRemoteModel.Builder(TranslateLanguage.SPANISH).build()
-                RemoteModelManager.getInstance().isModelDownloaded(model).awaitResult()
-            }.getOrDefault(false)
-
-            if (downloaded) {
-                mlKitReady = true
-                return@withContext
-            }
-
-            val now = System.currentTimeMillis()
-            if (now - lastDownloadAttemptMs >= 30_000L) {
-                downloadMutex.withLock {
-                    val innerNow = System.currentTimeMillis()
-                    if (!mlKitReady && innerNow - lastDownloadAttemptMs >= 30_000L) {
-                        lastDownloadAttemptMs = innerNow
-                        val ok = runCatching {
-                            val conditions = DownloadConditions.Builder().build()
-                            mlKitTranslator.downloadModelIfNeeded(conditions).awaitResult()
-                            true
-                        }.getOrDefault(false)
-                        if (ok) mlKitReady = true
-                    }
-                }
-            }
-        }
-    }
 
     suspend fun translateEnToEs(raw: String): String? = withContext(Dispatchers.IO) {
         val trimmed = raw.trim()
@@ -105,37 +46,51 @@ class StepBibleTranslator(context: Context) {
             trimmed
         }
 
-        // 1. Prefer Google ML Kit on-device translator once the EN->ES model is ready
-        if (!mlKitReady) {
-            val isDownloadedNow = runCatching {
-                val model = TranslateRemoteModel.Builder(TranslateLanguage.SPANISH).build()
-                RemoteModelManager.getInstance().isModelDownloaded(model).awaitResult()
-            }.getOrDefault(false)
-            if (isDownloadedNow) mlKitReady = true
-        }
+        // Check GrammarTranslationStore first if sourced, else translate with token protection
+        val protected = GrammaticalGlossary.protectTechnicalTokens(inputForTranslate)
+        val maskedInput = protected.maskedText
 
-        var translated: String? = null
-        if (mlKitReady) {
-            translated = runCatching { translateWithMlKit(inputForTranslate) }.getOrNull()
-        }
+        val translated = runCatching { translateViaGoogleHttp(maskedInput) }.getOrNull()
 
-        // 2. While ML Kit downloads or on devices without Play Services, use Google Translate HTTP endpoint
-        if (translated.isNullOrBlank()) {
-            translated = runCatching { translateViaGoogleHttp(inputForTranslate) }.getOrNull()
-        }
+        val restored = translated?.trim()?.takeIf { it.isNotEmpty() }?.let { rawOut ->
+            val withTokens = GrammaticalGlossary.restoreTechnicalTokens(rawOut, protected.placeholders)
+            GrammaticalGlossary.applyGlossaryNormalization(withTokens)
+        } ?: return@withContext null
 
-        // 3. Final attempt: wait for ML Kit download if HTTP was unavailable (e.g. offline first run)
-        if (translated.isNullOrBlank() && !mlKitReady) {
-            warmUpModel()
-            if (mlKitReady) {
-                translated = runCatching { translateWithMlKit(inputForTranslate) }.getOrNull()
-            }
-        }
+        synchronized(ramCache) { ramCache.put(key, restored) }
+        cacheDb.put(key, restored)
+        restored
+    }
 
-        val finalResult = translated?.trim()?.takeIf { it.isNotEmpty() } ?: return@withContext null
-        synchronized(ramCache) { ramCache.put(key, finalResult) }
-        cacheDb.put(key, finalResult)
-        finalResult
+    suspend fun translateSourcedEntry(
+        store: com.example.data.GrammarTranslationStore,
+        sourceId: String,
+        entryId: String,
+        sourceVersion: String,
+        originalText: String
+    ): com.example.data.GrammarTranslationRecord? {
+        if (shouldSkipTranslation(originalText.trim())) return null
+        val cached = store.getTranslation(sourceId, entryId, originalText, sourceVersion)
+        if (cached != null &&
+            cached.translationStatus != com.example.data.TranslationStatus.STALE &&
+            cached.translationStatus != com.example.data.TranslationStatus.FAILED
+        ) {
+            return cached
+        }
+        val translated = translateEnToEs(originalText)
+        return if (!translated.isNullOrBlank()) {
+            store.upsertAutoTranslation(
+                sourceId = sourceId,
+                entryId = entryId,
+                sourceVersion = sourceVersion,
+                originalText = originalText,
+                translatedText = translated,
+                provider = "Google Translate + Glosario",
+                status = com.example.data.TranslationStatus.AUTO_TRANSLATED
+            )
+        } else {
+            cached
+        }
     }
 
     suspend fun translateBatchGlosses(englishGlosses: List<String>): Map<String, String> = coroutineScope {
@@ -154,20 +109,6 @@ class StepBibleTranslator(context: Context) {
             }
         }
         deferred.awaitAll().filterNotNull().toMap()
-    }
-
-    private suspend fun translateWithMlKit(text: String): String? {
-        val chunks = splitIntoChunks(text, maxChars = 1100, maxChunks = 6)
-        val out = StringBuilder()
-        for ((idx, chunk) in chunks.translatedParts.withIndex()) {
-            val res = mlKitTranslator.translate(chunk).awaitResult()
-            if (idx > 0) out.append('\n')
-            out.append(res)
-        }
-        if (chunks.remainder != null) {
-            out.append("\n\n").append(chunks.remainder)
-        }
-        return out.toString().takeIf { it.isNotBlank() }
     }
 
     private fun translateViaGoogleHttp(text: String): String? {
@@ -280,15 +221,6 @@ class StepBibleTranslator(context: Context) {
     private fun sha256(text: String): String {
         val digest = MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8))
         return digest.joinToString("") { "%02x".format(it) }
-    }
-
-    private suspend fun <T> Task<T>.awaitResult(): T = suspendCancellableCoroutine { cont ->
-        addOnSuccessListener { result ->
-            if (cont.isActive) cont.resume(result)
-        }
-        addOnFailureListener { e ->
-            if (cont.isActive) cont.resumeWithException(e)
-        }
     }
 
     private class TranslationCacheDb(context: Context) :

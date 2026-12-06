@@ -59,10 +59,12 @@ import com.example.ui.components.onGoogleSignInClicked
 import com.example.ui.theme.GentiumPlusFamily
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
 private val NoteShape = RoundedCornerShape(8.dp)
+private val VERSE_REF_REGEX = Regex("(Prolog|\\d+):([0-9]+[a-z]?)")
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -72,6 +74,9 @@ fun StudyNotesScreen(
     currentUserId: String?,
     onAuthSuccess: () -> Unit,
     onJumpToVerse: (String, String, String) -> Unit,
+    draftBookId: String? = null,
+    draftVerseRef: String? = null,
+    onConsumeDraft: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -79,6 +84,7 @@ fun StudyNotesScreen(
     val credentialManager = remember { CredentialManager.create(context) }
 
     var notesList by remember { mutableStateOf<List<StudyNote>>(emptyList()) }
+    var notesError by remember { mutableStateOf<String?>(null) }
     var searchQuery by remember { mutableStateOf("") }
     var selectedTagFilter by remember { mutableStateOf<String?>(null) }
     var showEditorDialog by remember { mutableStateOf(false) }
@@ -87,9 +93,30 @@ fun StudyNotesScreen(
     // Observe notes flow when authenticated
     androidx.compose.runtime.LaunchedEffect(currentUserId) {
         if (!currentUserId.isNullOrBlank()) {
-            notesFlow.collect { notesList = it }
+            notesError = null
+            try {
+                notesFlow.collect { notesList = it }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                notesError = e.message ?: "Error al sincronizar las notas con Firestore."
+            }
         } else {
             notesList = emptyList()
+            notesError = null
+        }
+    }
+
+    // Open draft note editor when triggered from Interlinear verse "+ Nota" button
+    androidx.compose.runtime.LaunchedEffect(currentUserId, draftBookId, draftVerseRef) {
+        if (!currentUserId.isNullOrBlank() && (!draftBookId.isNullOrBlank() || !draftVerseRef.isNullOrBlank())) {
+            editingNote = StudyNote(
+                id = "",
+                bookId = draftBookId ?: "lxx_gen",
+                verseRef = draftVerseRef ?: ""
+            )
+            showEditorDialog = true
+            onConsumeDraft()
         }
     }
 
@@ -229,6 +256,18 @@ fun StudyNotesScreen(
                 }
             }
 
+            if (!notesError.isNullOrBlank()) {
+                item(key = "notes_error") {
+                    ScholarCard {
+                        Text(
+                            text = notesError ?: "",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+            }
+
             if (filteredNotes.isEmpty()) {
                 item(key = "empty_notes") {
                     ScholarCard {
@@ -317,17 +356,17 @@ fun StudyNotesScreen(
                                 }
                             }
 
-                            if (note.bookId.isNotBlank() && note.verseRef.isNotBlank()) {
+                            val refMatch = if (note.bookId.isNotBlank() && note.verseRef.isNotBlank()) {
+                                VERSE_REF_REGEX.find(note.verseRef)
+                            } else null
+                            if (refMatch != null) {
                                 TextButton(
                                     onClick = {
-                                        // Try to parse bookId and verse Ref e.g. lxx_gen 1:1
-                                        val parts = note.verseRef.split(" ")
-                                        val chVs = parts.lastOrNull()?.split(":")
-                                        if (chVs != null && chVs.size == 2) {
-                                            onJumpToVerse(note.bookId, chVs[0], chVs[1])
-                                        }
+                                        onJumpToVerse(note.bookId, refMatch.groupValues[1], refMatch.groupValues[2])
                                     },
-                                    modifier = Modifier.heightIn(min = 32.dp)
+                                    modifier = Modifier
+                                        .heightIn(min = 48.dp)
+                                        .testTag("note_jump_verse_${note.id}")
                                 ) {
                                     Text("Ir al pasaje en Interlineal", style = MaterialTheme.typography.labelSmall)
                                 }
@@ -340,21 +379,22 @@ fun StudyNotesScreen(
     }
 
     if (showEditorDialog) {
+        val existingId = editingNote?.id?.takeIf { it.isNotBlank() }
         NoteEditorDialog(
             initialNote = editingNote,
             onDismiss = { showEditorDialog = false },
             onSave = { title, content, bookId, verseRef, tags ->
                 scope.launch {
-                    val res = if (editingNote == null) {
+                    val res = if (existingId == null) {
                         repository.addNote(title, content, bookId, verseRef, tags)
                     } else {
-                        repository.updateNote(editingNote!!.id, title, content, bookId, verseRef, tags)
+                        repository.updateNote(existingId, title, content, bookId, verseRef, tags)
                     }
                     res.onSuccess {
-                        Toast.makeText(context, if (editingNote == null) "Nota creada" else "Nota actualizada", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, if (existingId == null) "Nota creada" else "Nota actualizada", Toast.LENGTH_SHORT).show()
                         showEditorDialog = false
-                    }.onFailure {
-                        Toast.makeText(context, "Error al guardar nota", Toast.LENGTH_SHORT).show()
+                    }.onFailure { err ->
+                        Toast.makeText(context, err.message ?: "Error al guardar nota", Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -393,15 +433,16 @@ private fun NoteEditorDialog(
     onDismiss: () -> Unit,
     onSave: (String, String, String, String, List<String>) -> Unit
 ) {
+    val isEditingExisting = !initialNote?.id.isNullOrBlank()
     var title by remember { mutableStateOf(initialNote?.title ?: "") }
     var content by remember { mutableStateOf(initialNote?.content ?: "") }
     var verseRef by remember { mutableStateOf(initialNote?.verseRef ?: "") }
     var tagsInput by remember { mutableStateOf(initialNote?.tags?.joinToString(", ") ?: "") }
-    val bookId = initialNote?.bookId ?: "lxx_gen"
+    val bookId = initialNote?.bookId?.takeIf { it.isNotBlank() } ?: "lxx_gen"
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (initialNote == null) "Nueva Nota de Estudio" else "Editar Nota de Estudio") },
+        title = { Text(if (isEditingExisting) "Editar Nota de Estudio" else "Nueva Nota de Estudio") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(

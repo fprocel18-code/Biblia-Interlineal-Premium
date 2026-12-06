@@ -211,7 +211,6 @@ data class RandomVerseSample(
 enum class AppTab(val route: String) {
     HOME("home"),
     INTERLINEAR("interlinear"),
-    LEARN("learn"),
     MANUSCRIPT("manuscript"),
     SEARCH("search"),
     VERIFICATION("verification"),

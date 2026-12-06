@@ -73,7 +73,7 @@ dependencies {
 
     implementation(libs.gson)
     implementation(libs.coil.compose)
-    implementation(libs.mlkit.translate)
+    // implementation(libs.mlkit.translate) // Removed to prevent native mlock errors & reduce APK size on low-RAM devices
 
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.firestore)
@@ -83,4 +83,5 @@ dependencies {
     implementation(libs.googleid)
 
     debugImplementation(libs.androidx.ui.tooling)
+    testImplementation(libs.junit)
 }

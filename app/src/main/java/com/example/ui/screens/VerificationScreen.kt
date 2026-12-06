@@ -83,6 +83,7 @@ fun VerificationScreen(
     onResample20: () -> Unit,
     onJumpToBookVerse: (String, String, String) -> Unit,
     onLoadMlxx: (String, String) -> Unit,
+    onOpenTranslationQa: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -152,6 +153,56 @@ fun VerificationScreen(
         contentPadding = PaddingValues(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        // 0a. Data provenance & Translation QA card
+        item(key = "provenance_qa_card") {
+            ScholarCard {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = "Procedencia, licencias y calidad de traducciones (CC BY 4.0)",
+                        fontFamily = GentiumPlusFamily,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = "Todas las fuentes lingüísticas mantienen su atribución original y se separan explícitamente de las traducciones automáticas y de la inferencia contextual:",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            text = "• AT Septuaginta (39 libros): CCAT / CATSS lxxmorph (Universidad de Pensilvania).",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "• NT Griego y Léxicos (27 libros): STEPBible TAGNT, TBESG, TFLSJ y TEGMC (CC BY 4.0).",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "• Sintaxis NT anotada: MACULA Greek SBLGNT (Clear-Bible, CC BY 4.0).",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "• Diccionario Strong: OpenScriptures Strong's Dictionary (Dominio público).",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = onOpenTranslationQa,
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("open_translation_qa_button")
+                    ) {
+                        Text("Abrir Glosario, Memoria de Traducción y QA")
+                    }
+                }
+            }
+        }
+
         // 0. Built-in OpenScriptures Strong's Dictionary (EN -> ES)
         item(key = "open_strongs_card") {
             ScholarCard {

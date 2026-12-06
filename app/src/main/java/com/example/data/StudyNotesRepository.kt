@@ -63,14 +63,22 @@ class StudyNotesRepository(private val db: FirebaseFirestore) {
         val path = "users/$uid/study_notes"
         return try {
             val verifiedUid = requireUserId()
+            val cleanTitle = title.trim().take(200)
+            val cleanContent = content.trim().take(10000)
+            require(cleanTitle.isNotEmpty() && cleanContent.isNotEmpty()) {
+                "El título y el contenido de la nota no pueden estar vacíos."
+            }
+            val cleanBookId = bookId.trim().take(64)
+            val cleanVerseRef = verseRef.trim().take(64)
+            val cleanTags = tags.map { it.trim().take(40) }.filter { it.isNotBlank() }.distinct().take(20)
             val docRef = db.collection("users").document(verifiedUid).collection("study_notes").document()
             val payload = mapOf(
                 "userId" to verifiedUid,
-                "title" to title.trim(),
-                "content" to content.trim(),
-                "bookId" to bookId,
-                "verseRef" to verseRef,
-                "tags" to tags.map { it.trim() }.filter { it.isNotBlank() },
+                "title" to cleanTitle,
+                "content" to cleanContent,
+                "bookId" to cleanBookId,
+                "verseRef" to cleanVerseRef,
+                "tags" to cleanTags,
                 "createdAt" to FieldValue.serverTimestamp(),
                 "updatedAt" to FieldValue.serverTimestamp()
             )
@@ -90,13 +98,21 @@ class StudyNotesRepository(private val db: FirebaseFirestore) {
         return try {
             val verifiedUid = requireUserId()
             require(noteId.isNotBlank()) { "ID de nota no válido" }
+            val cleanTitle = title.trim().take(200)
+            val cleanContent = content.trim().take(10000)
+            require(cleanTitle.isNotEmpty() && cleanContent.isNotEmpty()) {
+                "El título y el contenido de la nota no pueden estar vacíos."
+            }
+            val cleanBookId = bookId.trim().take(64)
+            val cleanVerseRef = verseRef.trim().take(64)
+            val cleanTags = tags.map { it.trim().take(40) }.filter { it.isNotBlank() }.distinct().take(20)
             val docRef = db.collection("users").document(verifiedUid).collection("study_notes").document(noteId)
             val updates = mapOf(
-                "title" to title.trim(),
-                "content" to content.trim(),
-                "bookId" to bookId,
-                "verseRef" to verseRef,
-                "tags" to tags.map { it.trim() }.filter { it.isNotBlank() },
+                "title" to cleanTitle,
+                "content" to cleanContent,
+                "bookId" to cleanBookId,
+                "verseRef" to cleanVerseRef,
+                "tags" to cleanTags,
                 "updatedAt" to FieldValue.serverTimestamp()
             )
             docRef.update(updates).await()

@@ -72,6 +72,7 @@ import com.example.ui.theme.GentiumPlusFamily
 import com.example.ui.theme.JetBrainsMonoFamily
 import com.example.utils.CcatParser
 import com.example.utils.PosCategory
+import com.example.utils.VerseSyntaxReport
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -101,12 +102,17 @@ fun InterlinearScreen(
     ntTextFilterMode: NtTextFilterMode,
     translatedGlossMap: Map<String, String>,
     autoTranslateStepBible: Boolean,
+    verseSyntaxReport: VerseSyntaxReport?,
     onSelectBook: (String) -> Unit,
     onSelectWord: (WordData, String) -> Unit,
     onModeChange: (InterlinearMode) -> Unit,
     onNtFilterModeChange: (NtTextFilterMode) -> Unit,
     onNavigate: (String, String) -> Unit,
-    onOpenLearnModule: (Int) -> Unit,
+    onOpenGrammarLibrary: () -> Unit,
+    onOpenGrammarRule: (String) -> Unit,
+    onOpenCourseModule: (Int) -> Unit,
+    onCreateNoteForVerse: (String, String) -> Unit,
+    onJumpToPassage: (String, String, String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var showTranslit by remember { mutableStateOf(true) }
@@ -349,6 +355,20 @@ fun InterlinearScreen(
                             modifier = Modifier.testTag("toggle_beginner_tags")
                         )
                         FilterToggleChip(
+                            label = "Gramática",
+                            selected = false,
+                            onClick = onOpenGrammarLibrary,
+                            modifier = Modifier.testTag("open_grammar_library_button"),
+                            leadingIcon = {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_school),
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(15.dp)
+                                )
+                            }
+                        )
+                        FilterToggleChip(
                             label = if (showOptionsPanel) "Opciones ▲" else "Opciones ▾",
                             selected = showOptionsPanel,
                             onClick = { showOptionsPanel = !showOptionsPanel },
@@ -532,21 +552,36 @@ fun InterlinearScreen(
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text(
-                                        text = verse.refDisplay,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Text(
-                                        text = verse.bookGreek,
-                                        fontFamily = GentiumPlusFamily,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Text(
+                                            text = verse.refDisplay,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                        Text(
+                                            text = verse.bookGreek,
+                                            fontFamily = GentiumPlusFamily,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    TextButton(
+                                        onClick = { onCreateNoteForVerse("lxx_gen", "Génesis 1:${verse.verseSpanish}") },
+                                        modifier = Modifier
+                                            .heightIn(min = 38.dp)
+                                            .testTag("batch_note_button_${verse.verseGreek}")
+                                    ) {
+                                        Text("+ Nota", style = MaterialTheme.typography.labelSmall)
+                                    }
                                 }
                                 Text(
                                     text = verse.tvtmsNote,
@@ -700,28 +735,43 @@ fun InterlinearScreen(
                     ScholarCard {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                FlowRow(
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text(
-                                        text = verseDisplayRef,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Text(
-                                        text = activeBook.nameGreek,
-                                        fontFamily = GentiumPlusFamily,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    Text("·", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
-                                    Text(
-                                        text = activeBook.source,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
+                                    FlowRow(
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Text(
+                                            text = verseDisplayRef,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                        Text(
+                                            text = activeBook.nameGreek,
+                                            fontFamily = GentiumPlusFamily,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        Text("·", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+                                        Text(
+                                            text = activeBook.source,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    TextButton(
+                                        onClick = { onCreateNoteForVerse(activeBook.id, verseDisplayRef) },
+                                        modifier = Modifier
+                                            .heightIn(min = 38.dp)
+                                            .testTag("create_note_for_verse_button")
+                                    ) {
+                                        Text("+ Nota", style = MaterialTheme.typography.labelSmall)
+                                    }
                                 }
                                 Text(
                                     text = currentVerseRaw.tv,
@@ -772,8 +822,8 @@ fun InterlinearScreen(
                                 }
                             }
 
-                            if (verseBeginnerStats != null) {
-                                val (verbs, nounsOrArts, connectors) = verseBeginnerStats
+                            if (verseBeginnerStats != null || verseSyntaxReport != null) {
+                                val verbs = verseBeginnerStats?.first ?: emptyList()
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -789,8 +839,9 @@ fun InterlinearScreen(
                                         Row(
                                             modifier = Modifier
                                                 .weight(1f)
-                                                .heightIn(min = 40.dp)
-                                                .clickable { showVerseSyntaxHelper = !showVerseSyntaxHelper },
+                                                .heightIn(min = 42.dp)
+                                                .clickable { showVerseSyntaxHelper = !showVerseSyntaxHelper }
+                                                .testTag("toggle_verse_syntax_helper"),
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                                         ) {
@@ -801,7 +852,7 @@ fun InterlinearScreen(
                                                 modifier = Modifier.size(16.dp)
                                             )
                                             Text(
-                                                text = "Desglose estructural (principiantes)",
+                                                text = "Analizador de estructura y sintaxis",
                                                 style = MaterialTheme.typography.labelMedium,
                                                 fontWeight = FontWeight.SemiBold,
                                                 color = MaterialTheme.colorScheme.onSurface
@@ -812,8 +863,11 @@ fun InterlinearScreen(
                                                 modifier = Modifier.size(16.dp)
                                             )
                                         }
-                                        TextButton(onClick = { onOpenLearnModule(5) }) {
-                                            Text("Sintaxis")
+                                        TextButton(
+                                            onClick = { onOpenCourseModule(5) },
+                                            modifier = Modifier.testTag("open_syntax_course_button")
+                                        ) {
+                                            Text("Curso (Mód. 5)")
                                             Icon(
                                                 painter = painterResource(R.drawable.ic_call_made),
                                                 contentDescription = null,
@@ -824,14 +878,98 @@ fun InterlinearScreen(
 
                                     if (showVerseSyntaxHelper) {
                                         Column(
-                                            modifier = Modifier.padding(top = 4.dp),
-                                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                                            modifier = Modifier.padding(top = 6.dp),
+                                            verticalArrangement = Arrangement.spacedBy(8.dp)
                                         ) {
-                                            Text(
-                                                text = "Composición (${corpusWords.size} palabras): ${verbs.size} verbo(s) · $nounsOrArts sustantivo(s)/artículo(s) · $connectors conector(es).",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
+                                            if (verseSyntaxReport != null) {
+                                                Text(
+                                                    text = verseSyntaxReport.clauseSummary,
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurface
+                                                )
+                                                verseSyntaxReport.items.forEach { item ->
+                                                    Column(
+                                                        modifier = Modifier
+                                                            .fillMaxWidth()
+                                                            .background(MaterialTheme.colorScheme.surface, ControlShape)
+                                                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, ControlShape)
+                                                            .padding(8.dp),
+                                                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                                                    ) {
+                                                        Row(
+                                                            modifier = Modifier.fillMaxWidth(),
+                                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                                            verticalAlignment = Alignment.CenterVertically
+                                                        ) {
+                                                            Text(
+                                                                text = item.title,
+                                                                style = MaterialTheme.typography.labelMedium,
+                                                                fontWeight = FontWeight.Bold,
+                                                                color = MaterialTheme.colorScheme.onSurface,
+                                                                modifier = Modifier.weight(1f)
+                                                            )
+                                                            Text(
+                                                                text = if (item.isConfirmedSource) "Fuente confirmada" else "Inferencia contextual",
+                                                                style = MaterialTheme.typography.labelSmall,
+                                                                color = MaterialTheme.colorScheme.primary
+                                                            )
+                                                        }
+                                                        if (item.greekSnippet.isNotBlank()) {
+                                                            Text(
+                                                                text = item.greekSnippet,
+                                                                fontFamily = GentiumPlusFamily,
+                                                                fontWeight = FontWeight.Bold,
+                                                                fontSize = 16.sp,
+                                                                color = MaterialTheme.colorScheme.primary
+                                                            )
+                                                        }
+                                                        Text(
+                                                            text = item.description,
+                                                            style = MaterialTheme.typography.bodySmall,
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                        )
+                                                        FlowRow(
+                                                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                                                        ) {
+                                                            item.ruleId?.let { rId ->
+                                                                Box(
+                                                                    modifier = Modifier
+                                                                        .heightIn(min = 34.dp)
+                                                                        .background(MaterialTheme.colorScheme.primaryContainer, ControlShape)
+                                                                        .clickable { onOpenGrammarRule(rId) }
+                                                                        .padding(horizontal = 8.dp, vertical = 5.dp),
+                                                                    contentAlignment = Alignment.Center
+                                                                ) {
+                                                                    Text(
+                                                                        text = "Regla gramatical →",
+                                                                        style = MaterialTheme.typography.labelSmall,
+                                                                        fontWeight = FontWeight.Bold,
+                                                                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                                                                    )
+                                                                }
+                                                            }
+                                                            item.parallelRefs.forEach { pRef ->
+                                                                Box(
+                                                                    modifier = Modifier
+                                                                        .heightIn(min = 34.dp)
+                                                                        .background(MaterialTheme.colorScheme.surfaceVariant, ControlShape)
+                                                                        .border(1.dp, MaterialTheme.colorScheme.outline, ControlShape)
+                                                                        .clickable { onJumpToPassage(pRef.bookId, pRef.chapterKey, pRef.verseKey) }
+                                                                        .padding(horizontal = 8.dp, vertical = 5.dp),
+                                                                    contentAlignment = Alignment.Center
+                                                                ) {
+                                                                    Text(
+                                                                        text = "Paralelo: ${pRef.label}",
+                                                                        style = MaterialTheme.typography.labelSmall,
+                                                                        color = MaterialTheme.colorScheme.primary
+                                                                    )
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
                                             if (verbs.isNotEmpty()) {
                                                 FlowRow(
                                                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -858,11 +996,6 @@ fun InterlinearScreen(
                                                     }
                                                 }
                                             }
-                                            Text(
-                                                text = "Consejo: localiza primero el verbo principal y después busca los sustantivos en nominativo (sujeto) y acusativo (objeto directo) sin importar el orden.",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
                                         }
                                     }
                                 }
