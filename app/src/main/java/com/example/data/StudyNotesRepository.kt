@@ -5,7 +5,9 @@ import android.util.Log
 import androidx.annotation.Keep
 import com.example.R
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
 import com.google.firebase.Timestamp
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
@@ -22,26 +24,43 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
 
-class StudyNotesRepository(private val db: FirebaseFirestore) {
+class StudyNotesRepository(
+    private val db: FirebaseFirestore?,
+    private val auth: FirebaseAuth?
+) {
 
     constructor(context: Context) : this(
-        FirebaseFirestore.getInstance(
-            context.applicationContext.getString(R.string.firestore_database_id)
-        )
+        db = if (FirebaseApp.getApps(context.applicationContext).isNotEmpty()) {
+            runCatching {
+                FirebaseFirestore.getInstance(
+                    context.applicationContext.getString(R.string.firestore_database_id)
+                )
+            }.getOrNull()
+        } else null,
+        auth = if (FirebaseApp.getApps(context.applicationContext).isNotEmpty()) {
+            runCatching { Firebase.auth }.getOrNull()
+        } else null
     )
 
-    private val auth = Firebase.auth
+    private fun requireDb(): FirebaseFirestore {
+        return db ?: throw IllegalStateException("Firebase no está configurado en esta compilación (falta google-services.json).")
+    }
 
     private fun requireUserId(): String {
-        return auth.currentUser?.uid
+        return auth?.currentUser?.uid
             ?: throw IllegalStateException("El usuario debe iniciar sesión con Google para acceder a las notas.")
     }
 
     fun observeNotes(): Flow<List<StudyNote>> = flow {
+        val firestore = db
+        if (firestore == null || auth == null) {
+            emit(emptyList())
+            return@flow
+        }
         val uid = requireUserId()
         val path = "users/$uid/study_notes"
         emitAll(
-            db.collection("users").document(uid).collection("study_notes")
+            firestore.collection("users").document(uid).collection("study_notes")
                 .snapshots()
                 .map { snapshot -> snapshot.toObjects(StudyNote::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE) }
                 .catch { error ->
@@ -59,9 +78,10 @@ class StudyNotesRepository(private val db: FirebaseFirestore) {
     }
 
     suspend fun addNote(title: String, content: String, bookId: String, verseRef: String, tags: List<String>): Result<Unit> {
-        val uid = auth.currentUser?.uid ?: "unauthenticated"
+        val uid = auth?.currentUser?.uid ?: "unauthenticated"
         val path = "users/$uid/study_notes"
         return try {
+            val firestore = requireDb()
             val verifiedUid = requireUserId()
             val cleanTitle = title.trim().take(200)
             val cleanContent = content.trim().take(10000)
@@ -71,7 +91,7 @@ class StudyNotesRepository(private val db: FirebaseFirestore) {
             val cleanBookId = bookId.trim().take(64)
             val cleanVerseRef = verseRef.trim().take(64)
             val cleanTags = tags.map { it.trim().take(40) }.filter { it.isNotBlank() }.distinct().take(20)
-            val docRef = db.collection("users").document(verifiedUid).collection("study_notes").document()
+            val docRef = firestore.collection("users").document(verifiedUid).collection("study_notes").document()
             val payload = mapOf(
                 "userId" to verifiedUid,
                 "title" to cleanTitle,
@@ -93,9 +113,10 @@ class StudyNotesRepository(private val db: FirebaseFirestore) {
     }
 
     suspend fun updateNote(noteId: String, title: String, content: String, bookId: String, verseRef: String, tags: List<String>): Result<Unit> {
-        val uid = auth.currentUser?.uid ?: "unauthenticated"
+        val uid = auth?.currentUser?.uid ?: "unauthenticated"
         val path = "users/$uid/study_notes/$noteId"
         return try {
+            val firestore = requireDb()
             val verifiedUid = requireUserId()
             require(noteId.isNotBlank()) { "ID de nota no válido" }
             val cleanTitle = title.trim().take(200)
@@ -106,7 +127,7 @@ class StudyNotesRepository(private val db: FirebaseFirestore) {
             val cleanBookId = bookId.trim().take(64)
             val cleanVerseRef = verseRef.trim().take(64)
             val cleanTags = tags.map { it.trim().take(40) }.filter { it.isNotBlank() }.distinct().take(20)
-            val docRef = db.collection("users").document(verifiedUid).collection("study_notes").document(noteId)
+            val docRef = firestore.collection("users").document(verifiedUid).collection("study_notes").document(noteId)
             val updates = mapOf(
                 "title" to cleanTitle,
                 "content" to cleanContent,
@@ -126,12 +147,13 @@ class StudyNotesRepository(private val db: FirebaseFirestore) {
     }
 
     suspend fun deleteNote(noteId: String): Result<Unit> {
-        val uid = auth.currentUser?.uid ?: "unauthenticated"
+        val uid = auth?.currentUser?.uid ?: "unauthenticated"
         val path = "users/$uid/study_notes/$noteId"
         return try {
+            val firestore = requireDb()
             val verifiedUid = requireUserId()
             require(noteId.isNotBlank()) { "ID de nota no válido" }
-            db.collection("users").document(verifiedUid).collection("study_notes").document(noteId).delete().await()
+            firestore.collection("users").document(verifiedUid).collection("study_notes").document(noteId).delete().await()
             Result.success(Unit)
         } catch (e: CancellationException) {
             throw e

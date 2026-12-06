@@ -150,7 +150,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val translationStore = GrammarTranslationStore(application.applicationContext)
     val studyNotesRepository = StudyNotesRepository(application.applicationContext)
 
-    private val auth = com.google.firebase.auth.FirebaseAuth.getInstance()
+    private val auth: com.google.firebase.auth.FirebaseAuth? =
+        if (com.google.firebase.FirebaseApp.getApps(application.applicationContext).isNotEmpty()) {
+            runCatching { com.google.firebase.auth.FirebaseAuth.getInstance() }.getOrNull()
+        } else null
     private val authStateListener = com.google.firebase.auth.FirebaseAuth.AuthStateListener { firebaseAuth ->
         val user = firebaseAuth.currentUser
         _uiState.update { it.copy(currentUserId = user?.uid) }
@@ -171,14 +174,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private var activeMaculaVerseMap: Map<String, MaculaWordAnnotation> = emptyMap()
 
     init {
-        auth.addAuthStateListener(authStateListener)
-        _uiState.update { it.copy(currentUserId = auth.currentUser?.uid) }
+        auth?.addAuthStateListener(authStateListener)
+        _uiState.update { it.copy(currentUserId = auth?.currentUser?.uid) }
         loadInitialDataStaged()
     }
 
     override fun onCleared() {
         super.onCleared()
-        auth.removeAuthStateListener(authStateListener)
+        auth?.removeAuthStateListener(authStateListener)
     }
 
     fun observeNotes(): kotlinx.coroutines.flow.Flow<List<StudyNote>> {
