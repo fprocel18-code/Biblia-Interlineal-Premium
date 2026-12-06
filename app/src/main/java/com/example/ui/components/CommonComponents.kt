@@ -299,7 +299,7 @@ fun BookPickerDialog(
                 SegmentedTabs(
                     items = listOf(
                         TestamentFilter.ALL to "Todos",
-                        TestamentFilter.LXX to "AT LXX (59)",
+                        TestamentFilter.LXX to "AT LXX (39)",
                         TestamentFilter.NT to "NT (27)"
                     ),
                     selected = testamentFilter,

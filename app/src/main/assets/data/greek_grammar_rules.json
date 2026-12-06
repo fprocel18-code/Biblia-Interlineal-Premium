@@ -1,0 +1,202 @@
+[
+  {
+    "id": "sustantivo_anartro",
+    "title": "Sustantivo Anartro (Sin Artículo)",
+    "category": "Sintaxis Nominal",
+    "simpleSummary": "Un sustantivo sin artículo determinado (ὁ, ἡ, τό). En griego su significado depende del contexto: cualitativo, indefinido o enfático.",
+    "detailedExplanation": "En griego koiné, la ausencia de artículo no significa automáticamente «un» (indefinido). A menudo resalta la cualidad, naturaleza o categoría del sustantivo en lugar de su identidad individual (p. ej. en Juan 1:1c: καὶ θεὸς ἦν ὁ λόγος, «y Dios [con énfasis en su naturaleza divina, cualitativo] era el Logos»).",
+    "concreteExamples": [
+      {
+        "greek": "θεὸς ἦν ὁ λόγος",
+        "literal": "Dios era el Logos",
+        "explanation": "«θεός» es un sustantivo anartro en predicado nominal antepuesto al verbo copulativo, destacando la esencia divina del Logos."
+      }
+    ],
+    "bibleRefs": [
+      {
+        "bookId": "nt_jhn",
+        "chapterKey": "1",
+        "verseKey": "1",
+        "label": "Juan 1:1 (Predicado anartro)",
+        "greekSnippet": "καὶ θεὸς ἦν ὁ λόγος",
+        "whyItFits": "Ejemplo clásico de sustantivo anartro preverbal con función cualitativa."
+      },
+      {
+        "bookId": "nt_1jn",
+        "chapterKey": "4",
+        "verseKey": "8",
+        "label": "1 Juan 4:8 (ἀγάπη ὁ θεός)",
+        "greekSnippet": "ὁ θεὸς ἀγάπη ἐστίν",
+        "whyItFits": "ἀγάπη va sin artículo para expresar que Dios es amor en su esencia."
+      }
+    ]
+  },
+  {
+    "id": "nominativo_sujeto_atributo",
+    "title": "Caso Nominativo (Sujeto y Atributo)",
+    "category": "Los 5 Casos",
+    "simpleSummary": "Indica quién realiza la acción principal del verbo o el atributo que describe al sujeto tras un verbo copulativo.",
+    "detailedExplanation": "El nominativo responde a la pregunta «¿quién?» o «¿qué?». En griego, como las terminaciones indican el papel sintáctico, el sujeto puede colocarse antes o después del verbo sin perder su función (p. ej. ἐποίησεν ὁ θεός, «hizo Dios»).",
+    "concreteExamples": [
+      {
+        "greek": "ὁ θεὸς ἀγάπη ἐστίν",
+        "literal": "El Dios amor es",
+        "explanation": "«ὁ θεός» está en nominativo singular masculino, funcionando como sujeto de la frase."
+      }
+    ],
+    "bibleRefs": [
+      {
+        "bookId": "lxx_gen",
+        "chapterKey": "1",
+        "verseKey": "1",
+        "label": "Génesis 1:1",
+        "greekSnippet": "ἐποίησεν ὁ θεός",
+        "whyItFits": "ὁ θεός (nominativo) es quien realiza la acción de crear."
+      }
+    ]
+  },
+  {
+    "id": "genitivo_posesivo_relacion",
+    "title": "Caso Genitivo (Posesión y Relación)",
+    "category": "Los 5 Casos",
+    "simpleSummary": "Equivale a la preposición «de» en español: indica posesión, origen, autoría o relación general.",
+    "detailedExplanation": "El genitivo limita o califica a otro sustantivo. Puede ser posesivo (el libro de Juan), subjetivo (el amor de Dios hacia nosotros), objetivo (el amor a Dios) o de procedencia.",
+    "concreteExamples": [
+      {
+        "greek": "πνεῦμα θεοῦ",
+        "literal": "Soplo de Dios",
+        "explanation": "«θεοῦ» está en genitivo singular masculino, indicando que el soplo procede o pertenece a Dios."
+      }
+    ],
+    "bibleRefs": [
+      {
+        "bookId": "lxx_gen",
+        "chapterKey": "1",
+        "verseKey": "2",
+        "label": "Génesis 1:2",
+        "greekSnippet": "πνεῦμα θεοῦ",
+        "whyItFits": "Expresa el origen divino del aliento o soplo sobre las aguas."
+      }
+    ]
+  },
+  {
+    "id": "dativo_interes_ubicacion",
+    "title": "Caso Dativo (Destino, Instrumento y Locativo)",
+    "category": "Los 5 Casos",
+    "simpleSummary": "Indica el destinatario («a/para»), el instrumento con que se hace («con») o el lugar estático («en»).",
+    "detailedExplanation": "El dativo se reconoce con frecuencia en los textos por la iota suscrita (ᾐ, ῑ, ῳ) debajo de las vocales largas o terminaciones en -οις / -ais. Se usa mucho tras la preposición ἐν («en»).",
+    "concreteExamples": [
+      {
+        "greek": "ἐν ἀρχῇ",
+        "literal": "En principio",
+        "explanation": "«ἀρχῇ» lleva dativo singular femenino regido por la preposición ἐν."
+      }
+    ],
+    "bibleRefs": [
+      {
+        "bookId": "lxx_gen",
+        "chapterKey": "1",
+        "verseKey": "1",
+        "label": "Génesis 1:1",
+        "greekSnippet": "ἐν ἀρχῇ",
+        "whyItFits": "Dativo locativo/temporal que fija el marco temporal de la creación."
+      }
+    ]
+  },
+  {
+    "id": "acusativo_objeto_directo",
+    "title": "Caso Acusativo (Objeto Directo y Dirección)",
+    "category": "Los 5 Casos",
+    "simpleSummary": "Señala el objeto directo que recibe la acción del verbo o el destino hacia donde se dirige el movimiento.",
+    "detailedExplanation": "En oraciones transitivas, lo que es fabricado, visto o tocado va en acusativo (terminaciones comunes en singular: -ον, -ην, -α).",
+    "concreteExamples": [
+      {
+        "greek": "τὸν οὐρανὸν καὶ τὴν γῆν",
+        "literal": "El cielo y la tierra",
+        "explanation": "«οὐρανόν» y «γῆν» van en acusativo singular masculino y femenino, siendo lo creado por Dios."
+      }
+    ],
+    "bibleRefs": [
+      {
+        "bookId": "lxx_gen",
+        "chapterKey": "1",
+        "verseKey": "1",
+        "label": "Génesis 1:1",
+        "greekSnippet": "τὸν οὐρανὸν καὶ τὴν γῆν",
+        "whyItFits": "Objeto directo afectado directamente por el verbo ἐποίησεν."
+      }
+    ]
+  },
+  {
+    "id": "aoristo_aspecto",
+    "title": "Aspecto de Aoristo (Acción Global)",
+    "category": "Verbos y Aspecto",
+    "simpleSummary": "Presenta la acción de forma global, como un hecho completo o un punto en el tiempo, sin importar cuánto duró.",
+    "detailedExplanation": "El aoristo es el tiempo narrativo por excelencia en griego. No mide la duración (como el imperfecto), sino que ve el evento en bloque (p. ej. «creó», «dijo», «vino»). En indicativo suele llevar aumento (ἐ-).",
+    "concreteExamples": [
+      {
+        "greek": "καὶ εἶπεν ὁ θεός",
+        "literal": "Y dijo Dios",
+        "explanation": "«εἶπεν» es aoristo activo indicativo de λέγω/εἰπ-, expresando la orden creadora puntual."
+      }
+    ],
+    "bibleRefs": [
+      {
+        "bookId": "lxx_gen",
+        "chapterKey": "1",
+        "verseKey": "3",
+        "label": "Génesis 1:3",
+        "greekSnippet": "καὶ εἶπεν ὁ θεός",
+        "whyItFits": "Aoristo que narra el mandato divino en un momento preciso."
+      }
+    ]
+  },
+  {
+    "id": "imperfecto_durativo",
+    "title": "Aspecto Imperfectivo / Imperfecto (Proceso en Curso)",
+    "category": "Verbos y Aspecto",
+    "simpleSummary": "Describe una acción en desarrollo continuo, repetida o como trasfondo en el pasado.",
+    "detailedExplanation": "A diferencia del aoristo (que ve el evento como un punto), el imperfecto (p. ej. ἦν, «estaba siendo / era»; ἐπεφέρετο, «se iba moviendo continuamente») pone la cámara en modo video para mostrar el proceso.",
+    "concreteExamples": [
+      {
+        "greek": "καὶ ἡ γῆ ἦν ἀόρατος",
+        "literal": "Y la tierra era/estaba invisible",
+        "explanation": "«ἦν» es imperfecto del verbo ser (εἰμί), pintando el estado continuado del escenario inicial."
+      }
+    ],
+    "bibleRefs": [
+      {
+        "bookId": "lxx_gen",
+        "chapterKey": "1",
+        "verseKey": "2",
+        "label": "Génesis 1:2",
+        "greekSnippet": "ἡ δὲ γῆ ἦν ἀόρατος",
+        "whyItFits": "Imperfecto que describe el estado de la tierra al inicio de la narración."
+      }
+    ]
+  },
+  {
+    "id": "particula_pospositiva",
+    "title": "Partículas Pospositivas (δέ, γάρ, οὖν)",
+    "category": "Partículas y Sintaxis",
+    "simpleSummary": "Palabras de enlace (como «pero», «pues», «por tanto») que nunca pueden iniciar una oración, sino que ocupan la segunda posición.",
+    "detailedExplanation": "En griego, una conjunción o partícula como δέ («pero / y») o γάρ («en efecto / porque») se desliza detrás de la primera palabra del enunciado (por ejemplo, ἡ **δὲ** γῆ, «la **y** tierra» / «pero la tierra»).",
+    "concreteExamples": [
+      {
+        "greek": "ἡ δὲ γῆ",
+        "literal": "La pero tierra",
+        "explanation": "«δέ» va en segundo lugar, contrastando este versículo con el anterior."
+      }
+    ],
+    "bibleRefs": [
+      {
+        "bookId": "lxx_gen",
+        "chapterKey": "1",
+        "verseKey": "2",
+        "label": "Génesis 1:2",
+        "greekSnippet": "ἡ δὲ γῆ",
+        "whyItFits": "El clásico δέ pospositivo conectando el versículo 2."
+      }
+    ]
+  }
+]

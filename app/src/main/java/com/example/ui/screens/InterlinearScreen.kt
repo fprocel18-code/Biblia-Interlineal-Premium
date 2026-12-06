@@ -81,7 +81,7 @@ private val PickerDialogShape = RoundedCornerShape(12.dp)
 
 private enum class TestamentFilter(val label: String) {
     ALL("Todo"),
-    LXX("AT Septuaginta (59)"),
+    LXX("AT Septuaginta (39)"),
     NT("NT Griego (27)")
 }
 
@@ -162,12 +162,15 @@ fun InterlinearScreen(
     val isAtLastVerse = safeChapterIdx == chapters.lastIndex && safeVerseIdx == versesInChapter.lastIndex
 
     val verseDisplayRef = if (currentVerseRaw != null && activeBook != null) {
-        val spSuffix = if (currentVerseRaw.sp.isNotEmpty() && currentVerseRaw.sp != currentVerseRaw.gr) {
-            " (${currentVerseRaw.sp})"
-        } else {
-            " (${currentVerseRaw.gr})"
+        val primaryRef = currentVerseRaw.sp.ifEmpty {
+            "${currentChapterObj?.c ?: activeChapterKey}:${currentVerseRaw.v}"
         }
-        "${activeBook.nameEs} ${currentVerseRaw.gr}$spSuffix"
+        val lxxSuffix = if (currentVerseRaw.gr.isNotEmpty() && currentVerseRaw.gr != primaryRef) {
+            " (LXX ${currentVerseRaw.gr})"
+        } else {
+            ""
+        }
+        "${activeBook.nameEs} $primaryRef$lxxSuffix"
     } else ""
 
     val isBatch1EligibleVerse = activeBookId == "lxx_gen" &&
@@ -208,7 +211,7 @@ fun InterlinearScreen(
     if (showVerseDialog && versesInChapter.isNotEmpty()) {
         val verseOptions = remember(versesInChapter) {
             versesInChapter.map { v ->
-                val lbl = if (v.sp.isNotEmpty() && v.sp != v.gr) "${v.gr}(${v.sp})" else v.v
+                val lbl = if (v.v == "Título") "Tít." else v.v
                 v.v to lbl
             }
         }
@@ -267,8 +270,8 @@ fun InterlinearScreen(
                                 modifier = Modifier.testTag("chapter_selector_button")
                             )
 
-                            val vLabel = if (currentVerseRaw != null && currentVerseRaw.sp.isNotEmpty() && currentVerseRaw.sp != currentVerseRaw.gr) {
-                                "v.${currentVerseRaw.gr}(${currentVerseRaw.sp})"
+                            val vLabel = if (currentVerseRaw != null && currentVerseRaw.gr.isNotEmpty() && currentVerseRaw.gr != currentVerseRaw.sp) {
+                                "v.${currentVerseRaw.v} (LXX ${currentVerseRaw.gr})"
                             } else {
                                 "v.${currentVerseRaw?.v ?: activeVerseKey}"
                             }
@@ -385,7 +388,7 @@ fun InterlinearScreen(
                         SegmentedTabs(
                             items = listOf(
                                 InterlinearMode.BATCH1 to "Tanda 1: Gn 1:1–5",
-                                InterlinearMode.CORPUS to "Corpus (${catalog.size.takeIf { it > 0 } ?: 86} libros)"
+                                InterlinearMode.CORPUS to "Corpus (${catalog.size.takeIf { it > 0 } ?: 66} libros)"
                             ),
                             selected = mode,
                             onSelect = onModeChange,
@@ -398,7 +401,7 @@ fun InterlinearScreen(
                         ) {
                             TestamentFilter.entries.forEach { tf ->
                                 val tfLabel = if (tf == TestamentFilter.ALL) {
-                                    "Todo (${catalog.size.takeIf { it > 0 } ?: 86})"
+                                    "Todo (${catalog.size.takeIf { it > 0 } ?: 66})"
                                 } else tf.label
                                 val active = testamentFilter == tf
                                 Box(
@@ -682,7 +685,7 @@ fun InterlinearScreen(
             }
         }
 
-        // Mode 2: Full 86-Book Biblical Corpus Navigator
+        // Mode 2: Full 66-Book Biblical Corpus Navigator
         if (mode == InterlinearMode.CORPUS) {
             item(key = "corpus_verse") {
                 if (loadingBook || activeBook == null || currentVerseRaw == null) {

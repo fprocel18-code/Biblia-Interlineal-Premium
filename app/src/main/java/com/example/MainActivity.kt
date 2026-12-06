@@ -64,6 +64,7 @@ import com.example.ui.screens.InterlinearScreen
 import com.example.ui.screens.LearnGreekScreen
 import com.example.ui.screens.ManuscriptScreen
 import com.example.ui.screens.SearchScreen
+import com.example.ui.screens.StudyNotesScreen
 import com.example.ui.screens.VerificationScreen
 import com.example.ui.theme.GentiumPlusFamily
 import com.example.ui.theme.SeptuagintaTheme
@@ -102,7 +103,8 @@ private val NAV_ITEMS = listOf(
     NavTabItem(AppTab.LEARN, R.string.nav_learn, drawableRes = R.drawable.ic_school),
     NavTabItem(AppTab.MANUSCRIPT, R.string.nav_manuscript, drawableRes = R.drawable.ic_image),
     NavTabItem(AppTab.SEARCH, R.string.nav_search, selectedVector = Icons.Filled.Search, unselectedVector = Icons.Outlined.Search),
-    NavTabItem(AppTab.VERIFICATION, R.string.nav_verification, drawableRes = R.drawable.ic_data_object)
+    NavTabItem(AppTab.VERIFICATION, R.string.nav_verification, drawableRes = R.drawable.ic_data_object),
+    NavTabItem(AppTab.NOTES, R.string.nav_notes, drawableRes = R.drawable.ic_menu_book)
 )
 
 @Composable
@@ -136,6 +138,7 @@ private fun SeptuagintaAppShell(
         AppTab.MANUSCRIPT -> "Manuscrito y uncial"
         AppTab.SEARCH -> "Buscar y concordancia"
         AppTab.VERIFICATION -> "Datos, Strong y muestra"
+        AppTab.NOTES -> "Notas de estudio y etiquetas"
     }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -316,6 +319,14 @@ private fun SeptuagintaAppShell(
                                     onResample20 = { viewModel.resample20() },
                                     onJumpToBookVerse = { b, c, v -> viewModel.jumpToBookVerse(b, c, v) },
                                     onLoadMlxx = { name, content -> viewModel.loadUploadedMlxx(name, content) }
+                                )
+
+                                AppTab.NOTES -> StudyNotesScreen(
+                                    notesFlow = viewModel.observeNotes(),
+                                    repository = viewModel.studyNotesRepository,
+                                    currentUserId = uiState.currentUserId,
+                                    onAuthSuccess = {},
+                                    onJumpToVerse = { b, c, v -> viewModel.jumpToBookVerse(b, c, v) }
                                 )
                             }
                         }

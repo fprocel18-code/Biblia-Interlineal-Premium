@@ -284,14 +284,14 @@ fun SearchScreen(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "Consulta los ${lemmaIndex?.let { nf.format(it.size) } ?: "16.056"} lemas de toda la Biblia griega (59 libros LXX + 27 NT) o busca versículo a versículo en cualquier libro.",
+                        text = "Consulta los ${lemmaIndex?.let { nf.format(it.size) } ?: "13.042"} lemas de toda la Biblia griega (39 libros AT + 27 NT) o busca versículo a versículo en cualquier libro.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
                     SegmentedTabs(
                         items = listOf(
-                            SearchScope.GLOBAL to "Biblia (86)",
+                            SearchScope.GLOBAL to "Biblia (${catalog.size.takeIf { it > 0 } ?: 66})",
                             SearchScope.BOOK to "En libro",
                             SearchScope.STRONG to "Strong"
                         ),
@@ -384,7 +384,7 @@ fun SearchScreen(
                     item(key = "global_loading") {
                         ScholarCard {
                             Text(
-                                text = "Cargando concordancia global de 86 libros…",
+                                text = "Cargando concordancia global de 66 libros…",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -404,7 +404,7 @@ fun SearchScreen(
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                                 Text(
-                                    text = "Introduce al menos 2 caracteres para buscar en los 16.056 lemas de toda la Septuaginta y el Nuevo Testamento.",
+                                    text = "Introduce al menos 2 caracteres para buscar en los ${nf.format(lemmaIndex.size)} lemas del Antiguo y Nuevo Testamento.",
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -587,7 +587,8 @@ fun SearchScreen(
                                         verticalArrangement = Arrangement.spacedBy(2.dp),
                                         modifier = Modifier.weight(1f)
                                     ) {
-                                        val refLabel = "${activeBook.nameEs} ${hit.gr}${if (hit.sp.isNotEmpty() && hit.sp != hit.gr) " (${hit.sp})" else ""}"
+                                        val primaryRef = hit.sp.ifEmpty { "${hit.chapterKey}:${hit.verseKey}" }
+                                        val refLabel = "${activeBook.nameEs} $primaryRef${if (hit.gr.isNotEmpty() && hit.gr != primaryRef) " (LXX ${hit.gr})" else ""}"
                                         Text(
                                             text = refLabel,
                                             style = MaterialTheme.typography.labelMedium,

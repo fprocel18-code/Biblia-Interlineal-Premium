@@ -214,7 +214,8 @@ enum class AppTab(val route: String) {
     LEARN("learn"),
     MANUSCRIPT("manuscript"),
     SEARCH("search"),
-    VERIFICATION("verification")
+    VERIFICATION("verification"),
+    NOTES("notes")
 }
 
 enum class NtTextFilterMode(val label: String) {

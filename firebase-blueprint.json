@@ -1,0 +1,27 @@
+{
+  "entities": {
+    "StudyNote": {
+      "title": "StudyNote",
+      "description": "User study notes with tags, verse references, and timestamps",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Document ID" },
+        "userId": { "type": "string", "description": "Owner UID" },
+        "title": { "type": "string", "description": "Note title" },
+        "content": { "type": "string", "description": "Note text" },
+        "bookId": { "type": "string", "description": "Bible book ID e.g. lxx_gen, nt_jhn" },
+        "verseRef": { "type": "string", "description": "Display reference e.g. Juan 1:1" },
+        "tags": { "type": "array", "items": { "type": "string" }, "description": "Tags for filtering" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update timestamp" }
+      },
+      "required": ["userId", "title", "content", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/study_notes/{noteId}": {
+      "schema": "StudyNote",
+      "description": "User study notes collection"
+    }
+  }
+}

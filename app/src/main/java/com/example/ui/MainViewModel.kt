@@ -18,8 +18,12 @@ import com.example.data.OpenStrongsStatus
 import com.example.data.RandomVerseSample
 import com.example.data.RawCcatWord
 import com.example.data.StrongDictionaryEntry
+import com.example.data.StudyNote
+import com.example.data.StudyNotesRepository
 import com.example.data.TbesgAll
 import com.example.data.WordData
+import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
 import com.example.utils.BookLemmaOccurrence
 import com.example.utils.CcatParser
 import com.example.utils.ParsedMlxxVersePreview
@@ -100,13 +104,21 @@ data class MainUiState(
     val resolvedOpenStrongsEntry: StrongDictionaryEntry? = null,
     val translatedOpenStrongsText: String? = null,
     val translatedOpenStrongsDoneKey: String? = null,
-    val translatedStrongSearchMap: Map<String, String> = emptyMap()
+    val translatedStrongSearchMap: Map<String, String> = emptyMap(),
+    val currentUserId: String? = null
 )
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = CorpusRepository(application.applicationContext)
     private val openStrongsRepo = OpenStrongsRepository(application.applicationContext)
     private val translator = StepBibleTranslator(application.applicationContext)
+    val studyNotesRepository = StudyNotesRepository(application.applicationContext)
+
+    private val auth = com.google.firebase.auth.FirebaseAuth.getInstance()
+    private val authStateListener = com.google.firebase.auth.FirebaseAuth.AuthStateListener { firebaseAuth ->
+        val user = firebaseAuth.currentUser
+        _uiState.update { it.copy(currentUserId = user?.uid) }
+    }
 
     private val _uiState = MutableStateFlow(MainUiState())
     val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
@@ -119,7 +131,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private var cachedBookOccurrences: Pair<String, Map<String, BookLemmaOccurrence>>? = null
 
     init {
+        auth.addAuthStateListener(authStateListener)
+        _uiState.update { it.copy(currentUserId = auth.currentUser?.uid) }
         loadInitialDataStaged()
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        auth.removeAuthStateListener(authStateListener)
+    }
+
+    fun observeNotes(): kotlinx.coroutines.flow.Flow<List<StudyNote>> {
+        return studyNotesRepository.observeNotes()
     }
 
     private fun loadInitialDataStaged() {
