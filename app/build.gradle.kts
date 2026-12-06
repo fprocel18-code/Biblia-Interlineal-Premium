@@ -4,10 +4,6 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-if (file("google-services.json").exists() || file("src/debug/google-services.json").exists()) {
-    apply(plugin = libs.plugins.google.services.get().pluginId)
-}
-
 android {
     namespace = "com.example"
     compileSdk = 36
@@ -78,12 +74,13 @@ dependencies {
     implementation(libs.coil.compose)
     // implementation(libs.mlkit.translate) // Removed to prevent native mlock errors & reduce APK size on low-RAM devices
 
-    implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.firestore)
-    implementation(libs.firebase.auth)
-    implementation(libs.androidx.credentials)
-    implementation(libs.androidx.credentials.play.services)
-    implementation(libs.googleid)
+    // Firebase & Google Sign-In dependencies removed (Study Notes now use local SQLite + JSON backup)
+    // implementation(platform(libs.firebase.bom))
+    // implementation(libs.firebase.firestore)
+    // implementation(libs.firebase.auth)
+    // implementation(libs.androidx.credentials)
+    // implementation(libs.androidx.credentials.play.services)
+    // implementation(libs.googleid)
 
     debugImplementation(libs.androidx.ui.tooling)
     testImplementation(libs.junit)

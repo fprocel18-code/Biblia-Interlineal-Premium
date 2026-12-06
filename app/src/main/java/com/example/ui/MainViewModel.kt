@@ -119,7 +119,6 @@ data class MainUiState(
     val translatedOpenStrongsProvenance: DataProvenance = DataProvenance.ORIGINAL_LINGUISTIC_DATA,
     val translatedOpenStrongsDoneKey: String? = null,
     val translatedStrongSearchMap: Map<String, String> = emptyMap(),
-    val currentUserId: String? = null,
     // Integrated Grammar Library & Course Modal (no redundant AppTab.LEARN)
     val showGrammarSheet: Boolean = false,
     val grammarSheetTab: Int = 0,
@@ -150,15 +149,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val translationStore = GrammarTranslationStore(application.applicationContext)
     val studyNotesRepository = StudyNotesRepository(application.applicationContext)
 
-    private val auth: com.google.firebase.auth.FirebaseAuth? =
-        if (com.google.firebase.FirebaseApp.getApps(application.applicationContext).isNotEmpty()) {
-            runCatching { com.google.firebase.auth.FirebaseAuth.getInstance() }.getOrNull()
-        } else null
-    private val authStateListener = com.google.firebase.auth.FirebaseAuth.AuthStateListener { firebaseAuth ->
-        val user = firebaseAuth.currentUser
-        _uiState.update { it.copy(currentUserId = user?.uid) }
-    }
-
     private val _uiState = MutableStateFlow(MainUiState())
     val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
 
@@ -174,14 +164,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private var activeMaculaVerseMap: Map<String, MaculaWordAnnotation> = emptyMap()
 
     init {
-        auth?.addAuthStateListener(authStateListener)
-        _uiState.update { it.copy(currentUserId = auth?.currentUser?.uid) }
         loadInitialDataStaged()
-    }
-
-    override fun onCleared() {
-        super.onCleared()
-        auth?.removeAuthStateListener(authStateListener)
     }
 
     fun observeNotes(): kotlinx.coroutines.flow.Flow<List<StudyNote>> {

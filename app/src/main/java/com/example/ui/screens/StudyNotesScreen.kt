@@ -1,8 +1,10 @@
 package com.example.ui.screens
 
+import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,7 +30,6 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -39,6 +40,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,20 +50,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.credentials.CredentialManager
+import com.example.R
+import com.example.data.BackupImportMode
 import com.example.data.StudyNote
 import com.example.data.StudyNotesRepository
 import com.example.ui.components.ScholarCard
-import com.example.ui.components.onGoogleSignInClicked
 import com.example.ui.theme.GentiumPlusFamily
-import com.google.firebase.Firebase
-import com.google.firebase.auth.auth
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 private val NoteShape = RoundedCornerShape(8.dp)
 private val VERSE_REF_REGEX = Regex("(Prolog|\\d+):([0-9]+[a-z]?)")
@@ -71,8 +76,6 @@ private val VERSE_REF_REGEX = Regex("(Prolog|\\d+):([0-9]+[a-z]?)")
 fun StudyNotesScreen(
     notesFlow: Flow<List<StudyNote>>,
     repository: StudyNotesRepository,
-    currentUserId: String?,
-    onAuthSuccess: () -> Unit,
     onJumpToVerse: (String, String, String) -> Unit,
     draftBookId: String? = null,
     draftVerseRef: String? = null,
@@ -81,7 +84,9 @@ fun StudyNotesScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val credentialManager = remember { CredentialManager.create(context) }
+    val localeEs = remember { Locale.forLanguageTag("es-ES") }
+    val dateFormat = remember(localeEs) { SimpleDateFormat("dd/MM/yyyy HH:mm", localeEs) }
+    val fileDateFormat = remember(localeEs) { SimpleDateFormat("yyyyMMdd", localeEs) }
 
     var notesList by remember { mutableStateOf<List<StudyNote>>(emptyList()) }
     var notesError by remember { mutableStateOf<String?>(null) }
@@ -89,27 +94,25 @@ fun StudyNotesScreen(
     var selectedTagFilter by remember { mutableStateOf<String?>(null) }
     var showEditorDialog by remember { mutableStateOf(false) }
     var editingNote by remember { mutableStateOf<StudyNote?>(null) }
+    var pendingDeleteNote by remember { mutableStateOf<StudyNote?>(null) }
+    var pendingExportJson by remember { mutableStateOf<String?>(null) }
+    var pendingImportJson by remember { mutableStateOf<String?>(null) }
+    var pendingImportCount by remember { mutableStateOf(0) }
 
-    // Observe notes flow when authenticated
-    androidx.compose.runtime.LaunchedEffect(currentUserId) {
-        if (!currentUserId.isNullOrBlank()) {
-            notesError = null
-            try {
-                notesFlow.collect { notesList = it }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                notesError = e.message ?: "Error al sincronizar las notas con Firestore."
-            }
-        } else {
-            notesList = emptyList()
-            notesError = null
+    LaunchedEffect(repository) {
+        notesError = null
+        try {
+            repository.ensureLoaded()
+            notesFlow.collect { notesList = it }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            notesError = e.message ?: "Error al cargar las notas locales."
         }
     }
 
-    // Open draft note editor when triggered from Interlinear verse "+ Nota" button
-    androidx.compose.runtime.LaunchedEffect(currentUserId, draftBookId, draftVerseRef) {
-        if (!currentUserId.isNullOrBlank() && (!draftBookId.isNullOrBlank() || !draftVerseRef.isNullOrBlank())) {
+    LaunchedEffect(draftBookId, draftVerseRef) {
+        if (!draftBookId.isNullOrBlank() || !draftVerseRef.isNullOrBlank()) {
             editingNote = StudyNote(
                 id = "",
                 bookId = draftBookId ?: "lxx_gen",
@@ -117,6 +120,86 @@ fun StudyNotesScreen(
             )
             showEditorDialog = true
             onConsumeDraft()
+        }
+    }
+
+    val exportBackupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri: Uri? ->
+        val jsonContent = pendingExportJson
+        pendingExportJson = null
+        if (uri != null && jsonContent != null) {
+            scope.launch {
+                val res = withContext(Dispatchers.IO) {
+                    runCatching {
+                        context.contentResolver.openOutputStream(uri)?.use { out ->
+                            out.write(jsonContent.toByteArray(Charsets.UTF_8))
+                        } ?: error("No se pudo abrir el archivo de destino.")
+                    }
+                }
+                res.onSuccess {
+                    Toast.makeText(
+                        context,
+                        "Copia de seguridad guardada (${notesList.size} notas)",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }.onFailure { err ->
+                    Toast.makeText(
+                        context,
+                        err.message ?: "No se pudo guardar la copia de seguridad.",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+        }
+    }
+
+    val importBackupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            scope.launch {
+                val readResult = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val raw = context.contentResolver.openInputStream(uri)?.use { stream ->
+                            stream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                        } ?: error("No se pudo leer el archivo seleccionado.")
+                        val parsed = StudyNotesRepository.parseBackupNotes(raw)
+                        require(parsed.isNotEmpty()) {
+                            "El archivo seleccionado no contiene notas válidas."
+                        }
+                        raw to parsed.size
+                    }
+                }
+                readResult.onSuccess { (rawJson, count) ->
+                    if (notesList.isEmpty()) {
+                        repository.importBackupJson(rawJson, BackupImportMode.MERGE)
+                            .onSuccess { summary ->
+                                Toast.makeText(
+                                    context,
+                                    "Respaldo cargado: ${summary.importedCount} notas restauradas",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
+                            .onFailure { err ->
+                                Toast.makeText(
+                                    context,
+                                    err.message ?: "Error al restaurar el respaldo.",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
+                    } else {
+                        pendingImportJson = rawJson
+                        pendingImportCount = count
+                    }
+                }.onFailure { err ->
+                    Toast.makeText(
+                        context,
+                        err.message ?: "El archivo JSON no es un respaldo válido.",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
         }
     }
 
@@ -129,59 +212,11 @@ fun StudyNotesScreen(
             val matchesSearch = searchQuery.isBlank() ||
                 note.title.contains(searchQuery, ignoreCase = true) ||
                 note.content.contains(searchQuery, ignoreCase = true) ||
-                note.verseRef.contains(searchQuery, ignoreCase = true)
+                note.verseRef.contains(searchQuery, ignoreCase = true) ||
+                note.tags.any { it.contains(searchQuery, ignoreCase = true) }
             val matchesTag = selectedTagFilter == null || note.tags.contains(selectedTagFilter)
             matchesSearch && matchesTag
         }
-    }
-
-    if (currentUserId.isNullOrBlank()) {
-        Box(
-            modifier = modifier
-                .fillMaxSize()
-                .padding(24.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            ScholarCard {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Text(
-                        text = "Notas de estudio en la nube",
-                        fontFamily = GentiumPlusFamily,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = "Inicia sesión con tu cuenta de Google para guardar, organizar con etiquetas y sincronizar tus notas de estudio bíblico de forma segura.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 8.dp)
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Button(
-                        onClick = {
-                            onGoogleSignInClicked(
-                                context = context,
-                                credentialManager = credentialManager,
-                                onAuthSuccess = onAuthSuccess,
-                                onAuthError = { err -> Toast.makeText(context, err, Toast.LENGTH_LONG).show() },
-                                scope = scope
-                            )
-                        },
-                        modifier = Modifier
-                            .heightIn(min = 48.dp)
-                            .testTag("google_sign_in_notes_button")
-                    ) {
-                        Text("Iniciar sesión con Google")
-                    }
-                }
-            }
-        }
-        return
     }
 
     Scaffold(
@@ -210,16 +245,78 @@ fun StudyNotesScreen(
                 ScholarCard {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
-                            text = "Mis Notas de Estudio y Etiquetas",
+                            text = "Mis Notas de Estudio Locales",
                             fontFamily = GentiumPlusFamily,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
+                        Text(
+                            text = "Guardadas dentro de la aplicación (${notesList.size} notas). Exporta un respaldo JSON antes de desinstalar o cambiar de dispositivo.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            OutlinedButton(
+                                onClick = {
+                                    scope.launch {
+                                        repository.exportBackupJson().onSuccess { jsonText ->
+                                            pendingExportJson = jsonText
+                                            val stamp = fileDateFormat.format(Date())
+                                            exportBackupLauncher.launch("notas_biblia_interlineal_$stamp.json")
+                                        }.onFailure { err ->
+                                            Toast.makeText(
+                                                context,
+                                                err.message ?: "Error al preparar el respaldo.",
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        }
+                                    }
+                                },
+                                enabled = notesList.isNotEmpty(),
+                                shape = RoundedCornerShape(8.dp),
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .testTag("export_notes_backup_button")
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_download),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.size(6.dp))
+                                Text("Exportar respaldo (.json)")
+                            }
+
+                            OutlinedButton(
+                                onClick = {
+                                    importBackupLauncher.launch(
+                                        arrayOf("application/json", "text/plain", "*/*")
+                                    )
+                                },
+                                shape = RoundedCornerShape(8.dp),
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .testTag("import_notes_backup_button")
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_upload_file),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.size(6.dp))
+                                Text("Cargar respaldo (.json)")
+                            }
+                        }
+
                         OutlinedTextField(
                             value = searchQuery,
                             onValueChange = { searchQuery = it },
-                            placeholder = { Text("Buscar en notas o versículos…") },
+                            placeholder = { Text("Buscar en notas, etiquetas o versículos…") },
                             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                             singleLine = true,
                             modifier = Modifier
@@ -247,7 +344,9 @@ fun StudyNotesScreen(
                                     FilterChipCustom(
                                         label = "#$tag ($count)",
                                         selected = selectedTagFilter == tag,
-                                        onClick = { selectedTagFilter = if (selectedTagFilter == tag) null else tag }
+                                        onClick = {
+                                            selectedTagFilter = if (selectedTagFilter == tag) null else tag
+                                        }
                                     )
                                 }
                             }
@@ -272,7 +371,11 @@ fun StudyNotesScreen(
                 item(key = "empty_notes") {
                     ScholarCard {
                         Text(
-                            text = if (notesList.isEmpty()) "No tienes notas de estudio creadas todavía. Pulsa el botón + para añadir la primera." else "No hay notas que coincidan con la búsqueda.",
+                            text = if (notesList.isEmpty()) {
+                                "No tienes notas de estudio creadas todavía. Pulsa el botón + para añadir la primera o usa «Cargar respaldo (.json)» para restaurar notas anteriores."
+                            } else {
+                                "No hay notas que coincidan con la búsqueda."
+                            },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -301,6 +404,14 @@ fun StudyNotesScreen(
                                             color = MaterialTheme.colorScheme.primary
                                         )
                                     }
+                                    val stamp = note.updatedAtMillis.takeIf { it > 0L } ?: note.createdAtMillis
+                                    if (stamp > 0L) {
+                                        Text(
+                                            text = "Actualizada: ${dateFormat.format(Date(stamp))}",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
                                 }
                                 Row {
                                     IconButton(
@@ -308,23 +419,27 @@ fun StudyNotesScreen(
                                             editingNote = note
                                             showEditorDialog = true
                                         },
-                                        modifier = Modifier.size(36.dp)
+                                        modifier = Modifier
+                                            .size(48.dp)
+                                            .testTag("edit_note_${note.id}")
                                     ) {
-                                        Icon(Icons.Default.Edit, contentDescription = "Editar nota", tint = MaterialTheme.colorScheme.primary)
+                                        Icon(
+                                            Icons.Default.Edit,
+                                            contentDescription = "Editar nota",
+                                            tint = MaterialTheme.colorScheme.primary
+                                        )
                                     }
                                     IconButton(
-                                        onClick = {
-                                            scope.launch {
-                                                repository.deleteNote(note.id).onSuccess {
-                                                    Toast.makeText(context, "Nota eliminada", Toast.LENGTH_SHORT).show()
-                                                }.onFailure {
-                                                    Toast.makeText(context, "Error al eliminar nota", Toast.LENGTH_SHORT).show()
-                                                }
-                                            }
-                                        },
-                                        modifier = Modifier.size(36.dp)
+                                        onClick = { pendingDeleteNote = note },
+                                        modifier = Modifier
+                                            .size(48.dp)
+                                            .testTag("delete_note_${note.id}")
                                     ) {
-                                        Icon(Icons.Default.Delete, contentDescription = "Eliminar nota", tint = MaterialTheme.colorScheme.error)
+                                        Icon(
+                                            Icons.Default.Delete,
+                                            contentDescription = "Eliminar nota",
+                                            tint = MaterialTheme.colorScheme.error
+                                        )
                                     }
                                 }
                             }
@@ -391,10 +506,114 @@ fun StudyNotesScreen(
                         repository.updateNote(existingId, title, content, bookId, verseRef, tags)
                     }
                     res.onSuccess {
-                        Toast.makeText(context, if (existingId == null) "Nota creada" else "Nota actualizada", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(
+                            context,
+                            if (existingId == null) "Nota guardada" else "Nota actualizada",
+                            Toast.LENGTH_SHORT
+                        ).show()
                         showEditorDialog = false
                     }.onFailure { err ->
                         Toast.makeText(context, err.message ?: "Error al guardar nota", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        )
+    }
+
+    val deleteTarget = pendingDeleteNote
+    if (deleteTarget != null) {
+        AlertDialog(
+            onDismissRequest = { pendingDeleteNote = null },
+            title = { Text("Eliminar nota") },
+            text = {
+                Text("¿Deseas eliminar «${deleteTarget.title}»? Esta acción no se puede deshacer salvo desde una copia de seguridad JSON.")
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        pendingDeleteNote = null
+                        scope.launch {
+                            repository.deleteNote(deleteTarget.id).onSuccess {
+                                Toast.makeText(context, "Nota eliminada", Toast.LENGTH_SHORT).show()
+                            }.onFailure { err ->
+                                Toast.makeText(context, err.message ?: "Error al eliminar nota", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    }
+                ) {
+                    Text("Eliminar")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDeleteNote = null }) {
+                    Text("Cancelar")
+                }
+            }
+        )
+    }
+
+    val importJson = pendingImportJson
+    if (importJson != null) {
+        AlertDialog(
+            onDismissRequest = { pendingImportJson = null },
+            title = { Text("Restaurar copia de seguridad") },
+            text = {
+                Text("Se encontraron $pendingImportCount notas en el archivo JSON. ¿Cómo deseas cargarlas respecto a tus ${notesList.size} notas actuales?")
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        pendingImportJson = null
+                        scope.launch {
+                            repository.importBackupJson(importJson, BackupImportMode.MERGE)
+                                .onSuccess { summary ->
+                                    Toast.makeText(
+                                        context,
+                                        "Respaldo combinado: ${summary.importedCount} notas importadas (${summary.totalAfterImport} en total)",
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                }
+                                .onFailure { err ->
+                                    Toast.makeText(
+                                        context,
+                                        err.message ?: "Error al importar respaldo.",
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                }
+                        }
+                    }
+                ) {
+                    Text("Combinar")
+                }
+            },
+            dismissButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(
+                        onClick = {
+                            pendingImportJson = null
+                            scope.launch {
+                                repository.importBackupJson(importJson, BackupImportMode.REPLACE)
+                                    .onSuccess { summary ->
+                                        Toast.makeText(
+                                            context,
+                                            "Notas reemplazadas: ${summary.totalAfterImport} notas restauradas",
+                                            Toast.LENGTH_LONG
+                                        ).show()
+                                    }
+                                    .onFailure { err ->
+                                        Toast.makeText(
+                                            context,
+                                            err.message ?: "Error al reemplazar notas.",
+                                            Toast.LENGTH_LONG
+                                        ).show()
+                                    }
+                            }
+                        }
+                    ) {
+                        Text("Reemplazar todo", color = MaterialTheme.colorScheme.error)
+                    }
+                    TextButton(onClick = { pendingImportJson = null }) {
+                        Text("Cancelar")
                     }
                 }
             }
@@ -410,7 +629,7 @@ private fun FilterChipCustom(
 ) {
     Box(
         modifier = Modifier
-            .heightIn(min = 34.dp)
+            .heightIn(min = 36.dp)
             .background(
                 if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
                 NoteShape
@@ -450,14 +669,18 @@ private fun NoteEditorDialog(
                     onValueChange = { title = it },
                     label = { Text("Título de la nota") },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("note_title_input")
                 )
                 OutlinedTextField(
                     value = verseRef,
                     onValueChange = { verseRef = it },
                     label = { Text("Referencia bíblica (ej. Génesis 1:1)") },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("note_ref_input")
                 )
                 OutlinedTextField(
                     value = content,
@@ -466,13 +689,16 @@ private fun NoteEditorDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(120.dp)
+                        .testTag("note_content_input")
                 )
                 OutlinedTextField(
                     value = tagsInput,
                     onValueChange = { tagsInput = it },
                     label = { Text("Etiquetas (separadas por comas, ej. Teología, Anartro)") },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("note_tags_input")
                 )
             }
         },
@@ -483,7 +709,9 @@ private fun NoteEditorDialog(
                         val tags = tagsInput.split(",").map { it.trim() }.filter { it.isNotBlank() }
                         onSave(title, content, bookId, verseRef, tags)
                     }
-                }
+                },
+                enabled = title.isNotBlank() && content.isNotBlank(),
+                modifier = Modifier.testTag("save_note_button")
             ) {
                 Text("Guardar")
             }

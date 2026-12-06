@@ -326,8 +326,6 @@ private fun SeptuagintaAppShell(
                                 AppTab.NOTES -> StudyNotesScreen(
                                     notesFlow = viewModel.observeNotes(),
                                     repository = viewModel.studyNotesRepository,
-                                    currentUserId = uiState.currentUserId,
-                                    onAuthSuccess = {},
                                     onJumpToVerse = { b, c, v -> viewModel.jumpToBookVerse(b, c, v) },
                                     draftBookId = uiState.draftNoteBookId,
                                     draftVerseRef = uiState.draftNoteVerseRef,

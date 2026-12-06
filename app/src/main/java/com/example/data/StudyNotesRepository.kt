@@ -1,165 +1,370 @@
 package com.example.data
 
+import android.content.ContentValues
 import android.content.Context
-import android.util.Log
-import androidx.annotation.Keep
-import com.example.R
-import com.google.firebase.Firebase
-import com.google.firebase.FirebaseApp
-import com.google.firebase.Timestamp
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.auth.auth
-import com.google.firebase.firestore.DocumentSnapshot
-import com.google.firebase.firestore.FieldValue
-import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.FirebaseFirestoreException
-import com.google.firebase.firestore.snapshots
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.channels.awaitClose
+import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteOpenHelper
+import com.google.gson.Gson
+import com.google.gson.GsonBuilder
+import com.google.gson.JsonParser
+import com.google.gson.reflect.TypeToken
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.emitAll
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.util.UUID
 
-class StudyNotesRepository(
-    private val db: FirebaseFirestore?,
-    private val auth: FirebaseAuth?
-) {
+enum class BackupImportMode {
+    MERGE,
+    REPLACE
+}
 
-    constructor(context: Context) : this(
-        db = if (FirebaseApp.getApps(context.applicationContext).isNotEmpty()) {
-            runCatching {
-                FirebaseFirestore.getInstance(
-                    context.applicationContext.getString(R.string.firestore_database_id)
-                )
-            }.getOrNull()
-        } else null,
-        auth = if (FirebaseApp.getApps(context.applicationContext).isNotEmpty()) {
-            runCatching { Firebase.auth }.getOrNull()
-        } else null
-    )
+data class BackupImportSummary(
+    val importedCount: Int,
+    val totalAfterImport: Int
+)
 
-    private fun requireDb(): FirebaseFirestore {
-        return db ?: throw IllegalStateException("Firebase no está configurado en esta compilación (falta google-services.json).")
-    }
+class StudyNotesRepository(context: Context) {
 
-    private fun requireUserId(): String {
-        return auth?.currentUser?.uid
-            ?: throw IllegalStateException("El usuario debe iniciar sesión con Google para acceder a las notas.")
-    }
+    private val dbHelper = StudyNotesDbHelper(context.applicationContext)
+    private val writeMutex = Mutex()
+    private val notesFlow = MutableStateFlow<List<StudyNote>>(emptyList())
 
-    fun observeNotes(): Flow<List<StudyNote>> = flow {
-        val firestore = db
-        if (firestore == null || auth == null) {
-            emit(emptyList())
-            return@flow
-        }
-        val uid = requireUserId()
-        val path = "users/$uid/study_notes"
-        emitAll(
-            firestore.collection("users").document(uid).collection("study_notes")
-                .snapshots()
-                .map { snapshot -> snapshot.toObjects(StudyNote::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE) }
-                .catch { error ->
-                    val firestoreError = generateSequence(error) { it.cause }
-                        .filterIsInstance<FirebaseFirestoreException>()
-                        .firstOrNull()
-                    if (firestoreError == null && error is CancellationException) throw error
-                    val exceptionToLog = firestoreError ?: (error as? Exception)
-                    if (exceptionToLog != null && auth.currentUser?.uid == uid) {
-                        Log.w("StudyNotesRepo", "Error observing notes at $path: ${exceptionToLog.message}")
-                    }
-                    throw error
+    @Volatile
+    private var initialized = false
+
+    fun observeNotes(): Flow<List<StudyNote>> = notesFlow.asStateFlow()
+
+    suspend fun ensureLoaded() {
+        if (initialized) return
+        withContext(Dispatchers.IO) {
+            writeMutex.withLock {
+                if (!initialized) {
+                    notesFlow.value = dbHelper.getAllNotes()
+                    initialized = true
                 }
-        )
+            }
+        }
     }
 
-    suspend fun addNote(title: String, content: String, bookId: String, verseRef: String, tags: List<String>): Result<Unit> {
-        val uid = auth?.currentUser?.uid ?: "unauthenticated"
-        val path = "users/$uid/study_notes"
-        return try {
-            val firestore = requireDb()
-            val verifiedUid = requireUserId()
+    suspend fun addNote(
+        title: String,
+        content: String,
+        bookId: String,
+        verseRef: String,
+        tags: List<String>
+    ): Result<Unit> = withContext(Dispatchers.IO) {
+        runCatching {
             val cleanTitle = title.trim().take(200)
             val cleanContent = content.trim().take(10000)
             require(cleanTitle.isNotEmpty() && cleanContent.isNotEmpty()) {
                 "El título y el contenido de la nota no pueden estar vacíos."
             }
-            val cleanBookId = bookId.trim().take(64)
-            val cleanVerseRef = verseRef.trim().take(64)
-            val cleanTags = tags.map { it.trim().take(40) }.filter { it.isNotBlank() }.distinct().take(20)
-            val docRef = firestore.collection("users").document(verifiedUid).collection("study_notes").document()
-            val payload = mapOf(
-                "userId" to verifiedUid,
-                "title" to cleanTitle,
-                "content" to cleanContent,
-                "bookId" to cleanBookId,
-                "verseRef" to cleanVerseRef,
-                "tags" to cleanTags,
-                "createdAt" to FieldValue.serverTimestamp(),
-                "updatedAt" to FieldValue.serverTimestamp()
+            val now = System.currentTimeMillis()
+            val note = StudyNote(
+                id = UUID.randomUUID().toString(),
+                title = cleanTitle,
+                content = cleanContent,
+                bookId = bookId.trim().take(64),
+                verseRef = verseRef.trim().take(64),
+                tags = normalizeTags(tags),
+                createdAtMillis = now,
+                updatedAtMillis = now
             )
-            docRef.set(payload).await()
-            Result.success(Unit)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.e("StudyNotesRepo", "Failed to add note at $path", e)
-            Result.failure(e)
+            writeMutex.withLock {
+                dbHelper.upsertNote(note)
+                notesFlow.value = dbHelper.getAllNotes()
+                initialized = true
+            }
         }
     }
 
-    suspend fun updateNote(noteId: String, title: String, content: String, bookId: String, verseRef: String, tags: List<String>): Result<Unit> {
-        val uid = auth?.currentUser?.uid ?: "unauthenticated"
-        val path = "users/$uid/study_notes/$noteId"
-        return try {
-            val firestore = requireDb()
-            val verifiedUid = requireUserId()
-            require(noteId.isNotBlank()) { "ID de nota no válido" }
+    suspend fun updateNote(
+        noteId: String,
+        title: String,
+        content: String,
+        bookId: String,
+        verseRef: String,
+        tags: List<String>
+    ): Result<Unit> = withContext(Dispatchers.IO) {
+        runCatching {
+            require(noteId.isNotBlank()) { "ID de nota no válido." }
             val cleanTitle = title.trim().take(200)
             val cleanContent = content.trim().take(10000)
             require(cleanTitle.isNotEmpty() && cleanContent.isNotEmpty()) {
                 "El título y el contenido de la nota no pueden estar vacíos."
             }
-            val cleanBookId = bookId.trim().take(64)
-            val cleanVerseRef = verseRef.trim().take(64)
-            val cleanTags = tags.map { it.trim().take(40) }.filter { it.isNotBlank() }.distinct().take(20)
-            val docRef = firestore.collection("users").document(verifiedUid).collection("study_notes").document(noteId)
-            val updates = mapOf(
-                "title" to cleanTitle,
-                "content" to cleanContent,
-                "bookId" to cleanBookId,
-                "verseRef" to cleanVerseRef,
-                "tags" to cleanTags,
-                "updatedAt" to FieldValue.serverTimestamp()
-            )
-            docRef.update(updates).await()
-            Result.success(Unit)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.e("StudyNotesRepo", "Failed to update note at $path", e)
-            Result.failure(e)
+            val now = System.currentTimeMillis()
+            writeMutex.withLock {
+                val existing = dbHelper.getNoteById(noteId)
+                val updated = StudyNote(
+                    id = noteId,
+                    title = cleanTitle,
+                    content = cleanContent,
+                    bookId = bookId.trim().take(64),
+                    verseRef = verseRef.trim().take(64),
+                    tags = normalizeTags(tags),
+                    createdAtMillis = existing?.createdAtMillis?.takeIf { it > 0L } ?: now,
+                    updatedAtMillis = now
+                )
+                dbHelper.upsertNote(updated)
+                notesFlow.value = dbHelper.getAllNotes()
+                initialized = true
+            }
         }
     }
 
-    suspend fun deleteNote(noteId: String): Result<Unit> {
-        val uid = auth?.currentUser?.uid ?: "unauthenticated"
-        val path = "users/$uid/study_notes/$noteId"
-        return try {
-            val firestore = requireDb()
-            val verifiedUid = requireUserId()
-            require(noteId.isNotBlank()) { "ID de nota no válido" }
-            firestore.collection("users").document(verifiedUid).collection("study_notes").document(noteId).delete().await()
-            Result.success(Unit)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.e("StudyNotesRepo", "Failed to delete note at $path", e)
-            Result.failure(e)
+    suspend fun deleteNote(noteId: String): Result<Unit> = withContext(Dispatchers.IO) {
+        runCatching {
+            require(noteId.isNotBlank()) { "ID de nota no válido." }
+            writeMutex.withLock {
+                dbHelper.deleteById(noteId)
+                notesFlow.value = dbHelper.getAllNotes()
+                initialized = true
+            }
+        }
+    }
+
+    suspend fun exportBackupJson(): Result<String> = withContext(Dispatchers.IO) {
+        runCatching {
+            writeMutex.withLock {
+                val notes = dbHelper.getAllNotes()
+                notesFlow.value = notes
+                initialized = true
+                formatBackupJson(notes)
+            }
+        }
+    }
+
+    suspend fun importBackupJson(
+        rawJson: String,
+        mode: BackupImportMode
+    ): Result<BackupImportSummary> = withContext(Dispatchers.IO) {
+        runCatching {
+            val parsed = parseBackupNotes(rawJson)
+            require(parsed.isNotEmpty()) {
+                "El archivo no contiene notas válidas para restaurar."
+            }
+            writeMutex.withLock {
+                if (mode == BackupImportMode.REPLACE) {
+                    dbHelper.replaceAllNotes(parsed)
+                } else {
+                    dbHelper.mergeNotes(parsed)
+                }
+                val current = dbHelper.getAllNotes()
+                notesFlow.value = current
+                initialized = true
+                BackupImportSummary(
+                    importedCount = parsed.size,
+                    totalAfterImport = current.size
+                )
+            }
+        }
+    }
+
+    companion object {
+        private val gson = Gson()
+        private val prettyGson: Gson = GsonBuilder().setPrettyPrinting().create()
+        private val tagListType = object : TypeToken<List<String>>() {}.type
+        private val noteListType = object : TypeToken<List<StudyNote>>() {}.type
+
+        fun normalizeTags(tags: List<String>): List<String> {
+            return tags.map { it.trim().take(40) }
+                .filter { it.isNotBlank() }
+                .distinct()
+                .take(20)
+        }
+
+        fun formatBackupJson(
+            notes: List<StudyNote>,
+            exportedAtMillis: Long = System.currentTimeMillis()
+        ): String {
+            val payload = StudyNotesBackupPayload(
+                app = "Biblia Interlineal Premium",
+                formatVersion = 1,
+                exportedAtMillis = exportedAtMillis,
+                notesCount = notes.size,
+                notes = notes
+            )
+            return prettyGson.toJson(payload)
+        }
+
+        fun parseBackupNotes(rawJson: String): List<StudyNote> {
+            val trimmed = rawJson.trim()
+            require(trimmed.isNotEmpty()) { "El archivo JSON está vacío." }
+            val root = runCatching { JsonParser.parseString(trimmed) }.getOrElse {
+                throw IllegalArgumentException("El archivo seleccionado no es un JSON válido.")
+            }
+
+            val rawList: List<StudyNote> = when {
+                root.isJsonObject -> {
+                    val obj = root.asJsonObject
+                    if (obj.has("notes") && obj.get("notes").isJsonArray) {
+                        gson.fromJson(obj.get("notes"), noteListType) ?: emptyList()
+                    } else {
+                        throw IllegalArgumentException("Formato de respaldo no reconocido (falta la lista 'notes').")
+                    }
+                }
+                root.isJsonArray -> {
+                    gson.fromJson(root, noteListType) ?: emptyList()
+                }
+                else -> throw IllegalArgumentException("Formato de respaldo JSON no válido.")
+            }
+
+            val now = System.currentTimeMillis()
+            return rawList.mapNotNull { item ->
+                val cleanTitle = item.title.trim().take(200)
+                val cleanContent = item.content.trim().take(10000)
+                if (cleanTitle.isEmpty() && cleanContent.isEmpty()) {
+                    null
+                } else {
+                    val created = item.createdAtMillis.takeIf { it > 0L } ?: now
+                    val updated = item.updatedAtMillis.takeIf { it > 0L } ?: created
+                    StudyNote(
+                        id = item.id.trim().takeIf { it.isNotEmpty() } ?: UUID.randomUUID().toString(),
+                        title = cleanTitle.ifEmpty { "Nota sin título" },
+                        content = cleanContent.ifEmpty { cleanTitle },
+                        bookId = item.bookId.trim().take(64),
+                        verseRef = item.verseRef.trim().take(64),
+                        tags = normalizeTags(item.tags),
+                        createdAtMillis = created,
+                        updatedAtMillis = updated
+                    )
+                }
+            }
+        }
+    }
+
+    private class StudyNotesDbHelper(context: Context) :
+        SQLiteOpenHelper(context, "study_notes.db", null, 1) {
+
+        override fun onCreate(db: SQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS study_notes (" +
+                    "id TEXT PRIMARY KEY, " +
+                    "title TEXT NOT NULL, " +
+                    "content TEXT NOT NULL, " +
+                    "book_id TEXT NOT NULL, " +
+                    "verse_ref TEXT NOT NULL, " +
+                    "tags_json TEXT NOT NULL, " +
+                    "created_at INTEGER NOT NULL, " +
+                    "updated_at INTEGER NOT NULL" +
+                    ")"
+            )
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS idx_study_notes_updated ON study_notes(updated_at DESC)"
+            )
+        }
+
+        override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+            // Preserve local user notes on future upgrades
+        }
+
+        fun getAllNotes(): List<StudyNote> {
+            val out = mutableListOf<StudyNote>()
+            readableDatabase.rawQuery(
+                "SELECT id, title, content, book_id, verse_ref, tags_json, created_at, updated_at " +
+                    "FROM study_notes ORDER BY updated_at DESC, created_at DESC",
+                null
+            ).use { cursor ->
+                while (cursor.moveToNext()) {
+                    out.add(cursorToNote(cursor))
+                }
+            }
+            return out
+        }
+
+        fun getNoteById(id: String): StudyNote? {
+            readableDatabase.rawQuery(
+                "SELECT id, title, content, book_id, verse_ref, tags_json, created_at, updated_at " +
+                    "FROM study_notes WHERE id = ? LIMIT 1",
+                arrayOf(id)
+            ).use { cursor ->
+                return if (cursor.moveToFirst()) cursorToNote(cursor) else null
+            }
+        }
+
+        fun upsertNote(note: StudyNote) {
+            writableDatabase.insertWithOnConflict(
+                "study_notes",
+                null,
+                noteToContentValues(note),
+                SQLiteDatabase.CONFLICT_REPLACE
+            )
+        }
+
+        fun deleteById(id: String) {
+            writableDatabase.delete("study_notes", "id = ?", arrayOf(id))
+        }
+
+        fun mergeNotes(notes: List<StudyNote>) {
+            val db = writableDatabase
+            db.beginTransaction()
+            try {
+                for (note in notes) {
+                    db.insertWithOnConflict(
+                        "study_notes",
+                        null,
+                        noteToContentValues(note),
+                        SQLiteDatabase.CONFLICT_REPLACE
+                    )
+                }
+                db.setTransactionSuccessful()
+            } finally {
+                db.endTransaction()
+            }
+        }
+
+        fun replaceAllNotes(notes: List<StudyNote>) {
+            val db = writableDatabase
+            db.beginTransaction()
+            try {
+                db.delete("study_notes", null, null)
+                for (note in notes) {
+                    db.insertWithOnConflict(
+                        "study_notes",
+                        null,
+                        noteToContentValues(note),
+                        SQLiteDatabase.CONFLICT_REPLACE
+                    )
+                }
+                db.setTransactionSuccessful()
+            } finally {
+                db.endTransaction()
+            }
+        }
+
+        private fun noteToContentValues(note: StudyNote): ContentValues {
+            return ContentValues().apply {
+                put("id", note.id)
+                put("title", note.title)
+                put("content", note.content)
+                put("book_id", note.bookId)
+                put("verse_ref", note.verseRef)
+                put("tags_json", gson.toJson(note.tags))
+                put("created_at", note.createdAtMillis)
+                put("updated_at", note.updatedAtMillis)
+            }
+        }
+
+        private fun cursorToNote(cursor: android.database.Cursor): StudyNote {
+            val tagsRaw = cursor.getString(5) ?: "[]"
+            val tags: List<String> = runCatching {
+                gson.fromJson<List<String>>(tagsRaw, tagListType) ?: emptyList()
+            }.getOrDefault(emptyList())
+            return StudyNote(
+                id = cursor.getString(0) ?: "",
+                title = cursor.getString(1) ?: "",
+                content = cursor.getString(2) ?: "",
+                bookId = cursor.getString(3) ?: "",
+                verseRef = cursor.getString(4) ?: "",
+                tags = tags,
+                createdAtMillis = cursor.getLong(6),
+                updatedAtMillis = cursor.getLong(7)
+            )
         }
     }
 }
