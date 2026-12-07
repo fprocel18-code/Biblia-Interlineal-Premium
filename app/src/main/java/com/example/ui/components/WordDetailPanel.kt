@@ -21,6 +21,10 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -39,9 +43,11 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,23 +55,30 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.example.R
 import com.example.data.BibleBookMeta
+import com.example.data.ConcordanceVerseRef
 import com.example.data.DataProvenance
 import com.example.data.GrammarRuleEntry
 import com.example.data.LemmaConcordanceEntry
 import com.example.data.OpenStrongsStatus
 import com.example.data.StrongDictionaryEntry
+import com.example.data.WordConcordanceReport
 import com.example.data.WordData
 import com.example.ui.theme.GentiumPlusFamily
 import com.example.ui.theme.JetBrainsMonoFamily
+import com.example.ui.theme.NotoSerifHebrewFamily
 import com.example.utils.CcatParser
 import com.example.utils.WordMorphDetail
 import com.example.utils.WordSyntaxDetail
@@ -83,6 +96,8 @@ fun WordDetailBottomSheet(
     wordSyntaxDetail: WordSyntaxDetail?,
     recommendedRules: List<GrammarRuleEntry>,
     lemmaConcordance: LemmaConcordanceEntry?,
+    wordConcordance: WordConcordanceReport? = null,
+    loadingConcordance: Boolean = false,
     resolvedTflsjKey: String?,
     resolvedTflsjText: String?,
     autoTranslateStepBible: Boolean,
@@ -105,6 +120,7 @@ fun WordDetailBottomSheet(
     onRetryOpenStrongs: () -> Unit,
     onClose: () -> Unit,
     onJumpToRef: (String) -> Unit,
+    onJumpToPassage: (String, String, String) -> Unit = { _, _, _ -> },
     onOpenGrammarRule: (String) -> Unit,
     onOpenCourseModule: (Int) -> Unit,
     onOpenLemmaInBook: (String, String) -> Unit,
@@ -147,6 +163,8 @@ fun WordDetailBottomSheet(
                     wordSyntaxDetail = wordSyntaxDetail,
                     recommendedRules = recommendedRules,
                     lemmaConcordance = lemmaConcordance,
+                    wordConcordance = wordConcordance,
+                    loadingConcordance = loadingConcordance,
                     resolvedTflsjKey = resolvedTflsjKey,
                     resolvedTflsjText = resolvedTflsjText,
                     autoTranslateStepBible = autoTranslateStepBible,
@@ -169,6 +187,7 @@ fun WordDetailBottomSheet(
                     onRetryOpenStrongs = onRetryOpenStrongs,
                     onClose = onClose,
                     onJumpToRef = onJumpToRef,
+                    onJumpToPassage = onJumpToPassage,
                     onOpenGrammarRule = onOpenGrammarRule,
                     onOpenCourseModule = onOpenCourseModule,
                     onOpenLemmaInBook = onOpenLemmaInBook,
@@ -189,6 +208,8 @@ fun WordDetailSidebar(
     wordSyntaxDetail: WordSyntaxDetail?,
     recommendedRules: List<GrammarRuleEntry>,
     lemmaConcordance: LemmaConcordanceEntry?,
+    wordConcordance: WordConcordanceReport? = null,
+    loadingConcordance: Boolean = false,
     resolvedTflsjKey: String?,
     resolvedTflsjText: String?,
     autoTranslateStepBible: Boolean,
@@ -211,6 +232,7 @@ fun WordDetailSidebar(
     onRetryOpenStrongs: () -> Unit,
     onClose: () -> Unit,
     onJumpToRef: (String) -> Unit,
+    onJumpToPassage: (String, String, String) -> Unit = { _, _, _ -> },
     onOpenGrammarRule: (String) -> Unit,
     onOpenCourseModule: (Int) -> Unit,
     onOpenLemmaInBook: (String, String) -> Unit,
@@ -226,14 +248,14 @@ fun WordDetailSidebar(
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "Toca cualquier palabra griega",
+                text = "Toca cualquier palabra griega o hebrea",
                 fontFamily = GentiumPlusFamily,
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "Aquí verás: (A) información léxica y concordancia en los 66 libros, (B) análisis morfológico CCAT/TAGNT + TEGMC, (C) análisis sintáctico MACULA/contextual y (D) explicación pedagógica directa.",
+                text = "Aquí verás: (A) glosa, diccionario Strong y concordancia en los 66 libros, (B) análisis morfológico griego o hebreo, (C) análisis sintáctico y (D) explicación pedagógica directa.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -248,6 +270,8 @@ fun WordDetailSidebar(
                     wordSyntaxDetail = wordSyntaxDetail,
                     recommendedRules = recommendedRules,
                     lemmaConcordance = lemmaConcordance,
+                    wordConcordance = wordConcordance,
+                    loadingConcordance = loadingConcordance,
                     resolvedTflsjKey = resolvedTflsjKey,
                     resolvedTflsjText = resolvedTflsjText,
                     autoTranslateStepBible = autoTranslateStepBible,
@@ -270,6 +294,7 @@ fun WordDetailSidebar(
                     onRetryOpenStrongs = onRetryOpenStrongs,
                     onClose = onClose,
                     onJumpToRef = onJumpToRef,
+                    onJumpToPassage = onJumpToPassage,
                     onOpenGrammarRule = onOpenGrammarRule,
                     onOpenCourseModule = onOpenCourseModule,
                     onOpenLemmaInBook = onOpenLemmaInBook,
@@ -299,6 +324,8 @@ fun WordDetailContent(
     wordSyntaxDetail: WordSyntaxDetail?,
     recommendedRules: List<GrammarRuleEntry>,
     lemmaConcordance: LemmaConcordanceEntry?,
+    wordConcordance: WordConcordanceReport? = null,
+    loadingConcordance: Boolean = false,
     resolvedTflsjKey: String?,
     resolvedTflsjText: String?,
     autoTranslateStepBible: Boolean,
@@ -321,6 +348,7 @@ fun WordDetailContent(
     onRetryOpenStrongs: () -> Unit,
     onClose: () -> Unit,
     onJumpToRef: (String) -> Unit,
+    onJumpToPassage: (String, String, String) -> Unit = { _, _, _ -> },
     onOpenGrammarRule: (String) -> Unit,
     onOpenCourseModule: (Int) -> Unit,
     onOpenLemmaInBook: (String, String) -> Unit,
@@ -356,6 +384,10 @@ fun WordDetailContent(
     var expandVariants by remember(word.id) { mutableStateOf(false) }
     var showTegmcEn by remember(word.id) { mutableStateOf(false) }
     var pendingEdit by remember { mutableStateOf<PendingManualEdit?>(null) }
+    var showFullConcordanceModal by remember(word.id) { mutableStateOf(false) }
+    var concTestamentFilter by remember(word.id) { mutableStateOf("ALL") }
+    var concSelectedBookId by remember(word.id) { mutableStateOf<String?>(null) }
+    var showAllConcordanceBooks by remember(word.id) { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         // Header block
@@ -391,15 +423,21 @@ fun WordDetailContent(
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
+                val isHebrewWord = word.corpusSource == "HEB"
+                val scriptFont = if (isHebrewWord) NotoSerifHebrewFamily else GentiumPlusFamily
                 Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = word.greekForm,
-                    fontFamily = GentiumPlusFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 26.sp,
-                    lineHeight = 32.sp,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                CompositionLocalProvider(
+                    LocalLayoutDirection provides if (isHebrewWord) LayoutDirection.Rtl else LayoutDirection.Ltr
+                ) {
+                    Text(
+                        text = word.greekForm,
+                        fontFamily = scriptFont,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = if (isHebrewWord) 28.sp else 26.sp,
+                        lineHeight = 34.sp,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -413,7 +451,7 @@ fun WordDetailContent(
                     Text("·", color = MaterialTheme.colorScheme.outline)
                     Text(
                         text = "Lema: ${word.lemma}",
-                        fontFamily = GentiumPlusFamily,
+                        fontFamily = scriptFont,
                         fontWeight = FontWeight.SemiBold,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.primary
@@ -433,15 +471,18 @@ fun WordDetailContent(
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-        // A. INFORMACIÓN LÉXICA (Strong + STEPBible + Concordancia 66 libros)
+        // A. INFORMACIÓN LÉXICA (Diccionario Strong ES integrado + Concordancia 66 libros)
+        val strongHeadlineEntry = if (resolvedOpenStrongsKey == word.id) resolvedOpenStrongsEntry else null
+        val lexiconSubtitle = word.glossEs.takeIf { it.isNotBlank() && it != "sin dato" }
+            ?: strongHeadlineEntry?.toConciseSpanishGloss()?.takeIf { it.isNotBlank() }
+            ?: displayTbesgGloss
         FlatAccordionSection(
             title = "A. Información léxica",
-            subtitle = displayTbesgGloss,
+            subtitle = lexiconSubtitle,
             expanded = expandLexicon,
             onToggle = { expandLexicon = !expandLexicon }
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                // Built-in OpenScriptures Strong's Dictionary
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -460,33 +501,20 @@ fun WordDetailContent(
                             text = if (strongEntry != null) {
                                 "DICCIONARIO STRONG · ${strongEntry.code}"
                             } else {
-                                "DICCIONARIO STRONG INTEGRADO"
+                                "DICCIONARIO STRONG INTEGRADO (ES)"
                             },
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.weight(1f)
                         )
-                        if (strongEntry != null) {
-                            TextButton(
-                                onClick = onToggleAutoTranslate,
-                                modifier = Modifier
-                                    .heightIn(min = 36.dp)
-                                    .testTag("toggle_open_strongs_translate_button")
-                            ) {
-                                Text(
-                                    text = if (autoTranslateStepBible) "Ver EN" else "Traducir ES",
-                                    style = MaterialTheme.typography.labelSmall
-                                )
-                            }
-                        }
                     }
 
                     when {
                         openStrongsStatus.isDownloading -> {
                             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                             Text(
-                                text = "Descargando diccionario Strong oficial (griego y hebreo)…",
+                                text = "Indexando diccionario Strong integrado (griego y hebreo)…",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -504,70 +532,33 @@ fun WordDetailContent(
                                     .heightIn(min = 44.dp)
                                     .testTag("retry_open_strongs_button")
                             ) {
-                                Text("Descargar diccionario Strong")
+                                Text("Indexar diccionario Strong")
                             }
                         }
-                        word.strongsId.isBlank() || word.strongsId == "sin dato" -> {
-                            Text(
-                                text = "Sin código Strong asignado en el índice del corpus.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        openStrongsStatus.isReady && resolvedOpenStrongsKey == word.id && resolvedOpenStrongsEntry != null -> {
+                        resolvedOpenStrongsKey == word.id && resolvedOpenStrongsEntry != null -> {
                             val entry = resolvedOpenStrongsEntry
-                            val rawEn = entry.toFormattedEnglishText()
-                            val isTranslatingStrong = autoTranslateStepBible &&
-                                translatedOpenStrongsDoneKey != word.id &&
-                                rawEn.isNotBlank()
-                            val hasStrongEs = !translatedOpenStrongsText.isNullOrBlank()
-                            val displayStrongText = if (autoTranslateStepBible && hasStrongEs) {
-                                translatedOpenStrongsText
-                            } else {
-                                rawEn
-                            }
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = when {
-                                        isTranslatingStrong -> "Traduciendo al español…"
-                                        autoTranslateStepBible && hasStrongEs -> translatedOpenStrongsProvenance.labelEs
-                                        else -> "Dato lingüístico original (EN)"
-                                    },
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                                if (autoTranslateStepBible && rawEn.isNotBlank()) {
-                                    TextButton(
-                                        onClick = {
-                                            pendingEdit = PendingManualEdit(
-                                                sourceId = "OpenScriptures-Strong",
-                                                entryId = entry.code,
-                                                sourceVersion = "OpenScriptures-1.0",
-                                                originalText = rawEn,
-                                                currentSpanish = displayStrongText
-                                            )
-                                        },
-                                        modifier = Modifier.heightIn(min = 34.dp)
-                                    ) {
-                                        Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(13.dp))
-                                        Spacer(modifier = Modifier.width(3.dp))
-                                        Text("Corregir", style = MaterialTheme.typography.labelSmall)
-                                    }
-                                }
-                            }
+                            val spanishBody = entry.toFormattedSpanishText()
                             Text(
-                                text = displayStrongText.ifBlank { "(Entrada sin definición)" },
+                                text = "Definición Strong oficial (español · sin conexión)",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Text(
+                                text = spanishBody.ifBlank { "(Entrada sin definición)" },
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         }
-                        openStrongsStatus.isReady && resolvedOpenStrongsKey == word.id -> {
+                        word.strongsId.isBlank() || word.strongsId == "sin dato" -> {
                             Text(
-                                text = "Sin entrada Strong integrada para ${word.strongsId}.",
+                                text = "Sin código Strong asignado en este término.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        resolvedOpenStrongsKey == word.id -> {
+                            Text(
+                                text = "Sin entrada Strong para ${word.strongsId} en el diccionario integrado.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -582,151 +573,260 @@ fun WordDetailContent(
                     }
                 }
 
-                // STEPBible TBESG & TFLSJ
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    val isTranslating = autoTranslateStepBible &&
-                        word.lexiconTBESG.entry != "sin dato" &&
-                        translatedTbesgKey != word.id
-                    val anyFailed = autoTranslateStepBible && (translatedTbesgFailed || translatedTflsjFailed)
-                    Text(
-                        text = when {
-                            isTranslating -> "Traduciendo léxico STEPBible…"
-                            anyFailed -> "Original EN (sin conexión)"
-                            autoTranslateStepBible -> translatedTbesgProvenance.labelEs
-                            else -> "Dato lingüístico original (EN)"
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    TextButton(
-                        onClick = onToggleAutoTranslate,
-                        modifier = Modifier
-                            .heightIn(min = 36.dp)
-                            .testTag("toggle_stepbible_translate_button")
-                    ) {
-                        Text(
-                            text = if (autoTranslateStepBible) "Ver original (EN)" else "Traducir (ES)",
-                            style = MaterialTheme.typography.labelSmall
-                        )
-                    }
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "Léxico TBESG:",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    if (autoTranslateStepBible && word.lexiconTBESG.entry != "sin dato") {
-                        TextButton(
-                            onClick = {
-                                val entryKey = word.strongsId.takeIf { it.isNotBlank() && it != "sin dato" } ?: word.lemma
-                                pendingEdit = PendingManualEdit(
-                                    sourceId = "STEPBible-TBESG",
-                                    entryId = entryKey,
-                                    sourceVersion = "TBESG-1.0",
-                                    originalText = word.lexiconTBESG.entry,
-                                    currentSpanish = displayTbesgEntry
-                                )
-                            },
-                            modifier = Modifier.heightIn(min = 32.dp)
-                        ) {
-                            Text("Corregir", style = MaterialTheme.typography.labelSmall)
-                        }
-                    }
-                }
-                Text(
-                    text = displayTbesgEntry,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
+                // Whole-Bible verse-level concordance (OT + NT for Greek, OT for Hebrew)
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "Léxico TFLSJ (${translatedTflsjProvenance.labelEs}):",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.weight(1f)
-                    )
-                    if (autoTranslateStepBible && !rawTflsjText.startsWith("sin dato") && !rawTflsjText.startsWith("Cargando")) {
-                        TextButton(
-                            onClick = {
-                                val strongKey = word.strongsId.takeIf { it.isNotBlank() && it != "sin dato" } ?: word.id
-                                pendingEdit = PendingManualEdit(
-                                    sourceId = "STEPBible-TFLSJ",
-                                    entryId = strongKey,
-                                    sourceVersion = "TFLSJ-1.0",
-                                    originalText = rawTflsjText,
-                                    currentSpanish = tflsjDisplayText
-                                )
-                            },
-                            modifier = Modifier.heightIn(min = 32.dp)
-                        ) {
-                            Text("Corregir", style = MaterialTheme.typography.labelSmall)
-                        }
-                    }
-                }
-                Text(
-                    text = tflsjDisplayText,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                // Whole-Bible 66-book concordance via lemma_index.json
-                if (lemmaConcordance != null) {
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                val activeReport = wordConcordance?.takeIf { it.wordId == word.id }
+                when {
+                    loadingConcordance && activeReport == null -> {
                         Text(
-                            text = "Concordancia bíblica completa (66 libros)",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = "Total: ${lemmaConcordance.lxx + lemmaConcordance.nt} apariciones (AT LXX: ${lemmaConcordance.lxx} · NT: ${lemmaConcordance.nt})",
+                            text = "Cargando concordancia por libro, capítulo y versículo…",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        if (lemmaConcordance.books.isNotEmpty()) {
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                lemmaConcordance.books.forEach { bId ->
-                                    val label = catalogMap[bId]?.nameEs ?: bId
+                    }
+                    activeReport != null && activeReport.references.isNotEmpty() -> {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(
+                                text = if (activeReport.isHebrew) {
+                                    "Concordancia bíblica completa (AT Hebreo · 39 libros)"
+                                } else {
+                                    "Concordancia bíblica completa (AT LXX + NT · 66 libros)"
+                                },
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = if (activeReport.isHebrew) {
+                                    "Total: ${activeReport.otVerseCount} versículos en ${activeReport.bookCounts.size} libros del Antiguo Testamento"
+                                } else {
+                                    "Total: ${activeReport.references.size} versículos (AT: ${activeReport.otVerseCount} · NT: ${activeReport.ntVerseCount}) en ${activeReport.bookCounts.size} libros"
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+
+                            if (!activeReport.isHebrew) {
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    val tabOptions = listOf(
+                                        "ALL" to "Todos (${activeReport.references.size})",
+                                        "OT" to "AT (${activeReport.otVerseCount})",
+                                        "NT" to "NT (${activeReport.ntVerseCount})"
+                                    )
+                                    tabOptions.forEach { (key, label) ->
+                                        val selected = concTestamentFilter == key
+                                        Box(
+                                            modifier = Modifier
+                                                .heightIn(min = 36.dp)
+                                                .background(
+                                                    if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                                                    FlatBoxShape
+                                                )
+                                                .border(
+                                                    1.dp,
+                                                    if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                                                    FlatBoxShape
+                                                )
+                                                .clickable {
+                                                    concTestamentFilter = key
+                                                    concSelectedBookId = null
+                                                }
+                                                .padding(horizontal = 10.dp, vertical = 6.dp)
+                                                .testTag("concordance_filter_$key"),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = label,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            val booksForFilter = activeReport.bookCounts.filter { (meta, _) ->
+                                when (concTestamentFilter) {
+                                    "OT" -> meta.testament != "NT"
+                                    "NT" -> meta.testament == "NT"
+                                    else -> true
+                                }
+                            }
+
+                            if (booksForFilter.isNotEmpty()) {
+                                val displayedBooks = if (showAllConcordanceBooks || booksForFilter.size <= 14) {
+                                    booksForFilter
+                                } else {
+                                    booksForFilter.take(14)
+                                }
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    val allSelected = concSelectedBookId == null
                                     Box(
                                         modifier = Modifier
-                                            .heightIn(min = 36.dp)
-                                            .background(MaterialTheme.colorScheme.surfaceVariant, FlatBoxShape)
-                                            .border(1.dp, MaterialTheme.colorScheme.outline, FlatBoxShape)
-                                            .clickable { onOpenLemmaInBook(bId, word.lemma) }
+                                            .heightIn(min = 34.dp)
+                                            .background(
+                                                if (allSelected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                                                FlatBoxShape
+                                            )
+                                            .border(
+                                                1.dp,
+                                                if (allSelected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.outline,
+                                                FlatBoxShape
+                                            )
+                                            .clickable { concSelectedBookId = null }
                                             .padding(horizontal = 8.dp, vertical = 5.dp),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Text(
-                                            text = "$label →",
+                                            text = "Todos los libros",
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.primary
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = MaterialTheme.colorScheme.onSurface
                                         )
+                                    }
+                                    displayedBooks.forEach { (meta, count) ->
+                                        val isSel = concSelectedBookId == meta.id
+                                        val prefixTag = if (meta.testament == "NT") "NT·" else ""
+                                        Box(
+                                            modifier = Modifier
+                                                .heightIn(min = 34.dp)
+                                                .background(
+                                                    if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                                                    FlatBoxShape
+                                                )
+                                                .border(
+                                                    1.dp,
+                                                    if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                                                    FlatBoxShape
+                                                )
+                                                .clickable {
+                                                    concSelectedBookId = if (isSel) null else meta.id
+                                                }
+                                                .padding(horizontal = 8.dp, vertical = 5.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = "$prefixTag${meta.nameEs} ($count)",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = if (isSel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary
+                                            )
+                                        }
+                                    }
+                                    if (booksForFilter.size > 14) {
+                                        Box(
+                                            modifier = Modifier
+                                                .heightIn(min = 34.dp)
+                                                .background(MaterialTheme.colorScheme.surface, FlatBoxShape)
+                                                .border(1.dp, MaterialTheme.colorScheme.primary, FlatBoxShape)
+                                                .clickable { showAllConcordanceBooks = !showAllConcordanceBooks }
+                                                .padding(horizontal = 8.dp, vertical = 5.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = if (showAllConcordanceBooks) "Contraer libros" else "+ ${booksForFilter.size - 14} libros más",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = MaterialTheme.colorScheme.primary
+                                            )
+                                        }
                                     }
                                 }
                             }
+
+                            val filteredRefs = activeReport.references.filter { ref ->
+                                val passTestament = when (concTestamentFilter) {
+                                    "OT" -> ref.testament != "NT"
+                                    "NT" -> ref.testament == "NT"
+                                    else -> true
+                                }
+                                val passBook = concSelectedBookId == null || ref.bookId == concSelectedBookId
+                                passTestament && passBook
+                            }
+
+                            val previewRefs = filteredRefs.take(24)
+                            if (previewRefs.isNotEmpty()) {
+                                Text(
+                                    text = "Citas bíblicas (${filteredRefs.size}): toca cualquiera para abrir el versículo",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    previewRefs.forEach { ref ->
+                                        Box(
+                                            modifier = Modifier
+                                                .heightIn(min = 36.dp)
+                                                .background(MaterialTheme.colorScheme.surface, FlatBoxShape)
+                                                .border(
+                                                    1.dp,
+                                                    if (ref.testament == "NT") MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.outline,
+                                                    FlatBoxShape
+                                                )
+                                                .clickable {
+                                                    onJumpToPassage(ref.bookId, ref.chapterKey, ref.verseKey)
+                                                }
+                                                .padding(horizontal = 8.dp, vertical = 5.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = "${ref.bookNameEs} ${ref.refDisplay} →",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.primary
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            OutlinedButton(
+                                onClick = { showFullConcordanceModal = true },
+                                shape = FlatBoxShape,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 44.dp)
+                                    .testTag("open_full_concordance_button")
+                            ) {
+                                Text(
+                                    text = if (filteredRefs.size > 24) {
+                                        "Ver los ${filteredRefs.size} versículos completos (capítulo y versículo)"
+                                    } else {
+                                        "Abrir vista completa de concordancia (${activeReport.references.size})"
+                                    }
+                                )
+                            }
                         }
+                    }
+                    lemmaConcordance != null -> {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(
+                                text = "Concordancia bíblica completa (66 libros)",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = "Total: ${lemmaConcordance.lxx + lemmaConcordance.nt} apariciones (AT LXX: ${lemmaConcordance.lxx} · NT: ${lemmaConcordance.nt})",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                    else -> {
+                        Text(
+                            text = "Sin otras apariciones registradas para este término.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }
@@ -1019,19 +1119,21 @@ fun WordDetailContent(
                             Text("Aprender esta regla")
                         }
                     }
-                    TextButton(
-                        onClick = { onOpenCourseModule(guide.recommendedModule) },
-                        modifier = Modifier
-                            .heightIn(min = 44.dp)
-                            .testTag("inspector_learn_module_button")
-                    ) {
-                        Text("Abrir lección completa (Módulo ${guide.recommendedModule})")
-                        Spacer(modifier = Modifier.size(4.dp))
-                        Icon(
-                            painter = painterResource(R.drawable.ic_call_made),
-                            contentDescription = null,
-                            modifier = Modifier.size(14.dp)
-                        )
+                    if (word.corpusSource != "HEB") {
+                        TextButton(
+                            onClick = { onOpenCourseModule(guide.recommendedModule) },
+                            modifier = Modifier
+                                .heightIn(min = 44.dp)
+                                .testTag("inspector_learn_module_button")
+                        ) {
+                            Text("Abrir lección completa (Módulo ${guide.recommendedModule})")
+                            Spacer(modifier = Modifier.size(4.dp))
+                            Icon(
+                                painter = painterResource(R.drawable.ic_call_made),
+                                contentDescription = null,
+                                modifier = Modifier.size(14.dp)
+                            )
+                        }
                     }
                 }
             }
@@ -1067,12 +1169,17 @@ fun WordDetailContent(
                                     Text("Ir al versículo", style = MaterialTheme.typography.bodySmall)
                                 }
                             }
-                            Text(
-                                text = occ.context,
-                                fontFamily = GentiumPlusFamily,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
+                            CompositionLocalProvider(
+                                LocalLayoutDirection provides if (word.corpusSource == "HEB") LayoutDirection.Rtl else LayoutDirection.Ltr
+                            ) {
+                                Text(
+                                    text = occ.context,
+                                    fontFamily = if (word.corpusSource == "HEB") NotoSerifHebrewFamily else GentiumPlusFamily,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
                         }
                     }
                 } else {
@@ -1087,7 +1194,11 @@ fun WordDetailContent(
 
         // Textual Variants
         FlatAccordionSection(
-            title = if (word.corpusSource == "NT") "Variantes textuales (TAGNT)" else "Variantes de manuscritos (CCAT)",
+            title = when (word.corpusSource) {
+                "HEB" -> "Edición del texto hebreo"
+                "NT" -> "Variantes textuales (TAGNT)"
+                else -> "Variantes de manuscritos (CCAT)"
+            },
             subtitle = if (!word.variants.isNullOrEmpty()) "${word.variants.size} variantes" else word.variantStatus,
             expanded = expandVariants,
             onToggle = { expandVariants = !expandVariants }
@@ -1188,6 +1299,256 @@ fun WordDetailContent(
                 }
             }
         )
+    }
+
+    val modalReport = wordConcordance?.takeIf { it.wordId == word.id }
+    if (showFullConcordanceModal && modalReport != null) {
+        FullConcordanceDialog(
+            report = modalReport,
+            initialTestamentFilter = concTestamentFilter,
+            initialBookId = concSelectedBookId,
+            onJumpToPassage = { bookId, chKey, vKey ->
+                showFullConcordanceModal = false
+                onJumpToPassage(bookId, chKey, vKey)
+            },
+            onDismiss = { showFullConcordanceModal = false }
+        )
+    }
+}
+
+@Composable
+private fun FullConcordanceDialog(
+    report: WordConcordanceReport,
+    initialTestamentFilter: String,
+    initialBookId: String?,
+    onJumpToPassage: (String, String, String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var testamentFilter by remember(report.wordId) { mutableStateOf(initialTestamentFilter) }
+    var selectedBookId by remember(report.wordId) { mutableStateOf(initialBookId) }
+
+    val availableBooks = remember(report, testamentFilter) {
+        report.bookCounts.filter { (meta, _) ->
+            when (testamentFilter) {
+                "OT" -> meta.testament != "NT"
+                "NT" -> meta.testament == "NT"
+                else -> true
+            }
+        }
+    }
+
+    val filteredRefs = remember(report, testamentFilter, selectedBookId) {
+        report.references.filter { ref ->
+            val passT = when (testamentFilter) {
+                "OT" -> ref.testament != "NT"
+                "NT" -> ref.testament == "NT"
+                else -> true
+            }
+            val passB = selectedBookId == null || ref.bookId == selectedBookId
+            passT && passB
+        }
+    }
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth(0.95f)
+                .fillMaxHeight(0.88f),
+            shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 4.dp
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Concordancia: ${report.queryLabel}",
+                            fontFamily = if (report.isHebrew) NotoSerifHebrewFamily else GentiumPlusFamily,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = if (report.isHebrew) {
+                                "${report.otVerseCount} versículos en ${report.bookCounts.size} libros (AT Hebreo)"
+                            } else {
+                                "${report.references.size} versículos (AT: ${report.otVerseCount} · NT: ${report.ntVerseCount}) en ${report.bookCounts.size} libros"
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    IconButton(onClick = onDismiss) {
+                        Icon(Icons.Default.Close, contentDescription = "Cerrar")
+                    }
+                }
+
+                if (!report.isHebrew) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf(
+                            "ALL" to "Todos (${report.references.size})",
+                            "OT" to "AT (${report.otVerseCount})",
+                            "NT" to "NT (${report.ntVerseCount})"
+                        ).forEach { (key, label) ->
+                            val sel = testamentFilter == key
+                            Box(
+                                modifier = Modifier
+                                    .heightIn(min = 36.dp)
+                                    .background(
+                                        if (sel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                                        FlatBoxShape
+                                    )
+                                    .border(
+                                        1.dp,
+                                        if (sel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                                        FlatBoxShape
+                                    )
+                                    .clickable {
+                                        testamentFilter = key
+                                        selectedBookId = null
+                                    }
+                                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = label,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = if (sel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    val allBooksSel = selectedBookId == null
+                    Box(
+                        modifier = Modifier
+                            .heightIn(min = 34.dp)
+                            .background(
+                                if (allBooksSel) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                                FlatBoxShape
+                            )
+                            .border(
+                                1.dp,
+                                if (allBooksSel) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.outline,
+                                FlatBoxShape
+                            )
+                            .clickable { selectedBookId = null }
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "Todos (${filteredRefs.size})",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                    availableBooks.forEach { (meta, cnt) ->
+                        val isSel = selectedBookId == meta.id
+                        val prefix = if (meta.testament == "NT") "NT·" else ""
+                        Box(
+                            modifier = Modifier
+                                .heightIn(min = 34.dp)
+                                .background(
+                                    if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                                    FlatBoxShape
+                                )
+                                .border(
+                                    1.dp,
+                                    if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                                    FlatBoxShape
+                                )
+                                .clickable { selectedBookId = if (isSel) null else meta.id }
+                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "$prefix${meta.nameEs} ($cnt)",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (isSel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                }
+
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(vertical = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    items(
+                        items = filteredRefs,
+                        key = { "${it.bookId}:${it.chapterKey}:${it.verseKey}" }
+                    ) { ref ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f), FlatBoxShape)
+                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, FlatBoxShape)
+                                .clickable { onJumpToPassage(ref.bookId, ref.chapterKey, ref.verseKey) }
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .background(
+                                            if (ref.testament == "NT") MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.primaryContainer,
+                                            FlatBoxShape
+                                        )
+                                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                                ) {
+                                    Text(
+                                        text = if (ref.testament == "NT") "NT" else "AT",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (ref.testament == "NT") MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onPrimaryContainer
+                                    )
+                                }
+                                Text(
+                                    text = "${ref.bookNameEs} ${ref.refDisplay}",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                            Text(
+                                text = "Abrir →",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

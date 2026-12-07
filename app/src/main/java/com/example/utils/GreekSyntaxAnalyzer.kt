@@ -56,6 +56,9 @@ object GreekSyntaxAnalyzer {
         word: WordData,
         tegmc: TegmcCodeEntry? = null
     ): WordMorphDetail {
+        if (word.corpusSource == "HEB" || HebrewMorphParser.isHebrewMorphCode(word.morphCode)) {
+            return HebrewMorphParser.buildWordMorphDetail(word)
+        }
         val code = word.morphCode.trim()
         val analysis = word.morphAnalysisEs
         val lower = analysis.lowercase()
@@ -168,6 +171,9 @@ object GreekSyntaxAnalyzer {
         verseWords: List<WordData>,
         macula: MaculaWordAnnotation?
     ): WordSyntaxDetail {
+        if (word.corpusSource == "HEB" || HebrewMorphParser.isHebrewMorphCode(word.morphCode)) {
+            return HebrewMorphParser.buildWordSyntaxDetail(word, verseWords)
+        }
         val analysis = word.morphAnalysisEs.lowercase()
         val maculaRoleLabel = macula?.roleSpanish?.takeIf { it.isNotBlank() }
         val confirmedName = if (maculaRoleLabel != null) "MACULA Greek (SBLGNT · CC BY 4.0)" else null
@@ -313,6 +319,9 @@ object GreekSyntaxAnalyzer {
         words: List<WordData>,
         maculaMap: Map<String, MaculaWordAnnotation> = emptyMap()
     ): VerseSyntaxReport {
+        if (words.isNotEmpty() && (words.first().corpusSource == "HEB" || HebrewMorphParser.isHebrewMorphCode(words.first().morphCode))) {
+            return HebrewMorphParser.analyzeVerseSyntax(words)
+        }
         val items = mutableListOf<SyntaxExplanationItem>()
         val roleTags = LinkedHashMap<String, String>(words.size)
 

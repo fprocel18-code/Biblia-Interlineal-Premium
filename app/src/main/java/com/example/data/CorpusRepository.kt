@@ -10,19 +10,39 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.io.BufferedInputStream
+import java.io.FileNotFoundException
 import java.io.InputStreamReader
+import java.util.zip.GZIPInputStream
 
 class CorpusRepository(private val context: Context) {
     private val gson = Gson()
+
+    private fun openJsonAssetReader(basePathWithoutGz: String): InputStreamReader {
+        val rawStream = try {
+            context.assets.open(basePathWithoutGz)
+        } catch (_: FileNotFoundException) {
+            context.assets.open("$basePathWithoutGz.gz")
+        }
+        val buffered = BufferedInputStream(rawStream, 8192)
+        buffered.mark(2)
+        val b0 = buffered.read()
+        val b1 = buffered.read()
+        buffered.reset()
+        val stream = if (b0 == 0x1f && b1 == 0x8b) GZIPInputStream(buffered) else buffered
+        return InputStreamReader(stream, Charsets.UTF_8)
+    }
 
     // Bounded caches to avoid OOM on 32-bit ARMv7-A devices (e.g., Samsung Galaxy A03)
     private val bookCache = LruCache<String, BookCorpus>(6)
     private val bookOccurrenceCache = LruCache<String, Map<String, BookLemmaOccurrence>>(6)
     private val tflsjShardCache = LruCache<Int, Map<String, TflsjEntry>>(4)
+    private val concordanceShardCache = LruCache<String, Map<String, List<String>>>(8)
 
     private val bookMutex = Mutex()
     private val occurrenceMutex = Mutex()
     private val tflsjMutex = Mutex()
+    private val concordanceMutex = Mutex()
 
     suspend fun loadBatch1(): BatchData = withContext(Dispatchers.IO) {
         context.assets.open("data/genesis_1_1_5.json").use { stream ->
@@ -81,24 +101,51 @@ class CorpusRepository(private val context: Context) {
         }
     }
 
-    suspend fun loadBook(bookId: String, ntFilterMode: NtTextFilterMode = NtTextFilterMode.NA28): BookCorpus = withContext(Dispatchers.IO) {
-        val cacheKey = "$bookId-$ntFilterMode"
+    suspend fun loadHebrewLemmaIndex(): List<HebrewConcordanceEntry> = withContext(Dispatchers.IO) {
+        openJsonAssetReader("data/hebrew_lemma_index.json").use { reader ->
+            val type = object : TypeToken<List<HebrewConcordanceEntry>>() {}.type
+            gson.fromJson(reader, type)
+        }
+    }
+
+    suspend fun loadBook(
+        bookId: String,
+        ntFilterMode: NtTextFilterMode = NtTextFilterMode.NA28,
+        otEdition: OtTextEdition = OtTextEdition.LXX
+    ): BookCorpus = withContext(Dispatchers.IO) {
+        val isOt = bookId.startsWith("lxx_")
+        val editionKey = if (isOt) otEdition.name else ntFilterMode.name
+        val cacheKey = "$bookId-$editionKey"
         synchronized(bookCache) { bookCache.get(cacheKey) }?.let { return@withContext it }
         bookMutex.withLock {
             synchronized(bookCache) { bookCache.get(cacheKey) }?.let { return@withContext it }
-            val rawBook = context.assets.open("data/books/$bookId.json").use { stream ->
-                InputStreamReader(stream, Charsets.UTF_8).use { reader ->
-                    gson.fromJson(reader, BookCorpus::class.java)
+            val book: BookCorpus = when {
+                isOt && otEdition == OtTextEdition.HEBREW -> {
+                    openJsonAssetReader("data/hebrew_books/$bookId.json").use { reader ->
+                        gson.fromJson(reader, BookCorpus::class.java)
+                    }
                 }
-            }
-            val book = if (rawBook.testament == "NT") {
-                when (ntFilterMode) {
-                    NtTextFilterMode.NA28 -> applyWitnessFilter(rawBook, witness = "NA28")
-                    NtTextFilterMode.TR -> applyWitnessFilter(rawBook, witness = "TR")
-                    NtTextFilterMode.TAGNT -> rawBook
+                !isOt && ntFilterMode == NtTextFilterMode.HGIB -> {
+                    openJsonAssetReader("data/nt_hgib_books/$bookId.json").use { reader ->
+                        gson.fromJson(reader, BookCorpus::class.java)
+                    }
                 }
-            } else {
-                rawBook
+                else -> {
+                    val rawBook = context.assets.open("data/books/$bookId.json").use { stream ->
+                        InputStreamReader(stream, Charsets.UTF_8).use { reader ->
+                            gson.fromJson(reader, BookCorpus::class.java)
+                        }
+                    }
+                    if (rawBook.testament == "NT") {
+                        when (ntFilterMode) {
+                            NtTextFilterMode.NA28 -> applyWitnessFilter(rawBook, witness = "NA28")
+                            NtTextFilterMode.TR -> applyWitnessFilter(rawBook, witness = "TR")
+                            NtTextFilterMode.TAGNT, NtTextFilterMode.HGIB -> rawBook
+                        }
+                    } else {
+                        rawBook
+                    }
+                }
             }
             synchronized(bookCache) {
                 bookCache.put(cacheKey, book)
@@ -171,6 +218,146 @@ class CorpusRepository(private val context: Context) {
                 tflsjShardCache.put(shardId, shard)
             }
             shard
+        }
+    }
+
+    private suspend fun loadConcordanceShard(assetPath: String): Map<String, List<String>> =
+        withContext(Dispatchers.IO) {
+            synchronized(concordanceShardCache) { concordanceShardCache.get(assetPath) }
+                ?.let { return@withContext it }
+            concordanceMutex.withLock {
+                synchronized(concordanceShardCache) { concordanceShardCache.get(assetPath) }
+                    ?.let { return@withContext it }
+                val shard = openJsonAssetReader(assetPath).use { reader ->
+                    val type = object : TypeToken<Map<String, List<String>>>() {}.type
+                    gson.fromJson<Map<String, List<String>>>(reader, type) ?: emptyMap()
+                }
+                synchronized(concordanceShardCache) {
+                    concordanceShardCache.put(assetPath, shard)
+                }
+                shard
+            }
+        }
+
+    suspend fun loadWordConcordance(
+        word: WordData,
+        catalog: List<BibleBookMeta>
+    ): WordConcordanceReport? = withContext(Dispatchers.IO) {
+        if (catalog.isEmpty()) return@withContext null
+        val isHebrew = word.corpusSource == "HEB"
+        val dir = if (isHebrew) "data/concordance_hebrew" else "data/concordance_greek"
+        val canonicalCode = normalizeConcordanceCode(word.strongsId)
+
+        val rawRefs: List<String> = (
+            if (canonicalCode != null) {
+                val num = canonicalCode.substring(1).toIntOrNull()
+                val shardRefs = if (num != null) {
+                    val shard = loadConcordanceShard("$dir/shard_${num % 20}.json")
+                    shard[canonicalCode]
+                } else {
+                    null
+                }
+                shardRefs ?: if (word.lemma.isNotBlank()) {
+                    loadConcordanceShard("$dir/uncoded.json")[word.lemma.trim()]
+                } else {
+                    null
+                }
+            } else if (word.lemma.isNotBlank()) {
+                loadConcordanceShard("$dir/uncoded.json")[word.lemma.trim()]
+            } else {
+                null
+            }
+        ) ?: emptyList()
+
+        if (rawRefs.isEmpty()) {
+            return@withContext WordConcordanceReport(
+                wordId = word.id,
+                queryLabel = buildQueryLabel(word, canonicalCode),
+                isHebrew = isHebrew,
+                otVerseCount = 0,
+                ntVerseCount = 0,
+                bookCounts = emptyList(),
+                references = emptyList()
+            )
+        }
+
+        val refs = ArrayList<ConcordanceVerseRef>(rawRefs.size)
+        val countsByBookIndex = LinkedHashMap<Int, Int>()
+        var otCount = 0
+        var ntCount = 0
+
+        for (raw in rawRefs) {
+            val parsed = parseCompactConcordanceRef(raw, catalog, isHebrew) ?: continue
+            val bIdx = raw.substringBefore('|').toIntOrNull() ?: continue
+            refs.add(parsed)
+            countsByBookIndex[bIdx] = (countsByBookIndex[bIdx] ?: 0) + 1
+            if (parsed.testament == "NT") ntCount++ else otCount++
+        }
+
+        val bookCounts = countsByBookIndex.entries
+            .sortedBy { it.key }
+            .mapNotNull { (idx, count) -> catalog.getOrNull(idx)?.let { it to count } }
+
+        WordConcordanceReport(
+            wordId = word.id,
+            queryLabel = buildQueryLabel(word, canonicalCode),
+            isHebrew = isHebrew,
+            otVerseCount = otCount,
+            ntVerseCount = ntCount,
+            bookCounts = bookCounts,
+            references = refs
+        )
+    }
+
+    private fun buildQueryLabel(word: WordData, canonicalCode: String?): String {
+        val codeSuffix = canonicalCode?.let { " · $it" }
+            ?: word.strongsId.takeIf { it.isNotBlank() && it != "sin dato" }?.let { " · $it" }
+            ?: ""
+        val head = word.lemma.ifBlank { word.greekForm }
+        return "$head$codeSuffix"
+    }
+
+    companion object {
+        private val CODE_NUM_REGEX = Regex("^([GH])0*(\\d+)", RegexOption.IGNORE_CASE)
+
+        fun normalizeConcordanceCode(raw: String?): String? {
+            if (raw.isNullOrBlank()) return null
+            val m = CODE_NUM_REGEX.find(raw.trim().uppercase()) ?: return null
+            val num = m.groupValues[2].toIntOrNull() ?: return null
+            return "${m.groupValues[1]}$num"
+        }
+
+        fun parseCompactConcordanceRef(
+            compact: String,
+            catalog: List<BibleBookMeta>,
+            isHebrew: Boolean
+        ): ConcordanceVerseRef? {
+            val parts = compact.split('|')
+            if (parts.size < 3) return null
+            val bookIdx = parts[0].toIntOrNull() ?: return null
+            val meta = catalog.getOrNull(bookIdx) ?: return null
+            val ch = parts[1]
+            val vs = parts[2]
+            val sp = parts.getOrNull(3)
+            val baseRef = "$ch:$vs"
+            val refDisplay = if (!sp.isNullOrBlank() && sp != baseRef) {
+                "$sp (${if (isHebrew) "TM" else "LXX"} $baseRef)"
+            } else {
+                baseRef
+            }
+            val testament = when {
+                meta.testament == "NT" -> "NT"
+                isHebrew -> "HEB"
+                else -> "LXX"
+            }
+            return ConcordanceVerseRef(
+                bookId = meta.id,
+                bookNameEs = meta.nameEs,
+                testament = testament,
+                chapterKey = ch,
+                verseKey = vs,
+                refDisplay = refDisplay
+            )
         }
     }
 }

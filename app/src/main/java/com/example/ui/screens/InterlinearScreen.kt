@@ -61,6 +61,7 @@ import com.example.R
 import com.example.data.BibleBookMeta
 import com.example.data.BookCorpus
 import com.example.data.NtTextFilterMode
+import com.example.data.OtTextEdition
 import com.example.data.VerseData
 import com.example.data.WordData
 import com.example.ui.InterlinearMode
@@ -70,6 +71,7 @@ import com.example.ui.components.ScholarCard
 import com.example.ui.components.SegmentedTabs
 import com.example.ui.theme.GentiumPlusFamily
 import com.example.ui.theme.JetBrainsMonoFamily
+import com.example.ui.theme.NotoSerifHebrewFamily
 import com.example.utils.CcatParser
 import com.example.utils.PosCategory
 import com.example.utils.VerseSyntaxReport
@@ -99,6 +101,7 @@ fun InterlinearScreen(
     mode: InterlinearMode,
     activeChapterKey: String,
     activeVerseKey: String,
+    otTextEdition: OtTextEdition,
     ntTextFilterMode: NtTextFilterMode,
     translatedGlossMap: Map<String, String>,
     autoTranslateStepBible: Boolean,
@@ -106,6 +109,7 @@ fun InterlinearScreen(
     onSelectBook: (String) -> Unit,
     onSelectWord: (WordData, String) -> Unit,
     onModeChange: (InterlinearMode) -> Unit,
+    onOtEditionChange: (OtTextEdition) -> Unit,
     onNtFilterModeChange: (NtTextFilterMode) -> Unit,
     onNavigate: (String, String) -> Unit,
     onOpenGrammarLibrary: () -> Unit,
@@ -180,6 +184,7 @@ fun InterlinearScreen(
     } else ""
 
     val isBatch1EligibleVerse = activeBookId == "lxx_gen" &&
+        otTextEdition != OtTextEdition.HEBREW &&
         activeChapterKey == "1" &&
         activeVerseKey in listOf("1", "2", "3", "4", "5")
 
@@ -214,12 +219,13 @@ fun InterlinearScreen(
         )
     }
 
-    if (showVerseDialog && versesInChapter.isNotEmpty()) {
+    if (showVerseDialog) {
         val verseOptions = remember(versesInChapter) {
-            versesInChapter.map { v ->
+            val real = versesInChapter.map { v ->
                 val lbl = if (v.v == "Título") "Tít." else v.v
                 v.v to lbl
             }
+            if (real.isNotEmpty()) real else (1..40).map { it.toString() to "v.$it" }
         }
         val chDisplay = if (currentChapterObj?.c == "Prolog") "Prólogo" else "Cap. ${currentChapterObj?.c ?: activeChapterKey}"
         FastNumberPickerDialog(
@@ -235,6 +241,12 @@ fun InterlinearScreen(
     }
 
     val listState = rememberLazyListState()
+
+    LaunchedEffect(otTextEdition, mode) {
+        if (otTextEdition == OtTextEdition.HEBREW && mode == InterlinearMode.BATCH1) {
+            onModeChange(InterlinearMode.CORPUS)
+        }
+    }
 
     LaunchedEffect(mode, activeBookId, activeChapterKey, activeVerseKey, batchVerses.size) {
         if (mode == InterlinearMode.BATCH1 && activeBookId == "lxx_gen" && activeChapterKey == "1") {
@@ -376,28 +388,84 @@ fun InterlinearScreen(
                         )
                     }
 
-                    // Compact status strip for active NT filter when options panel is collapsed
+                    // Direct quick switcher for Old Testament (LXX Greek vs Hebrew Masoretic)
+                    if (activeBookMeta?.testament == "LXX" || mode == InterlinearMode.BATCH1) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            OtTextEdition.entries.forEach { ed ->
+                                val selected = otTextEdition == ed
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .heightIn(min = 38.dp)
+                                        .background(
+                                            if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                                            ControlShape
+                                        )
+                                        .border(
+                                            if (selected) 1.5.dp else 0.5.dp,
+                                            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                                            ControlShape
+                                        )
+                                        .clickable { onOtEditionChange(ed) }
+                                        .padding(horizontal = 8.dp, vertical = 6.dp)
+                                        .testTag("ot_edition_${ed.name.lowercase()}"),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = if (ed == OtTextEdition.LXX) "AT: Septuaginta LXX" else "AT: Hebreo (Interlineal)",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                        color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // Direct quick switcher for New Testament (Spanish HGIB Interlineal vs NA28 Critical)
                     if (activeBookMeta?.testament == "NT" && !showOptionsPanel) {
                         Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(MaterialTheme.colorScheme.primaryContainer, ControlShape)
-                                .clickable { showOptionsPanel = true }
-                                .padding(horizontal = 10.dp, vertical = 5.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Text(
-                                text = "Edición NT activa: ${ntTextFilterMode.label}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                            Text(
-                                text = "Cambiar",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
-                            )
+                            listOf(
+                                NtTextFilterMode.HGIB to "NT: Interlineal ES (HGIB)",
+                                NtTextFilterMode.NA28 to "NT: Crítico NA28"
+                            ).forEach { (ntMode, label) ->
+                                val selected = ntTextFilterMode == ntMode
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .heightIn(min = 38.dp)
+                                        .background(
+                                            if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                                            ControlShape
+                                        )
+                                        .border(
+                                            if (selected) 1.5.dp else 0.5.dp,
+                                            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                                            ControlShape
+                                        )
+                                        .clickable { onNtFilterModeChange(ntMode) }
+                                        .padding(horizontal = 8.dp, vertical = 6.dp)
+                                        .testTag("nt_edition_${ntMode.name.lowercase()}"),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = label,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                        color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
                         }
                     }
 
@@ -506,6 +574,8 @@ fun InterlinearScreen(
                                             "Activo: Textus Receptus (incluye añadidos tradicionales del TR y omite variantes exclusivas de NA28)."
                                         NtTextFilterMode.TAGNT ->
                                             "Activo: texto combinado TAGNT completo (NA28 + TR + Bizantino juntos)."
+                                        NtTextFilterMode.HGIB ->
+                                            "Activo: Interlineal Griego NT en español nativo (hgib) con glosa, transliteración fonética y código Strong en cada palabra."
                                     },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -751,12 +821,14 @@ fun InterlinearScreen(
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
-                                        Text(
-                                            text = activeBook.nameGreek,
-                                            fontFamily = GentiumPlusFamily,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
+                                        if (activeBook.nameGreek.isNotBlank()) {
+                                            Text(
+                                                text = activeBook.nameGreek,
+                                                fontFamily = GentiumPlusFamily,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
                                         Text("·", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
                                         Text(
                                             text = activeBook.source,
@@ -803,22 +875,35 @@ fun InterlinearScreen(
 
                             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            val isHebrewBook = activeBook.testament == "HEB"
+                            if (isHebrewBook) {
+                                Text(
+                                    text = "Lectura de derecha a izquierda (← Hebreo Masorético)",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                            CompositionLocalProvider(
+                                LocalLayoutDirection provides if (isHebrewBook) LayoutDirection.Rtl else LayoutDirection.Ltr
                             ) {
-                                corpusWords.forEach { w ->
-                                    WordInterlinearTile(
-                                        word = w,
-                                        isSelected = selectedWordId == w.id,
-                                        showTranslit = showTranslit,
-                                        showGloss = showGloss,
-                                        showMorph = showMorph,
-                                        showBeginnerTag = showBeginnerTags,
-                                        translatedGlossMap = translatedGlossMap,
-                                        autoTranslateStepBible = autoTranslateStepBible,
-                                        onClick = { onSelectWord(w, verseDisplayRef) }
-                                    )
+                                FlowRow(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    corpusWords.forEach { w ->
+                                        WordInterlinearTile(
+                                            word = w,
+                                            isSelected = selectedWordId == w.id,
+                                            showTranslit = showTranslit,
+                                            showGloss = showGloss,
+                                            showMorph = showMorph,
+                                            showBeginnerTag = showBeginnerTags,
+                                            translatedGlossMap = translatedGlossMap,
+                                            autoTranslateStepBible = autoTranslateStepBible,
+                                            onClick = { onSelectWord(w, verseDisplayRef) }
+                                        )
+                                    }
                                 }
                             }
 
@@ -915,13 +1000,18 @@ fun InterlinearScreen(
                                                             )
                                                         }
                                                         if (item.greekSnippet.isNotBlank()) {
-                                                            Text(
-                                                                text = item.greekSnippet,
-                                                                fontFamily = GentiumPlusFamily,
-                                                                fontWeight = FontWeight.Bold,
-                                                                fontSize = 16.sp,
-                                                                color = MaterialTheme.colorScheme.primary
-                                                            )
+                                                            CompositionLocalProvider(
+                                                                LocalLayoutDirection provides if (isHebrewBook) LayoutDirection.Rtl else LayoutDirection.Ltr
+                                                            ) {
+                                                                Text(
+                                                                    text = item.greekSnippet,
+                                                                    fontFamily = if (isHebrewBook) NotoSerifHebrewFamily else GentiumPlusFamily,
+                                                                    fontWeight = FontWeight.Bold,
+                                                                    fontSize = if (isHebrewBook) 18.sp else 16.sp,
+                                                                    color = MaterialTheme.colorScheme.primary,
+                                                                    modifier = Modifier.fillMaxWidth()
+                                                                )
+                                                            }
                                                         }
                                                         Text(
                                                             text = item.description,
@@ -983,16 +1073,30 @@ fun InterlinearScreen(
                                                     )
                                                     verbs.forEach { v ->
                                                         val verbGloss = resolveWordTileGloss(v, translatedGlossMap, autoTranslateStepBible)
-                                                        Text(
-                                                            text = "${v.greekForm} ($verbGloss)",
-                                                            fontFamily = GentiumPlusFamily,
-                                                            style = MaterialTheme.typography.bodySmall,
-                                                            fontWeight = FontWeight.SemiBold,
-                                                            color = MaterialTheme.colorScheme.primary,
+                                                        Row(
                                                             modifier = Modifier
                                                                 .clickable { onSelectWord(v, verseDisplayRef) }
-                                                                .padding(horizontal = 4.dp)
-                                                        )
+                                                                .padding(horizontal = 4.dp),
+                                                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                                            verticalAlignment = Alignment.CenterVertically
+                                                        ) {
+                                                            CompositionLocalProvider(
+                                                                LocalLayoutDirection provides if (v.corpusSource == "HEB") LayoutDirection.Rtl else LayoutDirection.Ltr
+                                                            ) {
+                                                                Text(
+                                                                    text = v.greekForm,
+                                                                    fontFamily = if (v.corpusSource == "HEB") NotoSerifHebrewFamily else GentiumPlusFamily,
+                                                                    style = MaterialTheme.typography.bodySmall,
+                                                                    fontWeight = FontWeight.SemiBold,
+                                                                    color = MaterialTheme.colorScheme.primary
+                                                                )
+                                                            }
+                                                            Text(
+                                                                text = "($verbGloss)",
+                                                                style = MaterialTheme.typography.bodySmall,
+                                                                color = MaterialTheme.colorScheme.primary
+                                                            )
+                                                        }
                                                     }
                                                 }
                                             }
@@ -1002,10 +1106,15 @@ fun InterlinearScreen(
                             }
 
                             Text(
-                                text = if (activeBook.testament == "LXX") {
-                                    "Fuente directa: CCAT/CATSS lxxmorph (Rahlfs) + STEPBible TBESG/TFLSJ + TVTMS."
-                                } else {
-                                    "Fuente directa: STEPBible TAGNT (NA28/TR/Byz) + glosas literales neutras en español + STEPBible TBESG/TFLSJ."
+                                text = when {
+                                    activeBook.testament == "HEB" ->
+                                        "Fuente directa: Texto Hebreo Masorético (Interlineal Español · hgib) + Morfología hebrea y códigos Strong."
+                                    activeBook.testament == "LXX" ->
+                                        "Fuente directa: CCAT/CATSS lxxmorph (Rahlfs) + STEPBible TBESG/TFLSJ + TVTMS."
+                                    ntTextFilterMode == NtTextFilterMode.HGIB ->
+                                        "Fuente directa: Interlineal Griego NT en español (hgib) + códigos Strong y MACULA."
+                                    else ->
+                                        "Fuente directa: STEPBible TAGNT (NA28/TR/Byz) + glosas literales neutras en español + STEPBible TBESG/TFLSJ."
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1211,93 +1320,100 @@ private fun WordInterlinearTile(
         MaterialTheme.colorScheme.outline
     }
 
-    Column(
-        modifier = Modifier
-            .heightIn(min = 48.dp)
-            .background(containerColor, WordTileShape)
-            .border(if (isSelected) 1.5.dp else 1.dp, borderColor, WordTileShape)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 6.dp)
-            .testTag("word_tile_${word.id}"),
-        verticalArrangement = Arrangement.spacedBy(2.dp)
-    ) {
-        if (guide != null) {
-            val catColor = when (guide.posCategory) {
-                PosCategory.VERB -> MaterialTheme.colorScheme.primary
-                PosCategory.NOUN_OR_ARTICLE -> MaterialTheme.colorScheme.secondary
-                PosCategory.ADJ_OR_PRON -> MaterialTheme.colorScheme.tertiary
-                PosCategory.CONNECTOR -> MaterialTheme.colorScheme.onSurfaceVariant
-            }
-            Text(
-                text = guide.posCategory.shortLabel.uppercase(),
-                style = MaterialTheme.typography.labelSmall,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
-                color = catColor
-            )
-        }
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(3.dp)
+    val isHebrewWord = word.corpusSource == "HEB"
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Column(
+            modifier = Modifier
+                .heightIn(min = 48.dp)
+                .background(containerColor, WordTileShape)
+                .border(if (isSelected) 1.5.dp else 1.dp, borderColor, WordTileShape)
+                .clickable(onClick = onClick)
+                .padding(horizontal = 10.dp, vertical = 6.dp)
+                .testTag("word_tile_${word.id}"),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            Text(
-                text = word.greekForm,
-                fontFamily = GentiumPlusFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 20.sp,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            if (hasVariant) {
+            if (guide != null) {
+                val catColor = when (guide.posCategory) {
+                    PosCategory.VERB -> MaterialTheme.colorScheme.primary
+                    PosCategory.NOUN_OR_ARTICLE -> MaterialTheme.colorScheme.secondary
+                    PosCategory.ADJ_OR_PRON -> MaterialTheme.colorScheme.tertiary
+                    PosCategory.CONNECTOR -> MaterialTheme.colorScheme.onSurfaceVariant
+                }
                 Text(
-                    text = "*",
-                    fontFamily = JetBrainsMonoFamily,
-                    fontSize = 13.sp,
+                    text = guide.posCategory.shortLabel.uppercase(),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = catColor
                 )
             }
-            if (word.prefixReconstructed) {
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                CompositionLocalProvider(
+                    LocalLayoutDirection provides if (isHebrewWord) LayoutDirection.Rtl else LayoutDirection.Ltr
+                ) {
+                    Text(
+                        text = word.greekForm,
+                        fontFamily = if (isHebrewWord) NotoSerifHebrewFamily else GentiumPlusFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = if (isHebrewWord) 22.sp else 20.sp,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+                if (hasVariant) {
+                    Text(
+                        text = "*",
+                        fontFamily = JetBrainsMonoFamily,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                if (word.prefixReconstructed) {
+                    Text(
+                        text = "+",
+                        fontFamily = JetBrainsMonoFamily,
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                if (word.isLoadedTerm) {
+                    Text(
+                        text = "†",
+                        fontFamily = JetBrainsMonoFamily,
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.tertiary
+                    )
+                }
+            }
+
+            if (showTranslit) {
                 Text(
-                    text = "+",
-                    fontFamily = JetBrainsMonoFamily,
-                    fontSize = 13.sp,
+                    text = word.transliteration,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontStyle = FontStyle.Italic,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            if (word.isLoadedTerm) {
+            if (showGloss) {
                 Text(
-                    text = "†",
-                    fontFamily = JetBrainsMonoFamily,
-                    fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.tertiary
+                    text = resolveWordTileGloss(word, translatedGlossMap, autoTranslateStepBible),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
-        }
-
-        if (showTranslit) {
-            Text(
-                text = word.transliteration,
-                style = MaterialTheme.typography.bodySmall,
-                fontStyle = FontStyle.Italic,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        if (showGloss) {
-            Text(
-                text = resolveWordTileGloss(word, translatedGlossMap, autoTranslateStepBible),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-        }
-        if (showMorph) {
-            Text(
-                text = word.morphCode,
-                fontFamily = JetBrainsMonoFamily,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            if (showMorph) {
+                Text(
+                    text = word.morphCode,
+                    fontFamily = JetBrainsMonoFamily,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }

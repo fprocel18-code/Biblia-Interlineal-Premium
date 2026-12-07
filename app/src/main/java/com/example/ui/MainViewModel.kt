@@ -17,12 +17,14 @@ import com.example.data.GrammarTranslationRecord
 import com.example.data.GrammarTranslationRevision
 import com.example.data.GrammarTranslationStore
 import com.example.data.GreekGrammarRepository
+import com.example.data.HebrewConcordanceEntry
 import com.example.data.LemmaConcordanceEntry
 import com.example.data.MaculaWordAnnotation
 import com.example.data.NtGlossMap
 import com.example.data.NtTextFilterMode
 import com.example.data.OpenStrongsRepository
 import com.example.data.OpenStrongsStatus
+import com.example.data.OtTextEdition
 import com.example.data.RandomVerseSample
 import com.example.data.RawCcatWord
 import com.example.data.ReviewStatus
@@ -31,6 +33,7 @@ import com.example.data.StudyNote
 import com.example.data.StudyNotesRepository
 import com.example.data.TbesgAll
 import com.example.data.TranslationQaReport
+import com.example.data.WordConcordanceReport
 import com.example.data.WordData
 import com.example.utils.BookLemmaOccurrence
 import com.example.utils.CcatParser
@@ -88,6 +91,7 @@ data class MainUiState(
     val tbesgAll: TbesgAll? = null,
     val ntGlossMap: NtGlossMap? = null,
     val lemmaIndex: List<LemmaConcordanceEntry>? = null,
+    val hebrewLemmaIndex: List<HebrewConcordanceEntry>? = null,
     val corpusError: String? = null,
     val selectedWord: WordData? = null,
     val selectedVerseRef: String = "Gn 1:1 (1:1)",
@@ -100,7 +104,8 @@ data class MainUiState(
     val uploadedMlxxPreview: List<ParsedMlxxVersePreview>? = null,
     val manuscriptImageUri: Uri? = null,
     val manuscriptHotspots: List<ImageHotspot> = emptyList(),
-    val ntTextFilterMode: NtTextFilterMode = NtTextFilterMode.NA28,
+    val otTextEdition: OtTextEdition = OtTextEdition.LXX,
+    val ntTextFilterMode: NtTextFilterMode = NtTextFilterMode.HGIB,
     val autoTranslateStepBible: Boolean = true,
     val translatedTbesgKey: String? = null,
     val translatedTbesgGloss: String? = null,
@@ -119,6 +124,8 @@ data class MainUiState(
     val translatedOpenStrongsProvenance: DataProvenance = DataProvenance.ORIGINAL_LINGUISTIC_DATA,
     val translatedOpenStrongsDoneKey: String? = null,
     val translatedStrongSearchMap: Map<String, String> = emptyMap(),
+    val greekStrongGlosses: Map<String, String> = emptyMap(),
+    val greekLemmaToStrongs: Map<String, String> = emptyMap(),
     // Integrated Grammar Library & Course Modal (no redundant AppTab.LEARN)
     val showGrammarSheet: Boolean = false,
     val grammarSheetTab: Int = 0,
@@ -132,6 +139,8 @@ data class MainUiState(
     val activeWordSyntaxDetail: WordSyntaxDetail? = null,
     val activeWordRecommendedRules: List<GrammarRuleEntry> = emptyList(),
     val activeWordLemmaConcordance: LemmaConcordanceEntry? = null,
+    val activeWordConcordance: WordConcordanceReport? = null,
+    val loadingConcordance: Boolean = false,
     // Translation Memory & QA State
     val translationQaReport: TranslationQaReport? = null,
     val translationRecords: List<GrammarTranslationRecord> = emptyList(),
@@ -157,6 +166,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private var verseBuildJob: Job? = null
     private var lemmaLoadJob: Job? = null
     private var samplesLoadJob: Job? = null
+    private var concordanceJob: Job? = null
     private var cachedBookOccurrences: Pair<String, Map<String, BookLemmaOccurrence>>? = null
     @Volatile
     private var cachedMaculaBook: Pair<String, Map<String, List<MaculaWordAnnotation>>>? = null
@@ -187,12 +197,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 // Yield briefly so the first Home UI frames draw cleanly at full speed
                 delay(180)
 
-                // Stage 2: Load Batch 1, TBESG lexicon, NT Spanish gloss index, and didactic grammar data
+                // Stage 2: Load Batch 1, TBESG index, NT Spanish gloss index, grammar rules, and bundled Spanish Strong dictionaries
                 val batch1 = repository.loadBatch1()
                 val tbesg = repository.loadTbesgAll()
                 val ntGlossMap = repository.loadNtGlossMap()
                 val rules = grammarRepo.loadRules()
                 val modules = grammarRepo.loadCourseModules()
+                val ensuredStrongs = if (!strongsStatus.isReady) {
+                    openStrongsRepo.ensureLoaded().getOrDefault(strongsStatus)
+                } else strongsStatus
+                val (greekGlosses, greekLemmaMap) = if (ensuredStrongs.isReady) {
+                    openStrongsRepo.loadGreekGlossAndLemmaMaps()
+                } else {
+                    emptyMap<String, String>() to emptyMap()
+                }
                 val firstWord = batch1.verses.firstOrNull()?.words?.firstOrNull()
                 val firstRef = batch1.verses.firstOrNull()?.refDisplay ?: "Gn 1:1 (1:1)"
 
@@ -203,6 +221,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         ntGlossMap = ntGlossMap,
                         grammarRules = rules,
                         courseModules = modules,
+                        openStrongsStatus = ensuredStrongs,
+                        greekStrongGlosses = greekGlosses,
+                        greekLemmaToStrongs = greekLemmaMap,
                         selectedWord = it.selectedWord ?: firstWord,
                         selectedVerseRef = if (it.selectedWord == null) firstRef else it.selectedVerseRef
                     )
@@ -212,11 +233,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 if (_uiState.value.activeBook != null) {
                     rebuildCurrentCorpusWords()
                 }
-
-                // Stage 3: Politely sync Strong dictionary after initial navigation settles
-                delay(1200)
-                if (!strongsStatus.isReady || strongsStatus.hebrewCount < 1000) {
-                    syncOpenStrongsInBackground()
+                _uiState.value.selectedWord?.let {
+                    resolveOpenStrongs(it)
+                    resolveWordConcordance(it)
                 }
             } catch (e: Exception) {
                 _uiState.update {
@@ -235,10 +254,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun ensureSearchIndexLoaded() {
         ensureActiveBookLoaded()
-        if (_uiState.value.lemmaIndex != null || lemmaLoadJob?.isActive == true) return
+        if ((_uiState.value.lemmaIndex != null && _uiState.value.hebrewLemmaIndex != null) || lemmaLoadJob?.isActive == true) return
         lemmaLoadJob = viewModelScope.launch {
-            runCatching { repository.loadLemmaIndex() }.onSuccess { idx ->
-                _uiState.update { it.copy(lemmaIndex = idx) }
+            if (_uiState.value.lemmaIndex == null) {
+                runCatching { repository.loadLemmaIndex() }.onSuccess { idx ->
+                    _uiState.update { it.copy(lemmaIndex = idx) }
+                }
+            }
+            if (_uiState.value.hebrewLemmaIndex == null) {
+                runCatching { repository.loadHebrewLemmaIndex() }.onSuccess { hIdx ->
+                    _uiState.update { it.copy(hebrewLemmaIndex = hIdx) }
+                }
             }
         }
     }
@@ -279,7 +305,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(loadingBook = true) }
         try {
             val mode = _uiState.value.ntTextFilterMode
-            val bookData = repository.loadBook(bookId, mode)
+            val otEdition = _uiState.value.otTextEdition
+            val bookData = repository.loadBook(bookId, mode, otEdition)
             val occIndex = repository.getOrBuildBookOccurrences(bookData)
             cachedBookOccurrences = bookData.id to occIndex
             if (bookData.testament == "NT") {
@@ -336,12 +363,31 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     suspend fun loadBookForBrowse(bookId: String): BookCorpus? {
         val currentActive = _uiState.value.activeBook
-        if (currentActive != null && currentActive.id == bookId) {
+        val expectedTestament = when {
+            bookId.startsWith("lxx_") && _uiState.value.otTextEdition == OtTextEdition.HEBREW -> "HEB"
+            bookId.startsWith("lxx_") -> "LXX"
+            else -> "NT"
+        }
+        if (currentActive != null && currentActive.id == bookId && currentActive.testament == expectedTestament) {
             return currentActive
         }
         return runCatching {
-            repository.loadBook(bookId, _uiState.value.ntTextFilterMode)
+            repository.loadBook(bookId, _uiState.value.ntTextFilterMode, _uiState.value.otTextEdition)
         }.getOrNull()
+    }
+
+    fun setOtEdition(edition: OtTextEdition) {
+        val prev = _uiState.value.otTextEdition
+        val shouldSwitchOutOfBatch = edition == OtTextEdition.HEBREW
+        _uiState.update {
+            it.copy(
+                otTextEdition = edition,
+                interlinearMode = if (shouldSwitchOutOfBatch) InterlinearMode.CORPUS else it.interlinearMode
+            )
+        }
+        if (_uiState.value.activeBookId.startsWith("lxx_")) {
+            loadBook(_uiState.value.activeBookId)
+        }
     }
 
     fun setNtFilterMode(mode: NtTextFilterMode) {
@@ -371,7 +417,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 verse = vsObj,
                 tbesgAll = tbesg,
                 occurrenceIndex = occ,
-                ntGlossMap = ntGlossMap
+                ntGlossMap = ntGlossMap,
+                greekStrongGlosses = stateSnapshot.greekStrongGlosses,
+                greekLemmaToStrongs = stateSnapshot.greekLemmaToStrongs
             )
 
             val maculaBook = if (book.testament == "NT") {
@@ -417,7 +465,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         when (tab) {
             AppTab.INTERLINEAR -> ensureActiveBookLoaded()
             AppTab.SEARCH -> ensureSearchIndexLoaded()
-            AppTab.VERIFICATION -> ensureVerificationSamplesLoaded()
             else -> {}
         }
     }
@@ -587,7 +634,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun jumpToBookVerse(bookId: String, chapterKey: String, verseKey: String) {
-        val targetMode = if (bookId == "lxx_gen" && chapterKey == "1" && verseKey in listOf("1", "2", "3", "4", "5")) {
+        val targetMode = if (bookId == "lxx_gen" &&
+            _uiState.value.otTextEdition != OtTextEdition.HEBREW &&
+            chapterKey == "1" &&
+            verseKey in listOf("1", "2", "3", "4", "5")
+        ) {
             InterlinearMode.BATCH1
         } else {
             InterlinearMode.CORPUS
@@ -688,15 +739,37 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 activeWordSyntaxDetail = syntaxDetail,
                 activeWordRecommendedRules = recRules,
                 activeWordLemmaConcordance = lemmaHit,
+                activeWordConcordance = if (sameWord) it.activeWordConcordance else null,
+                loadingConcordance = !sameWord || it.activeWordConcordance == null,
                 translatedTbesgFailed = if (sameWord) it.translatedTbesgFailed else false,
                 translatedTflsjFailed = if (sameWord) it.translatedTflsjFailed else false,
                 translatedOpenStrongsDoneKey = if (sameWord) it.translatedOpenStrongsDoneKey else null
             )
         }
         resolveTegmcAndLemmaConcordance(word)
-        resolveTflsj(word)
-        translateTbesgForWord(word)
         resolveOpenStrongs(word)
+        resolveWordConcordance(word)
+    }
+
+    private fun resolveWordConcordance(word: WordData) {
+        val targetWordId = word.id
+        concordanceJob?.cancel()
+        concordanceJob = viewModelScope.launch {
+            val catalog = _uiState.value.catalog.ifEmpty {
+                runCatching { repository.loadCatalog() }.getOrDefault(emptyList())
+            }
+            val report = runCatching {
+                repository.loadWordConcordance(word, catalog)
+            }.getOrNull()
+            _uiState.update { state ->
+                if (state.selectedWord?.id == targetWordId) {
+                    state.copy(
+                        activeWordConcordance = report,
+                        loadingConcordance = false
+                    )
+                } else state
+            }
+        }
     }
 
     private fun findLemmaConcordance(
@@ -716,7 +789,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private fun resolveTegmcAndLemmaConcordance(word: WordData) {
         val targetWordId = word.id
         viewModelScope.launch {
-            val tegmc = grammarRepo.lookupTegmc(word.morphCode)
+            val isHebrew = word.corpusSource == "HEB"
+            val tegmc = if (isHebrew) null else grammarRepo.lookupTegmc(word.morphCode)
             var morphDetail = GreekSyntaxAnalyzer.buildWordMorphDetail(word, tegmc)
             if (tegmc != null && tegmc.d.isNotBlank() && _uiState.value.autoTranslateStepBible) {
                 val rec = translator.translateSourcedEntry(
@@ -875,6 +949,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun resolveTflsj(word: WordData) {
+        if (word.corpusSource == "HEB") {
+            _uiState.update {
+                it.copy(resolvedTflsjKey = word.id, resolvedTflsjText = word.lexiconTFLSJ.entry)
+            }
+            return
+        }
         if (!word.lexiconTFLSJ.entry.startsWith("Cargando")) {
             _uiState.update {
                 it.copy(resolvedTflsjKey = word.id, resolvedTflsjText = word.lexiconTFLSJ.entry)
@@ -931,7 +1011,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    suspend fun searchOpenStrongs(query: String): List<StrongDictionaryEntry> = openStrongsRepo.search(query)
+    suspend fun searchOpenStrongs(query: String): List<StrongDictionaryEntry> {
+        if (!_uiState.value.openStrongsStatus.isReady) {
+            openStrongsRepo.ensureLoaded().onSuccess { status ->
+                _uiState.update { it.copy(openStrongsStatus = status) }
+            }
+        }
+        return openStrongsRepo.search(query)
+    }
 
     fun syncOpenStrongsInBackground() {
         if (_uiState.value.openStrongsStatus.isDownloading) return
@@ -939,16 +1026,26 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _uiState.update {
                 it.copy(openStrongsStatus = it.openStrongsStatus.copy(isDownloading = true, error = null))
             }
-            val res = openStrongsRepo.ensureDownloaded()
+            val res = openStrongsRepo.ensureLoaded()
             res.onSuccess { status ->
-                _uiState.update { it.copy(openStrongsStatus = status) }
+                val (greekGlosses, greekLemmaMap) = openStrongsRepo.loadGreekGlossAndLemmaMaps()
+                _uiState.update {
+                    it.copy(
+                        openStrongsStatus = status,
+                        greekStrongGlosses = greekGlosses,
+                        greekLemmaToStrongs = greekLemmaMap
+                    )
+                }
+                if (_uiState.value.activeBook != null) {
+                    rebuildCurrentCorpusWords()
+                }
                 _uiState.value.selectedWord?.let { resolveOpenStrongs(it) }
             }.onFailure { err ->
                 _uiState.update {
                     it.copy(
                         openStrongsStatus = it.openStrongsStatus.copy(
                             isDownloading = false,
-                            error = err.message ?: "No se pudo descargar el diccionario Strong."
+                            error = err.message ?: "No se pudieron indexar los diccionarios Strong."
                         )
                     )
                 }
@@ -957,59 +1054,37 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun translateOpenStrongsSearchResults(entries: List<StrongDictionaryEntry>) {
-        if (!_uiState.value.autoTranslateStepBible || entries.isEmpty()) return
-        val existing = _uiState.value.translatedStrongSearchMap
-        val missing = entries.filter { !existing.containsKey(it.code) }.take(20)
-        if (missing.isEmpty()) return
-
-        viewModelScope.launch {
-            val updates = mutableMapOf<String, String>()
-            for (entry in missing) {
-                val enText = entry.toFormattedEnglishText()
-                val esText = translator.translateEnToEs(enText)
-                if (!esText.isNullOrBlank()) {
-                    updates[entry.code] = esText
-                }
-            }
-            if (updates.isNotEmpty()) {
-                _uiState.update { state ->
-                    state.copy(translatedStrongSearchMap = state.translatedStrongSearchMap + updates)
-                }
-            }
-        }
+        // Los diccionarios Strong integrados ya están en español nativo.
     }
 
     private fun resolveOpenStrongs(word: WordData) {
-        if (!_uiState.value.openStrongsStatus.isReady) return
         val targetWordId = word.id
         val strongId = word.strongsId
-        if (strongId.isBlank() || strongId == "sin dato") {
-            _uiState.update {
-                if (it.selectedWord?.id == targetWordId) {
-                    it.copy(
-                        resolvedOpenStrongsKey = targetWordId,
-                        resolvedOpenStrongsEntry = null,
-                        translatedOpenStrongsText = null,
-                        translatedOpenStrongsDoneKey = targetWordId
-                    )
-                } else it
-            }
-            return
-        }
+        val isHebrew = word.corpusSource == "HEB"
         viewModelScope.launch {
-            val entry = runCatching { openStrongsRepo.lookup(strongId) }.getOrNull()
+            if (!_uiState.value.openStrongsStatus.isReady) {
+                openStrongsRepo.ensureLoaded().onSuccess { status ->
+                    _uiState.update { it.copy(openStrongsStatus = status) }
+                }
+            }
+            val entry = runCatching {
+                openStrongsRepo.lookup(
+                    strongCode = strongId,
+                    fallbackLemma = word.lemma,
+                    isHebrew = isHebrew
+                )
+            }.getOrNull()
+            val formatted = entry?.toFormattedSpanishText()
             _uiState.update {
                 if (it.selectedWord?.id == targetWordId) {
                     it.copy(
                         resolvedOpenStrongsKey = targetWordId,
                         resolvedOpenStrongsEntry = entry,
-                        translatedOpenStrongsText = null,
-                        translatedOpenStrongsDoneKey = if (entry == null) targetWordId else null
+                        translatedOpenStrongsText = formatted,
+                        translatedOpenStrongsProvenance = DataProvenance.ORIGINAL_LINGUISTIC_DATA,
+                        translatedOpenStrongsDoneKey = targetWordId
                     )
                 } else it
-            }
-            if (entry != null && _uiState.value.autoTranslateStepBible) {
-                translateOpenStrongsForWord(targetWordId, entry)
             }
         }
     }

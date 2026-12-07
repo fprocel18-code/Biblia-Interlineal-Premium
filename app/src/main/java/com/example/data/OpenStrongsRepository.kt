@@ -13,9 +13,7 @@ import kotlinx.coroutines.withContext
 import java.io.BufferedInputStream
 import java.io.BufferedReader
 import java.io.InputStreamReader
-import java.io.PushbackReader
-import java.net.HttpURLConnection
-import java.net.URL
+import java.io.Reader
 
 data class StrongDictionaryEntry(
     val code: String,
@@ -24,21 +22,35 @@ data class StrongDictionaryEntry(
     val pronunciation: String,
     val derivation: String,
     val strongsDef: String,
-    val kjvDef: String
+    val kjvDef: String,
+    val partOfSpeech: String = ""
 ) {
-    fun toFormattedEnglishText(): String = buildString {
-        if (strongsDef.isNotBlank()) {
-            append("Definition: ").append(strongsDef.trim())
+    fun toFormattedSpanishText(): String = buildString {
+        if (partOfSpeech.isNotBlank() && partOfSpeech != "-") {
+            append("Categoría: ").append(partOfSpeech.trim())
         }
-        if (kjvDef.isNotBlank()) {
-            if (isNotEmpty()) append("\n\n")
-            append("KJV usage: ").append(kjvDef.trim())
+        if (pronunciation.isNotBlank() && pronunciation != "-") {
+            if (isNotEmpty()) append(" · ")
+            append("Pronunciación: ").append(pronunciation.trim())
         }
-        if (derivation.isNotBlank()) {
+        if (strongsDef.isNotBlank() && strongsDef != "-") {
             if (isNotEmpty()) append("\n\n")
-            append("Derivation: ").append(derivation.trim())
+            append("Definición: ").append(strongsDef.trim())
+        }
+        if (kjvDef.isNotBlank() && kjvDef != "-") {
+            if (isNotEmpty()) append("\n\n")
+            append("Uso / traducción: ").append(kjvDef.trim())
+        }
+        if (derivation.isNotBlank() && derivation != "-") {
+            if (isNotEmpty()) append("\n\n")
+            append("Origen: ").append(derivation.trim())
         }
     }
+
+    fun toFormattedEnglishText(): String = toFormattedSpanishText()
+
+    fun toConciseSpanishGloss(): String =
+        OpenStrongsRepository.extractConciseSpanishGloss(strongsDef, kjvDef)
 }
 
 data class OpenStrongsStatus(
@@ -51,14 +63,15 @@ data class OpenStrongsStatus(
 
 class OpenStrongsRepository(context: Context) {
 
-    private val dbHelper = StrongsDbHelper(context.applicationContext)
-    private val entryCache = LruCache<String, StrongDictionaryEntry>(256)
+    private val appContext = context.applicationContext
+    private val dbHelper = StrongsDbHelper(appContext)
+    private val entryCache = LruCache<String, StrongDictionaryEntry>(512)
     private val syncMutex = Mutex()
 
     fun getStatus(): OpenStrongsStatus {
         val (gr, heb) = dbHelper.getCounts()
         return OpenStrongsStatus(
-            isReady = gr > 0,
+            isReady = gr >= EXPECTED_MIN_GREEK && heb >= EXPECTED_MIN_HEBREW,
             isDownloading = false,
             greekCount = gr,
             hebrewCount = heb,
@@ -66,11 +79,13 @@ class OpenStrongsRepository(context: Context) {
         )
     }
 
-    suspend fun ensureDownloaded(): Result<OpenStrongsStatus> = withContext(Dispatchers.IO) {
+    suspend fun ensureDownloaded(): Result<OpenStrongsStatus> = ensureLoaded()
+
+    suspend fun ensureLoaded(): Result<OpenStrongsStatus> = withContext(Dispatchers.IO) {
         syncMutex.withLock {
             runCatching {
                 val (existingGr, existingHeb) = dbHelper.getCounts()
-                if (existingGr > 1000 && existingHeb > 1000) {
+                if (existingGr >= EXPECTED_MIN_GREEK && existingHeb >= EXPECTED_MIN_HEBREW) {
                     return@runCatching OpenStrongsStatus(
                         isReady = true,
                         isDownloading = false,
@@ -79,17 +94,17 @@ class OpenStrongsRepository(context: Context) {
                     )
                 }
 
-                if (existingGr < 1000) {
-                    downloadAndIndexDictionary(GREEK_URL, testament = "G")
+                if (existingGr < EXPECTED_MIN_GREEK) {
+                    indexBundledDictionaryAsset(GREEK_ASSET_PATH, testament = "G")
                 }
 
-                if (existingHeb < 1000) {
-                    downloadAndIndexDictionary(HEBREW_URL, testament = "H")
+                if (existingHeb < EXPECTED_MIN_HEBREW) {
+                    indexBundledDictionaryAsset(HEBREW_ASSET_PATH, testament = "H")
                 }
 
                 val (gr, heb) = dbHelper.getCounts()
-                if (gr == 0) {
-                    error("No se pudieron indexar entradas del diccionario Strong.")
+                if (gr == 0 || heb == 0) {
+                    error("No se pudieron indexar los diccionarios Strong integrados.")
                 }
                 synchronized(entryCache) { entryCache.evictAll() }
                 OpenStrongsStatus(
@@ -102,162 +117,84 @@ class OpenStrongsRepository(context: Context) {
         }
     }
 
-    suspend fun lookup(strongCode: String): StrongDictionaryEntry? = withContext(Dispatchers.IO) {
-        val normalized = normalizeCode(strongCode) ?: return@withContext null
-        synchronized(entryCache) {
-            entryCache.get(normalized)?.let { return@withContext it }
-        }
-        val candidates = buildLookupCandidates(strongCode)
-        val hit = dbHelper.findByCodes(candidates) ?: return@withContext null
-        synchronized(entryCache) {
-            entryCache.put(normalized, hit)
-        }
-        hit
-    }
-
-    suspend fun search(query: String, limit: Int = 30): List<StrongDictionaryEntry> = withContext(Dispatchers.IO) {
-        val q = query.trim()
-        if (q.length < 2) return@withContext emptyList()
-        val exactCandidates = if (Regex("^[GHgh]?\\d+[A-Za-z]?$").matches(q)) {
-            buildLookupCandidates(q)
-        } else {
-            emptyList()
-        }
-        dbHelper.search(q, exactCandidates, limit)
-    }
-
-    private fun downloadAndIndexDictionary(urlStr: String, testament: String) {
-        val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
-            requestMethod = "GET"
-            instanceFollowRedirects = true
-            connectTimeout = 15000
-            readTimeout = 30000
-            setRequestProperty("User-Agent", "SeptuagintaLXX-Android/1.0")
-        }
-        try {
-            if (conn.responseCode !in 200..299) {
-                error("Error HTTP ${conn.responseCode} al descargar el diccionario Strong.")
+    suspend fun loadGreekGlossAndLemmaMaps(): Pair<Map<String, String>, Map<String, String>> =
+        withContext(Dispatchers.IO) {
+            val status = getStatus()
+            if (!status.isReady) {
+                ensureLoaded()
             }
-            val pushback = PushbackReader(
-                BufferedReader(InputStreamReader(BufferedInputStream(conn.inputStream, 16384), Charsets.UTF_8), 16384),
-                1
-            )
-            pushback.use { reader ->
-                // Advance safely to the JSON object assignment (`= {`) skipping any header comments
-                var seenEquals = false
-                var foundStart = false
-                while (true) {
-                    val chInt = reader.read()
-                    if (chInt == -1) break
-                    val ch = chInt.toChar()
-                    if (ch == '=') {
-                        seenEquals = true
-                    } else if (seenEquals && ch == '{') {
-                        reader.unread(chInt)
-                        foundStart = true
-                        break
-                    } else if (seenEquals && !ch.isWhitespace()) {
-                        seenEquals = false
-                    }
-                }
-                if (!foundStart) {
-                    error("Formato inválido en el archivo Strong de OpenScriptures.")
-                }
+            dbHelper.loadGreekGlossAndLemmaMaps()
+        }
 
+    suspend fun lookup(
+        strongCode: String,
+        fallbackLemma: String = "",
+        isHebrew: Boolean = false
+    ): StrongDictionaryEntry? = withContext(Dispatchers.IO) {
+        val normalized = normalizeCode(strongCode)
+        if (normalized != null) {
+            synchronized(entryCache) {
+                entryCache.get(normalized)?.let { return@withContext it }
+            }
+            val candidates = buildLookupCandidates(strongCode)
+            val hit = dbHelper.findByCodes(candidates)
+            if (hit != null) {
+                synchronized(entryCache) {
+                    entryCache.put(normalized, hit)
+                }
+                return@withContext hit
+            }
+        }
+        val cleanLemma = fallbackLemma.trim()
+        if (cleanLemma.isNotEmpty()) {
+            val testament = if (isHebrew) "H" else "G"
+            val lemmaCacheKey = "$testament:$cleanLemma"
+            synchronized(entryCache) {
+                entryCache.get(lemmaCacheKey)?.let { return@withContext it }
+            }
+            val lemmaHit = dbHelper.findByLemma(cleanLemma, testament)
+            if (lemmaHit != null) {
+                synchronized(entryCache) {
+                    entryCache.put(lemmaCacheKey, lemmaHit)
+                }
+                return@withContext lemmaHit
+            }
+        }
+        null
+    }
+
+    suspend fun search(query: String, limit: Int = 40): List<StrongDictionaryEntry> =
+        withContext(Dispatchers.IO) {
+            val q = query.trim()
+            if (q.length < 2) return@withContext emptyList()
+            val exactCandidates = if (Regex("^[GHgh]?\\d+[A-Za-z]?$").matches(q)) {
+                buildLookupCandidates(q)
+            } else {
+                emptyList()
+            }
+            dbHelper.search(q, exactCandidates, limit)
+        }
+
+    private fun indexBundledDictionaryAsset(assetPath: String, testament: String) {
+        appContext.assets.open(assetPath).use { rawStream ->
+            BufferedReader(
+                InputStreamReader(BufferedInputStream(rawStream, 32768), Charsets.UTF_8),
+                32768
+            ).use { reader ->
                 val batch = ArrayList<StrongDictionaryEntry>(500)
-                JsonReader(reader).use { jsonReader ->
-                    jsonReader.isLenient = true
-                    jsonReader.beginObject()
-                    while (jsonReader.hasNext()) {
-                        val rawKey = jsonReader.nextName().trim().uppercase()
-                        if (jsonReader.peek() != JsonToken.BEGIN_OBJECT) {
-                            jsonReader.skipValue()
-                            continue
-                        }
-                        var lemma = ""
-                        var translit = ""
-                        var pron = ""
-                        var derivation = ""
-                        var strongsDef = ""
-                        var kjvDef = ""
-
-                        jsonReader.beginObject()
-                        while (jsonReader.hasNext()) {
-                            when (jsonReader.nextName()) {
-                                "lemma" -> lemma = jsonReader.nextStringOrEmpty()
-                                "translit", "xlit" -> {
-                                    val v = jsonReader.nextStringOrEmpty()
-                                    if (translit.isEmpty()) translit = v
-                                }
-                                "pron" -> pron = jsonReader.nextStringOrEmpty()
-                                "derivation" -> derivation = jsonReader.nextStringOrEmpty()
-                                "strongs_def" -> strongsDef = jsonReader.nextStringOrEmpty()
-                                "kjv_def" -> kjvDef = jsonReader.nextStringOrEmpty()
-                                else -> jsonReader.skipValue()
-                            }
-                        }
-                        jsonReader.endObject()
-
-                        if (rawKey.isNotEmpty()) {
-                            batch.add(
-                                StrongDictionaryEntry(
-                                    code = rawKey,
-                                    lemma = lemma.trim(),
-                                    translit = translit.trim(),
-                                    pronunciation = pron.trim(),
-                                    derivation = cleanStrongMarkup(derivation),
-                                    strongsDef = cleanStrongMarkup(strongsDef),
-                                    kjvDef = cleanStrongMarkup(kjvDef, stripKjvPrefix = true)
-                                )
-                            )
-                            if (batch.size >= 500) {
-                                dbHelper.insertBatch(batch, testament)
-                                batch.clear()
-                            }
-                        }
+                streamEntriesFromReader(reader, testament) { entry ->
+                    batch.add(entry)
+                    if (batch.size >= 500) {
+                        dbHelper.insertBatch(batch, testament)
+                        batch.clear()
                     }
-                    jsonReader.endObject()
                 }
                 if (batch.isNotEmpty()) {
                     dbHelper.insertBatch(batch, testament)
                     batch.clear()
                 }
             }
-        } finally {
-            conn.disconnect()
         }
-    }
-
-    private fun JsonReader.nextStringOrEmpty(): String {
-        return when (peek()) {
-            JsonToken.NULL -> {
-                nextNull()
-                ""
-            }
-            JsonToken.STRING -> nextString()
-            else -> {
-                skipValue()
-                ""
-            }
-        }
-    }
-
-    private fun cleanStrongMarkup(text: String, stripKjvPrefix: Boolean = false): String {
-        var out = text.replace(BRACED_STRONG_REGEX, "$1")
-            .replace(Regex("\\s+"), " ")
-            .trim()
-        if (stripKjvPrefix) {
-            out = out.removePrefix(":--").removePrefix("--").trim()
-        }
-        return out
-    }
-
-    private fun normalizeCode(raw: String): String? {
-        val m = Regex("^([GHgh])?0*(\\d+)([A-Za-z])?$").find(raw.trim()) ?: return null
-        val prefix = m.groupValues[1].uppercase().ifEmpty { "G" }
-        val num = m.groupValues[2].toIntOrNull() ?: return null
-        val suffix = m.groupValues[3].uppercase()
-        return "$prefix$num$suffix"
     }
 
     private fun buildLookupCandidates(raw: String): List<String> {
@@ -281,7 +218,7 @@ class OpenStrongsRepository(context: Context) {
     }
 
     private class StrongsDbHelper(context: Context) :
-        SQLiteOpenHelper(context, "openscriptures_strongs.db", null, 1) {
+        SQLiteOpenHelper(context, "openscriptures_strongs.db", null, DATABASE_VERSION) {
 
         override fun onCreate(db: SQLiteDatabase) {
             db.execSQL(
@@ -291,12 +228,14 @@ class OpenStrongsRepository(context: Context) {
                     "lemma TEXT NOT NULL, " +
                     "translit TEXT NOT NULL, " +
                     "pronunciation TEXT NOT NULL, " +
+                    "part_of_speech TEXT NOT NULL, " +
                     "derivation TEXT NOT NULL, " +
                     "strongs_def TEXT NOT NULL, " +
                     "kjv_def TEXT NOT NULL" +
                     ")"
             )
             db.execSQL("CREATE INDEX IF NOT EXISTS idx_strongs_testament ON strongs(testament)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS idx_strongs_lemma ON strongs(testament, lemma)")
         }
 
         override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -330,8 +269,8 @@ class OpenStrongsRepository(context: Context) {
             try {
                 val stmt = db.compileStatement(
                     "INSERT OR REPLACE INTO strongs " +
-                        "(code, testament, lemma, translit, pronunciation, derivation, strongs_def, kjv_def) " +
-                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+                        "(code, testament, lemma, translit, pronunciation, part_of_speech, derivation, strongs_def, kjv_def) " +
+                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
                 )
                 for (e in entries) {
                     stmt.clearBindings()
@@ -340,9 +279,10 @@ class OpenStrongsRepository(context: Context) {
                     stmt.bindString(3, e.lemma)
                     stmt.bindString(4, e.translit)
                     stmt.bindString(5, e.pronunciation)
-                    stmt.bindString(6, e.derivation)
-                    stmt.bindString(7, e.strongsDef)
-                    stmt.bindString(8, e.kjvDef)
+                    stmt.bindString(6, e.partOfSpeech)
+                    stmt.bindString(7, e.derivation)
+                    stmt.bindString(8, e.strongsDef)
+                    stmt.bindString(9, e.kjvDef)
                     stmt.executeInsert()
                 }
                 db.setTransactionSuccessful()
@@ -354,7 +294,7 @@ class OpenStrongsRepository(context: Context) {
         fun findByCodes(candidates: List<String>): StrongDictionaryEntry? {
             if (candidates.isEmpty()) return null
             val placeholders = candidates.joinToString(",") { "?" }
-            val sql = "SELECT code, lemma, translit, pronunciation, derivation, strongs_def, kjv_def " +
+            val sql = "SELECT code, lemma, translit, pronunciation, part_of_speech, derivation, strongs_def, kjv_def " +
                 "FROM strongs WHERE code IN ($placeholders) LIMIT 1"
             return runCatching {
                 readableDatabase.rawQuery(sql, candidates.toTypedArray()).use { c ->
@@ -363,13 +303,49 @@ class OpenStrongsRepository(context: Context) {
             }.getOrNull()
         }
 
+        fun findByLemma(lemma: String, testament: String): StrongDictionaryEntry? {
+            val sql = "SELECT code, lemma, translit, pronunciation, part_of_speech, derivation, strongs_def, kjv_def " +
+                "FROM strongs WHERE testament = ? AND lemma = ? LIMIT 1"
+            return runCatching {
+                readableDatabase.rawQuery(sql, arrayOf(testament, lemma)).use { c ->
+                    if (c.moveToFirst()) c.toEntry() else null
+                }
+            }.getOrNull()
+        }
+
+        fun loadGreekGlossAndLemmaMaps(): Pair<Map<String, String>, Map<String, String>> {
+            val glossMap = HashMap<String, String>(6000)
+            val lemmaMap = HashMap<String, String>(6000)
+            runCatching {
+                readableDatabase.rawQuery(
+                    "SELECT code, lemma, strongs_def, kjv_def FROM strongs WHERE testament = 'G'",
+                    null
+                ).use { c ->
+                    while (c.moveToNext()) {
+                        val code = c.getString(0)
+                        val lemma = c.getString(1)
+                        val def = c.getString(2)
+                        val usage = c.getString(3)
+                        val concise = extractConciseSpanishGloss(def, usage)
+                        if (concise.isNotBlank()) {
+                            glossMap[code] = concise
+                        }
+                        if (lemma.isNotBlank() && !lemmaMap.containsKey(lemma)) {
+                            lemmaMap[lemma] = code
+                        }
+                    }
+                }
+            }
+            return glossMap to lemmaMap
+        }
+
         fun search(query: String, exactCandidates: List<String>, limit: Int): List<StrongDictionaryEntry> {
             val out = mutableListOf<StrongDictionaryEntry>()
             val seen = mutableSetOf<String>()
             runCatching {
                 if (exactCandidates.isNotEmpty()) {
                     val placeholders = exactCandidates.joinToString(",") { "?" }
-                    val exactSql = "SELECT code, lemma, translit, pronunciation, derivation, strongs_def, kjv_def " +
+                    val exactSql = "SELECT code, lemma, translit, pronunciation, part_of_speech, derivation, strongs_def, kjv_def " +
                         "FROM strongs WHERE code IN ($placeholders) LIMIT $limit"
                     readableDatabase.rawQuery(exactSql, exactCandidates.toTypedArray()).use { c ->
                         while (c.moveToNext()) {
@@ -381,7 +357,7 @@ class OpenStrongsRepository(context: Context) {
                 if (out.size < limit) {
                     val rem = limit - out.size
                     val like = "%$query%"
-                    val sql = "SELECT code, lemma, translit, pronunciation, derivation, strongs_def, kjv_def " +
+                    val sql = "SELECT code, lemma, translit, pronunciation, part_of_speech, derivation, strongs_def, kjv_def " +
                         "FROM strongs WHERE code LIKE ? OR lemma LIKE ? OR translit LIKE ? OR strongs_def LIKE ? OR kjv_def LIKE ? " +
                         "LIMIT $rem"
                     readableDatabase.rawQuery(sql, arrayOf(like, like, like, like, like)).use { c ->
@@ -401,18 +377,119 @@ class OpenStrongsRepository(context: Context) {
                 lemma = getString(1),
                 translit = getString(2),
                 pronunciation = getString(3),
-                derivation = getString(4),
-                strongsDef = getString(5),
-                kjvDef = getString(6)
+                partOfSpeech = getString(4),
+                derivation = getString(5),
+                strongsDef = getString(6),
+                kjvDef = getString(7)
             )
         }
     }
 
     companion object {
-        private val BRACED_STRONG_REGEX = Regex("\\{([GH]\\d+[A-Za-z]?)\\}")
-        private const val GREEK_URL =
-            "https://raw.githubusercontent.com/openscriptures/strongs/master/greek/strongs-greek-dictionary.js"
-        private const val HEBREW_URL =
-            "https://raw.githubusercontent.com/openscriptures/strongs/master/hebrew/strongs-hebrew-dictionary.js"
+        private const val DATABASE_VERSION = 2
+        private const val EXPECTED_MIN_GREEK = 5000
+        private const val EXPECTED_MIN_HEBREW = 8000
+        private const val GREEK_ASSET_PATH = "data/diccionario_griego_strong.json"
+        private const val HEBREW_ASSET_PATH = "data/diccionario_hebreo_strong.json"
+
+        fun normalizeCode(raw: String, defaultPrefix: String = "G"): String? {
+            val m = Regex("^([GHgh])?0*(\\d+)([A-Za-z])?$").find(raw.trim()) ?: return null
+            val prefix = m.groupValues[1].uppercase().ifEmpty { defaultPrefix }
+            val num = m.groupValues[2].toIntOrNull() ?: return null
+            val suffix = m.groupValues[3].uppercase()
+            return "$prefix$num$suffix"
+        }
+
+        fun extractConciseSpanishGloss(definition: String, usage: String = ""): String {
+            val raw = definition.trim().ifBlank { usage.trim() }
+            if (raw.isBlank() || raw == "-") return ""
+            var head = raw
+                .substringBefore("--")
+                .substringBefore(';')
+                .trim()
+            if (',' in head) {
+                head = head.substringBefore(',').trim()
+            }
+            if (head.length > 36) {
+                head = head.take(33).trimEnd() + "…"
+            }
+            return head.trimEnd('.')
+        }
+
+        fun streamEntriesFromReader(
+            reader: Reader,
+            defaultPrefix: String = "G",
+            onEntry: (StrongDictionaryEntry) -> Unit
+        ) {
+            JsonReader(reader).use { jsonReader ->
+                jsonReader.isLenient = true
+                jsonReader.beginArray()
+                while (jsonReader.hasNext()) {
+                    if (jsonReader.peek() != JsonToken.BEGIN_OBJECT) {
+                        jsonReader.skipValue()
+                        continue
+                    }
+                    var rawId = ""
+                    var lemma = ""
+                    var translit = ""
+                    var partOfSpeech = ""
+                    var phonetic = ""
+                    var definition = ""
+                    var origin = ""
+                    var usage = ""
+
+                    jsonReader.beginObject()
+                    while (jsonReader.hasNext()) {
+                        when (jsonReader.nextName()) {
+                            "id" -> rawId = jsonReader.nextStringOrEmpty()
+                            "lexical_form" -> lemma = jsonReader.nextStringOrEmpty()
+                            "transliterated_lexical_form" -> translit = jsonReader.nextStringOrEmpty()
+                            "part_of_speech" -> partOfSpeech = jsonReader.nextStringOrEmpty()
+                            "phonetic_spelling" -> phonetic = jsonReader.nextStringOrEmpty()
+                            "definition" -> definition = jsonReader.nextStringOrEmpty()
+                            "origin" -> origin = jsonReader.nextStringOrEmpty()
+                            "usage" -> usage = jsonReader.nextStringOrEmpty()
+                            else -> jsonReader.skipValue()
+                        }
+                    }
+                    jsonReader.endObject()
+
+                    val code = normalizeCode(rawId, defaultPrefix) ?: rawId.trim().uppercase()
+                    if (code.isNotEmpty()) {
+                        onEntry(
+                            StrongDictionaryEntry(
+                                code = code,
+                                lemma = lemma.trim(),
+                                translit = translit.trim(),
+                                pronunciation = phonetic.trim(),
+                                derivation = cleanField(origin),
+                                strongsDef = cleanField(definition),
+                                kjvDef = cleanField(usage),
+                                partOfSpeech = cleanField(partOfSpeech)
+                            )
+                        )
+                    }
+                }
+                jsonReader.endArray()
+            }
+        }
+
+        private fun cleanField(text: String): String {
+            return text.replace(Regex("\\s+"), " ").trim()
+        }
+
+        private fun JsonReader.nextStringOrEmpty(): String {
+            return when (peek()) {
+                JsonToken.NULL -> {
+                    nextNull()
+                    ""
+                }
+                JsonToken.STRING -> nextString()
+                else -> {
+                    skipValue()
+                    ""
+                }
+            }
+        }
     }
 }

@@ -170,12 +170,17 @@ fun VerificationScreen(
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
+                            text = "• AT Hebreo Masorético (39 libros): Texto hebreo interlineal en español.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
                             text = "• AT Septuaginta (39 libros): CCAT / CATSS lxxmorph (Universidad de Pensilvania).",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "• NT Griego y Léxicos (27 libros): STEPBible TAGNT, TBESG, TFLSJ y TEGMC (CC BY 4.0).",
+                            text = "• NT Griego Interlineal (27 libros): Interlineal español HGIB y texto crítico NA28/TR.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -185,7 +190,7 @@ fun VerificationScreen(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "• Diccionario Strong: OpenScriptures Strong's Dictionary (Dominio público).",
+                            text = "• Diccionarios Strong (ES): diccionarios griego y hebreo completos incrustados sin conexión.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -203,18 +208,18 @@ fun VerificationScreen(
             }
         }
 
-        // 0. Built-in OpenScriptures Strong's Dictionary (EN -> ES)
+        // 0. Embedded Spanish Strong's Dictionary (Greek + Hebrew)
         item(key = "open_strongs_card") {
             ScholarCard {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = "Diccionario Strong integrado (EN → ES)",
+                        text = "Diccionario Strong integrado (Español)",
                         fontFamily = GentiumPlusFamily,
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "Léxico Strong oficial de dominio público (OpenScriptures) guardado en SQLite local y traducido automáticamente al español en cada palabra y en Buscar.",
+                        text = "Diccionarios Strong de griego y hebreo en español incrustados directamente en la aplicación (indexados en SQLite local) para consulta inmediata sin conexión ni traductor externo.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -222,7 +227,7 @@ fun VerificationScreen(
                         openStrongsStatus.isDownloading -> {
                             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                             Text(
-                                text = "Descargando e indexando entradas griegas y hebreas…",
+                                text = "Indexando diccionarios Strong en español (griego y hebreo)…",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -234,7 +239,7 @@ fun VerificationScreen(
                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f))
                             ) {
                                 Text(
-                                    text = "${nf.format(openStrongsStatus.greekCount)} entradas griegas · ${nf.format(openStrongsStatus.hebrewCount)} entradas hebreas · Listo sin conexión",
+                                    text = "${nf.format(openStrongsStatus.greekCount)} entradas griegas · ${nf.format(openStrongsStatus.hebrewCount)} entradas hebreas · Listo en español sin conexión",
                                     style = MaterialTheme.typography.bodySmall,
                                     fontWeight = FontWeight.Medium,
                                     color = MaterialTheme.colorScheme.onSurface,
@@ -242,17 +247,6 @@ fun VerificationScreen(
                                         .fillMaxWidth()
                                         .padding(12.dp)
                                 )
-                            }
-                            if (openStrongsStatus.hebrewCount < 1000) {
-                                OutlinedButton(
-                                    onClick = onRetryOpenStrongs,
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier
-                                        .heightIn(min = 48.dp)
-                                        .testTag("retry_open_strongs_hebrew_button")
-                                ) {
-                                    Text("Completar entradas hebreas Strong")
-                                }
                             }
                         }
                         else -> {
@@ -276,7 +270,7 @@ fun VerificationScreen(
                                     .heightIn(min = 48.dp)
                                     .testTag("retry_open_strongs_datos_button")
                             ) {
-                                Text("Descargar / Reintentar Strong")
+                                Text("Indexar diccionario Strong")
                             }
                         }
                     }

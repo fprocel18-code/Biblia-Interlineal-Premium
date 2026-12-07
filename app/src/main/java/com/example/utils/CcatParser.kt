@@ -155,7 +155,22 @@ object CcatParser {
         "Q" to "Pronombre/adverbio correlativo",
         "F" to "Pronombre reflexivo",
         "S" to "Pronombre posesivo",
-        "V" to "Verbo"
+        "V" to "Verbo",
+        // HGIB Greek NT POS prefixes
+        "Art" to "Artículo determinado",
+        "PPro" to "Pronombre personal",
+        "DPro" to "Pronombre demostrativo",
+        "RelPro" to "Pronombre relativo",
+        "IPro" to "Pronombre interrogativo/indefinido",
+        "RefPro" to "Pronombre reflexivo",
+        "RecPro" to "Pronombre recíproco",
+        "Prtcl" to "Partícula",
+        "IntPrtcl" to "Partícula interrogativa",
+        "Cj" to "Conjunción",
+        "Prep" to "Preposición",
+        "Adv" to "Adverbio",
+        "Heb" to "Palabra hebrea/aramea transliterada",
+        "Interj" to "Interjección"
     )
 
     private val LOADED_LEMMAS = setOf(
@@ -171,16 +186,82 @@ object CcatParser {
         "κύριος"
     )
 
-    private fun decodeTagntMorph(raw: String): String {
+    private fun decodeHgibVerb(rest: String, extra: String): String? {
+        if (rest.isEmpty()) return null
+        val tCh = rest[0]
+        val t = TENSE_MAP[tCh] ?: return null
+        val tail = rest.substring(1)
+        val (mCh, voiceRaw) = if (tail.endsWith("M/P") && tail.length >= 4) {
+            tail[0] to "M/P"
+        } else if (tail.length >= 2) {
+            tail[0] to tail.substring(1)
+        } else {
+            return null
+        }
+        val m = MOOD_MAP[mCh] ?: return null
+        val v = when (voiceRaw) {
+            "M/P" -> "voz media o pasiva"
+            "A", "M", "P", "D", "E", "O", "N" -> VOICE_MAP[voiceRaw[0]] ?: voiceRaw
+            else -> return null
+        }
+        if (mCh == 'P' && extra.length >= 3) {
+            val c = CASE_MAP[extra[0]] ?: extra[0].toString()
+            val second = extra[1]
+            val third = extra[2]
+            val (n, g) = if (second in listOf('M', 'F', 'N') && third in listOf('S', 'P', 'D')) {
+                (NUM_MAP[third] ?: third.toString()) to (GEN_MAP[second] ?: second.toString())
+            } else {
+                (NUM_MAP[second] ?: second.toString()) to (GEN_MAP[third] ?: third.toString())
+            }
+            return "Verbo, participio $t, $v, $c $n $g"
+        }
+        if (mCh == 'N') {
+            return "Verbo, infinitivo $t, $v"
+        }
+        if (extra.length >= 2) {
+            val p = extra[0]
+            val n = NUM_MAP[extra[1]] ?: extra[1].toString()
+            return "Verbo, $t, $v, $m, $p.ª persona $n"
+        }
+        return "Verbo, $t, $v, $m"
+    }
+
+    private fun isLikelyHgibVerb(rest: String): Boolean {
+        if (rest.contains("M/P")) return true
+        if (rest.length == 2 && rest[1] == 'N') return false
+        if (rest.length >= 3) {
+            val second = rest[1]
+            val third = rest[2]
+            if (second in listOf('I', 'S', 'O')) return true
+            if (second == 'P' && third in listOf('A', 'M')) return true
+            if (second == 'N' && third in listOf('A', 'M', 'P')) return true
+        }
+        return false
+    }
+
+    private fun decodeTagntMorph(raw: String, preferHgibOrder: Boolean = false): String {
         val clean = raw.trim()
         POS_MAP[clean]?.let { return it }
+        TAGNT_POS[clean]?.let { return it }
 
         val segments = clean.split("-")
         val pos = segments.getOrElse(0) { "" }
         val rest = segments.getOrElse(1) { "" }
         val extra = segments.getOrElse(2) { "" }
 
+        if (pos == "Adv") {
+            return when (rest) {
+                "NegPrt" -> "Adverbio / partícula negativa"
+                "C" -> "Adverbio comparativo"
+                "S" -> "Adverbio superlativo"
+                else -> "Adverbio"
+            }
+        }
+
         if (pos == "V" && rest.isNotEmpty()) {
+            if (preferHgibOrder || isLikelyHgibVerb(rest)) {
+                decodeHgibVerb(rest, extra)?.let { return it }
+            }
             var idx = 0
             var secondNote = ""
             if (rest[0] == '2') {
@@ -213,15 +294,29 @@ object CcatParser {
 
         val label = TAGNT_POS[pos]
         if (label != null && rest.length >= 3) {
-            if (pos == "P" && rest[0] in listOf('1', '2', '3')) {
+            // Handle HGIB personal/reflexive pronoun layout e.g. PPro-GM3S, RefPro-AM3S
+            if ((pos == "PPro" || pos == "RefPro") && rest.length >= 4 && rest[2] in listOf('1', '2', '3')) {
+                val c = CASE_MAP[rest[0]] ?: rest[0].toString()
+                val g = GEN_MAP[rest[1]] ?: rest[1].toString()
+                val pers = rest[2]
+                val n = NUM_MAP[rest[3]] ?: rest[3].toString()
+                return "$label, $pers.ª persona, $c $n $g"
+            }
+            if ((pos == "P" || pos == "PPro") && rest[0] in listOf('1', '2', '3')) {
                 val pers = rest[0]
                 val c = CASE_MAP[rest[1]] ?: rest[1].toString()
                 val n = NUM_MAP[rest[2]] ?: rest[2].toString()
                 return "$label, $pers.ª persona, $c $n"
             }
+            // Note: HGIB uses Case-Gender-Number (e.g. N-NMS, Art-AFS) while TAGNT also uses Case-Number-Gender (N-NSM)
             val c = CASE_MAP[rest[0]] ?: rest[0].toString()
-            val n = NUM_MAP[rest[1]] ?: rest[1].toString()
-            val g = GEN_MAP[rest[2]] ?: rest[2].toString()
+            val second = rest[1]
+            val third = rest[2]
+            val (n, g) = if (second in listOf('M', 'F', 'N') && third in listOf('S', 'P', 'D')) {
+                (NUM_MAP[third] ?: third.toString()) to (GEN_MAP[second] ?: second.toString())
+            } else {
+                (NUM_MAP[second] ?: second.toString()) to (GEN_MAP[third] ?: third.toString())
+            }
             val extraNote = when (extra) {
                 "P" -> " (nombre propio)"
                 "T" -> " (título)"
@@ -236,11 +331,14 @@ object CcatParser {
         return clean
     }
 
-    fun decodeCcatMorphToSpanish(morphRaw: String): String {
+    fun decodeCcatMorphToSpanish(morphRaw: String, preferHgibOrder: Boolean = false): String {
         if (morphRaw.isBlank()) return "sin dato"
         val trimmed = morphRaw.trim()
-        if ("-" in trimmed || POS_MAP.containsKey(trimmed)) {
-            return decodeTagntMorph(trimmed)
+        if (HebrewMorphParser.isHebrewMorphCode(trimmed)) {
+            return HebrewMorphParser.decodeToSpanish(trimmed)
+        }
+        if ("-" in trimmed || POS_MAP.containsKey(trimmed) || TAGNT_POS.containsKey(trimmed)) {
+            return decodeTagntMorph(trimmed, preferHgibOrder = preferHgibOrder)
         }
 
         val parts = trimmed.split(Regex("\\s+"))
@@ -341,6 +439,9 @@ object CcatParser {
     }
 
     fun buildPedagogicalGuide(word: WordData): PedagogicalGuide {
+        if (word.corpusSource == "HEB" || HebrewMorphParser.isHebrewMorphCode(word.morphCode)) {
+            return HebrewMorphParser.buildPedagogicalGuide(word)
+        }
         val analysis = word.morphAnalysisEs.lowercase()
         val code = word.morphCode.uppercase()
 
@@ -512,7 +613,9 @@ object CcatParser {
     fun resolveWordGloss(
         w: CompactWord,
         tbesgEntry: TbesgAllEntry?,
-        ntGlossMap: NtGlossMap?
+        ntGlossMap: NtGlossMap?,
+        strongsId: String = "",
+        greekStrongGlosses: Map<String, String>? = null
     ): Pair<String, Boolean> {
         val rawNt = w.g?.let { cleanNtGlossText(it) }
         if (!rawNt.isNullOrEmpty()) {
@@ -526,6 +629,14 @@ object CcatParser {
             }
             if (!w.m.startsWith("V") && nl.isNotEmpty()) {
                 ntGlossMap.l[nl]?.let { return it to false }
+            }
+        }
+        if (greekStrongGlosses != null && strongsId.isNotBlank() && strongsId != "sin dato") {
+            val normStrong = com.example.data.OpenStrongsRepository.normalizeCode(strongsId)
+            val strongEs = greekStrongGlosses[strongsId]
+                ?: normStrong?.let { greekStrongGlosses[it] }
+            if (!strongEs.isNullOrBlank()) {
+                return strongEs to false
             }
         }
         if (tbesgEntry != null) {
@@ -543,7 +654,9 @@ object CcatParser {
         verse: CompactVerse,
         tbesgAll: TbesgAll?,
         occurrenceIndex: Map<String, BookLemmaOccurrence>?,
-        ntGlossMap: NtGlossMap? = null
+        ntGlossMap: NtGlossMap? = null,
+        greekStrongGlosses: Map<String, String>? = null,
+        greekLemmaToStrongs: Map<String, String>? = null
     ): List<WordData> {
         return verse.w.mapIndexed { idx, w ->
             compactWordToWordData(
@@ -554,7 +667,9 @@ object CcatParser {
                 index = idx,
                 tbesgAll = tbesgAll,
                 occurrenceIndex = occurrenceIndex,
-                ntGlossMap = ntGlossMap
+                ntGlossMap = ntGlossMap,
+                greekStrongGlosses = greekStrongGlosses,
+                greekLemmaToStrongs = greekLemmaToStrongs
             )
         }
     }
@@ -567,18 +682,33 @@ object CcatParser {
         index: Int,
         tbesgAll: TbesgAll?,
         occurrenceIndex: Map<String, BookLemmaOccurrence>? = null,
-        ntGlossMap: NtGlossMap? = null
+        ntGlossMap: NtGlossMap? = null,
+        greekStrongGlosses: Map<String, String>? = null,
+        greekLemmaToStrongs: Map<String, String>? = null
     ): WordData {
-        val morphAnalysisEs = decodeCcatMorphToSpanish(w.m)
+        val isHebrew = book.testament == "HEB"
+        val isHgib = book.source.contains("hgib", ignoreCase = true)
+        val morphAnalysisEs = if (isHebrew) {
+            HebrewMorphParser.decodeToSpanish(w.m)
+        } else {
+            decodeCcatMorphToSpanish(w.m, preferHgibOrder = isHgib)
+        }
         val strongsId = w.s?.takeIf { it.isNotEmpty() }
-            ?: tbesgAll?.lemmaToStrongs?.get(w.l)
-            ?: tbesgAll?.looseToStrongs?.get(stripGreekDiacritics(w.l))
+            ?: if (!isHebrew) {
+                tbesgAll?.lemmaToStrongs?.get(w.l)
+                    ?: tbesgAll?.looseToStrongs?.get(stripGreekDiacritics(w.l))
+                    ?: greekLemmaToStrongs?.get(w.l)
+            } else {
+                null
+            }
             ?: "sin dato"
 
         val cleanStrongs = strongsId.replace(Regex("[A-Za-z]+$"), "")
-        val tbesgEntry = tbesgAll?.byStrongs?.get(strongsId)
-            ?: tbesgAll?.byStrongs?.get(cleanStrongs)
-            ?: tbesgAll?.lemmaToStrongs?.get(w.l)?.let { tbesgAll.byStrongs[it] }
+        val tbesgEntry = if (!isHebrew) {
+            tbesgAll?.byStrongs?.get(strongsId)
+                ?: tbesgAll?.byStrongs?.get(cleanStrongs)
+                ?: tbesgAll?.lemmaToStrongs?.get(w.l)?.let { tbesgAll.byStrongs[it] }
+        } else null
 
         val occ = occurrenceIndex?.get(w.l)
         val totalInBook: Int
@@ -614,7 +744,7 @@ object CcatParser {
         }
 
         val variants: List<VariantBlock>? =
-            if (book.testament == "NT" && (!w.variant.isNullOrEmpty() || (!w.ed.isNullOrEmpty() && w.ed != "NKO"))) {
+            if (book.testament == "NT" && !isHgib && (!w.variant.isNullOrEmpty() || (!w.ed.isNullOrEmpty() && w.ed != "NKO"))) {
                 listOf(
                     VariantBlock(
                         baseReading = "${w.f} (${w.wit?.takeIf { it.isNotEmpty() } ?: "ediciones principales"})",
@@ -643,14 +773,23 @@ object CcatParser {
                 null
             }
 
-        val isLoaded = w.l.lowercase() in LOADED_LEMMAS || stripGreekDiacritics(w.l) in LOADED_LEMMAS
-        val (glossEs, needsTranslation) = resolveWordGloss(w, tbesgEntry, ntGlossMap)
+        val isLoaded = !isHebrew && (w.l.lowercase() in LOADED_LEMMAS || stripGreekDiacritics(w.l) in LOADED_LEMMAS)
+        val (glossEs, needsTranslation) = resolveWordGloss(
+            w = w,
+            tbesgEntry = tbesgEntry,
+            ntGlossMap = ntGlossMap,
+            strongsId = strongsId,
+            greekStrongGlosses = greekStrongGlosses
+        )
 
         return WordData(
             id = "${book.id}:$chapterKey:$verseKey:${index + 1}",
             position = index + 1,
             greekForm = w.f,
-            betaCode = w.b ?: "N/A (fuente Unicode TAGNT)",
+            betaCode = when {
+                isHebrew -> "Texto hebreo Unicode"
+                else -> w.b ?: "N/A (fuente Unicode TAGNT)"
+            },
             transliteration = w.t,
             lemma = w.l,
             ccatRoot = w.r ?: w.l,
@@ -658,24 +797,25 @@ object CcatParser {
             prefixReconstructed = !w.p.isNullOrEmpty(),
             morphCode = w.m,
             morphAnalysisEs = morphAnalysisEs,
-            decomposition = if (!w.p.isNullOrEmpty()) {
-                "${w.p} (prefijo separado en CCAT) + ${w.r ?: w.l} (raíz)"
-            } else {
-                "Lema base: ${w.l} · análisis: $morphAnalysisEs"
+            decomposition = when {
+                isHebrew -> "Forma: ${w.f} · análisis: $morphAnalysisEs"
+                !w.p.isNullOrEmpty() -> "${w.p} (prefijo separado en CCAT) + ${w.r ?: w.l} (raíz)"
+                else -> "Lema base: ${w.l} · análisis: $morphAnalysisEs"
             },
             glossEs = glossEs,
             glossNeedsTranslation = needsTranslation,
             isLoadedTerm = isLoaded,
             loadedTermNote = if (isLoaded) {
-                "Término marcado para control de neutralidad léxica: revisa el rango completo de sentidos en TBESG y TFLSJ antes de fijar una lectura confesional."
+                "Término marcado para control de neutralidad léxica: revisa la definición completa en el Diccionario Strong antes de fijar una lectura confesional."
             } else null,
             strongsId = strongsId,
-            lexiconTBESG = LexiconTbesg(
-                entry = tbesgEntry?.d ?: "sin dato",
-                briefEnglishGloss = tbesgEntry?.gl ?: "sin dato"
-            ),
+            lexiconTBESG = LexiconTbesg(entry = "sin dato", briefEnglishGloss = glossEs),
             lexiconTFLSJ = LexiconTflsj(
-                entry = "Cargando entrada TFLSJ (LSJ completo)…"
+                entry = if (isHebrew) {
+                    "Diccionario Strong Hebreo integrado (español)."
+                } else {
+                    "Diccionario Strong Griego integrado (español)."
+                }
             ),
             otherLxxUses = OtherLxxUses(
                 totalInGenesis = totalInBook,
@@ -683,10 +823,11 @@ object CcatParser {
                 corpusNote = "Ocurrencias verificadas dentro de ${book.nameEs} (${book.source})."
             ),
             variants = variants,
-            variantStatus = if (book.testament == "NT") {
-                "sin variante textual significativa registrada en TAGNT para esta palabra"
-            } else {
-                "variante no verificada en esta vista rápida (aparato Wevers detallado cargado en Tanda 1: Gn 1:1–5)"
+            variantStatus = when {
+                isHebrew -> "Texto Masorético hebreo (interlineal español)"
+                isHgib -> "Interlineal griego NT en español (hgib)"
+                book.testament == "NT" -> "sin variante textual significativa registrada en TAGNT para esta palabra"
+                else -> "variante no verificada en esta vista rápida (aparato Wevers detallado cargado en Tanda 1: Gn 1:1–5)"
             },
             corpusSource = book.testament,
             editionTag = w.ed

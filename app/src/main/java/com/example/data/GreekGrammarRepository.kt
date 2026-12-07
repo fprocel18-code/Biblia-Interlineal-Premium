@@ -10,10 +10,26 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import java.io.BufferedInputStream
+import java.io.FileNotFoundException
 import java.io.InputStreamReader
 import java.util.zip.GZIPInputStream
 
 class GreekGrammarRepository(private val context: Context) {
+    private fun openJsonAssetReader(basePathWithoutGz: String): InputStreamReader {
+        val rawStream = try {
+            context.assets.open(basePathWithoutGz)
+        } catch (_: FileNotFoundException) {
+            context.assets.open("$basePathWithoutGz.gz")
+        }
+        val buffered = BufferedInputStream(rawStream, 8192)
+        buffered.mark(2)
+        val b0 = buffered.read()
+        val b1 = buffered.read()
+        buffered.reset()
+        val stream = if (b0 == 0x1f && b1 == 0x8b) GZIPInputStream(buffered) else buffered
+        return InputStreamReader(stream, Charsets.UTF_8)
+    }
     private val gson = Gson()
 
     @Volatile
@@ -96,9 +112,8 @@ class GreekGrammarRepository(private val context: Context) {
                 maculaBookCache.get(bookId)?.let { return@withContext it }
             }
             val parsed = runCatching {
-                context.assets.open("data/macula_nt/$bookId.json.gz").use { rawStream ->
-                    GZIPInputStream(rawStream).bufferedReader(Charsets.UTF_8).use { reader ->
-                        val json = JSONObject(reader.readText())
+                openJsonAssetReader("data/macula_nt/$bookId.json").use { reader ->
+                    val json = JSONObject(reader.readText())
                         val out = HashMap<String, List<MaculaWordAnnotation>>(json.length())
                         val keys = json.keys()
                         while (keys.hasNext()) {
@@ -121,8 +136,7 @@ class GreekGrammarRepository(private val context: Context) {
                         }
                         out
                     }
-                }
-            }.getOrDefault(emptyMap())
+                }.getOrDefault(emptyMap())
 
             if (parsed.isNotEmpty()) {
                 synchronized(maculaBookCache) {

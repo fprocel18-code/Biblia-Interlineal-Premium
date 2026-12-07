@@ -63,10 +63,8 @@ import com.example.ui.components.WordDetailBottomSheet
 import com.example.ui.components.WordDetailSidebar
 import com.example.ui.screens.HomeBrowseScreen
 import com.example.ui.screens.InterlinearScreen
-import com.example.ui.screens.ManuscriptScreen
 import com.example.ui.screens.SearchScreen
 import com.example.ui.screens.StudyNotesScreen
-import com.example.ui.screens.VerificationScreen
 import com.example.ui.theme.GentiumPlusFamily
 import com.example.ui.theme.SeptuagintaTheme
 
@@ -101,9 +99,7 @@ private data class NavTabItem(
 private val NAV_ITEMS = listOf(
     NavTabItem(AppTab.HOME, R.string.nav_home, drawableRes = R.drawable.ic_book),
     NavTabItem(AppTab.INTERLINEAR, R.string.nav_interlinear, drawableRes = R.drawable.ic_auto_stories),
-    NavTabItem(AppTab.MANUSCRIPT, R.string.nav_manuscript, drawableRes = R.drawable.ic_image),
     NavTabItem(AppTab.SEARCH, R.string.nav_search, selectedVector = Icons.Filled.Search, unselectedVector = Icons.Outlined.Search),
-    NavTabItem(AppTab.VERIFICATION, R.string.nav_verification, drawableRes = R.drawable.ic_data_object),
     NavTabItem(AppTab.NOTES, R.string.nav_notes, drawableRes = R.drawable.ic_menu_book)
 )
 
@@ -125,7 +121,7 @@ private fun SeptuagintaAppShell(
     } else {
         uiState.activeBook?.nameEs ?: "Génesis"
     }
-    val showInspector = uiState.activeTab == AppTab.INTERLINEAR || uiState.activeTab == AppTab.MANUSCRIPT
+    val showInspector = uiState.activeTab == AppTab.INTERLINEAR
 
     val topTitle = when (uiState.activeTab) {
         AppTab.HOME -> stringResource(R.string.app_name)
@@ -135,9 +131,7 @@ private fun SeptuagintaAppShell(
             } else {
                 "${activeBookMeta?.nameEs ?: "Corpus"} · Interlineal"
             }
-        AppTab.MANUSCRIPT -> "Manuscrito y uncial"
         AppTab.SEARCH -> "Buscar y concordancia"
-        AppTab.VERIFICATION -> "Datos, Strong y muestra"
         AppTab.NOTES -> "Notas de estudio y etiquetas"
     }
 
@@ -236,7 +230,9 @@ private fun SeptuagintaAppShell(
                                     selectedChapterKey = uiState.activeChapterKey,
                                     selectedVerseKey = uiState.activeVerseKey,
                                     activeBook = uiState.activeBook,
+                                    otTextEdition = uiState.otTextEdition,
                                     ntTextFilterMode = uiState.ntTextFilterMode,
+                                    onOtEditionChange = { viewModel.setOtEdition(it) },
                                     onLoadBookChapters = { bookId -> viewModel.loadBookForBrowse(bookId) },
                                     onSelectBookAndNavigate = { bId, chKey, vKey ->
                                         viewModel.jumpToBookVerse(bId, chKey, vKey)
@@ -255,6 +251,7 @@ private fun SeptuagintaAppShell(
                                     mode = uiState.interlinearMode,
                                     activeChapterKey = uiState.activeChapterKey,
                                     activeVerseKey = uiState.activeVerseKey,
+                                    otTextEdition = uiState.otTextEdition,
                                     ntTextFilterMode = uiState.ntTextFilterMode,
                                     translatedGlossMap = uiState.translatedGlossMap,
                                     autoTranslateStepBible = uiState.autoTranslateStepBible,
@@ -264,6 +261,7 @@ private fun SeptuagintaAppShell(
                                         viewModel.selectWord(word, ref, openSheet = !isExpanded)
                                     },
                                     onModeChange = { viewModel.setInterlinearMode(it) },
+                                    onOtEditionChange = { viewModel.setOtEdition(it) },
                                     onNtFilterModeChange = { viewModel.setNtFilterMode(it) },
                                     onNavigate = { ch, vs -> viewModel.navigateInBook(ch, vs) },
                                     onOpenGrammarLibrary = { viewModel.openGrammarLibrary(0) },
@@ -273,18 +271,6 @@ private fun SeptuagintaAppShell(
                                     onJumpToPassage = { b, c, v -> viewModel.jumpToBookVerse(b, c, v) }
                                 )
 
-                                AppTab.MANUSCRIPT -> ManuscriptScreen(
-                                    verses = uiState.batch1?.verses ?: emptyList(),
-                                    selectedWordId = uiState.selectedWord?.id,
-                                    uploadedImageUri = uiState.manuscriptImageUri,
-                                    hotspots = uiState.manuscriptHotspots,
-                                    onPickImage = { viewModel.setManuscriptImage(it) },
-                                    onAddHotspot = { w, ref, x, y -> viewModel.addOrMoveHotspot(w, ref, x, y) },
-                                    onSelectWord = { word, ref ->
-                                        viewModel.selectWord(word, ref, openSheet = !isExpanded)
-                                    }
-                                )
-
                                 AppTab.SEARCH -> SearchScreen(
                                     catalog = uiState.catalog,
                                     activeBook = uiState.activeBook,
@@ -292,6 +278,8 @@ private fun SeptuagintaAppShell(
                                     tbesgAll = uiState.tbesgAll,
                                     ntGlossMap = uiState.ntGlossMap,
                                     lemmaIndex = uiState.lemmaIndex,
+                                    hebrewLemmaIndex = uiState.hebrewLemmaIndex,
+                                    otTextEdition = uiState.otTextEdition,
                                     openStrongsStatus = uiState.openStrongsStatus,
                                     translatedStrongSearchMap = uiState.translatedStrongSearchMap,
                                     onSearchOpenStrongs = { viewModel.searchOpenStrongs(it) },
@@ -301,26 +289,13 @@ private fun SeptuagintaAppShell(
                                     autoTranslateStepBible = uiState.autoTranslateStepBible,
                                     onToggleAutoTranslate = { viewModel.toggleAutoTranslateStepBible() },
                                     onTranslateGlosses = { viewModel.translateSearchGlosses(it) },
+                                    onSelectOtEdition = { viewModel.setOtEdition(it) },
                                     onSelectBook = { viewModel.selectBook(it) },
                                     onJumpToBookVerse = { b, c, v -> viewModel.jumpToBookVerse(b, c, v) },
                                     pendingBookSearchQuery = uiState.pendingBookSearchQuery,
-                                    onConsumePendingBookSearchQuery = { viewModel.consumePendingBookSearchQuery() }
-                                )
-
-                                AppTab.VERIFICATION -> VerificationScreen(
-                                    batch = uiState.batch1,
-                                    samples = uiState.samples,
-                                    sampleSourceName = uiState.sampleSourceName,
-                                    activeBook = uiState.activeBook,
-                                    uploadedMlxxName = uiState.uploadedMlxxName,
-                                    uploadedMlxxPreview = uiState.uploadedMlxxPreview,
-                                    openStrongsStatus = uiState.openStrongsStatus,
-                                    onRetryOpenStrongs = { viewModel.syncOpenStrongsInBackground() },
-                                    onLoadBatch1Json = { viewModel.loadBatch1JsonText() },
-                                    onResample20 = { viewModel.resample20() },
-                                    onJumpToBookVerse = { b, c, v -> viewModel.jumpToBookVerse(b, c, v) },
-                                    onLoadMlxx = { name, content -> viewModel.loadUploadedMlxx(name, content) },
-                                    onOpenTranslationQa = { viewModel.openGrammarLibrary(2) }
+                                    onConsumePendingBookSearchQuery = { viewModel.consumePendingBookSearchQuery() },
+                                    greekStrongGlosses = uiState.greekStrongGlosses,
+                                    greekLemmaToStrongs = uiState.greekLemmaToStrongs
                                 )
 
                                 AppTab.NOTES -> StudyNotesScreen(
@@ -345,6 +320,8 @@ private fun SeptuagintaAppShell(
                             wordSyntaxDetail = uiState.activeWordSyntaxDetail,
                             recommendedRules = uiState.activeWordRecommendedRules,
                             lemmaConcordance = uiState.activeWordLemmaConcordance,
+                            wordConcordance = uiState.activeWordConcordance,
+                            loadingConcordance = uiState.loadingConcordance,
                             resolvedTflsjKey = uiState.resolvedTflsjKey,
                             resolvedTflsjText = uiState.resolvedTflsjText,
                             autoTranslateStepBible = uiState.autoTranslateStepBible,
@@ -367,6 +344,7 @@ private fun SeptuagintaAppShell(
                             onRetryOpenStrongs = { viewModel.syncOpenStrongsInBackground() },
                             onClose = { viewModel.clearSelectedWord() },
                             onJumpToRef = { viewModel.jumpFromRefString(it) },
+                            onJumpToPassage = { b, c, v -> viewModel.jumpToBookVerse(b, c, v) },
                             onOpenGrammarRule = { viewModel.openGrammarRule(it) },
                             onOpenCourseModule = { viewModel.openGrammarCourseModule(it) },
                             onOpenLemmaInBook = { bId, lemma -> viewModel.openLemmaInBookSearch(bId, lemma) },
@@ -393,6 +371,8 @@ private fun SeptuagintaAppShell(
                 wordSyntaxDetail = uiState.activeWordSyntaxDetail,
                 recommendedRules = uiState.activeWordRecommendedRules,
                 lemmaConcordance = uiState.activeWordLemmaConcordance,
+                wordConcordance = uiState.activeWordConcordance,
+                loadingConcordance = uiState.loadingConcordance,
                 resolvedTflsjKey = uiState.resolvedTflsjKey,
                 resolvedTflsjText = uiState.resolvedTflsjText,
                 autoTranslateStepBible = uiState.autoTranslateStepBible,
@@ -415,6 +395,7 @@ private fun SeptuagintaAppShell(
                 onRetryOpenStrongs = { viewModel.syncOpenStrongsInBackground() },
                 onClose = { viewModel.dismissInspectorSheet() },
                 onJumpToRef = { viewModel.jumpFromRefString(it) },
+                onJumpToPassage = { b, c, v -> viewModel.jumpToBookVerse(b, c, v) },
                 onOpenGrammarRule = { viewModel.openGrammarRule(it) },
                 onOpenCourseModule = { viewModel.openGrammarCourseModule(it) },
                 onOpenLemmaInBook = { bId, lemma -> viewModel.openLemmaInBookSearch(bId, lemma) },

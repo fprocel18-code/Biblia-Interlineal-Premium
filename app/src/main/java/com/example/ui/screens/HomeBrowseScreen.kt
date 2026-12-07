@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.sp
 import com.example.data.BibleBookMeta
 import com.example.data.BookCorpus
 import com.example.data.NtTextFilterMode
+import com.example.data.OtTextEdition
 import com.example.ui.components.FastSearchField
 import com.example.ui.theme.GentiumPlusFamily
 
@@ -56,7 +57,9 @@ fun HomeBrowseScreen(
     selectedChapterKey: String,
     selectedVerseKey: String,
     activeBook: BookCorpus?,
+    otTextEdition: OtTextEdition,
     ntTextFilterMode: NtTextFilterMode,
+    onOtEditionChange: (OtTextEdition) -> Unit,
     onLoadBookChapters: suspend (String) -> BookCorpus?,
     onSelectBookAndNavigate: (String, String, String) -> Unit,
     modifier: Modifier = Modifier
@@ -67,12 +70,17 @@ fun HomeBrowseScreen(
     var loadedBrowseBook by remember { mutableStateOf<BookCorpus?>(null) }
     var loadingBrowseBook by remember { mutableStateOf(false) }
 
-    LaunchedEffect(chosenBook?.id, ntTextFilterMode, activeBook?.id) {
+    LaunchedEffect(chosenBook?.id, otTextEdition, ntTextFilterMode, activeBook?.id, activeBook?.testament) {
         val target = chosenBook
+        val expectedTestament = when {
+            target == null -> null
+            target.testament == "LXX" && otTextEdition == OtTextEdition.HEBREW -> "HEB"
+            else -> target.testament
+        }
         if (target == null) {
             loadedBrowseBook = null
             loadingBrowseBook = false
-        } else if (activeBook != null && activeBook.id == target.id) {
+        } else if (activeBook != null && activeBook.id == target.id && activeBook.testament == expectedTestament) {
             loadedBrowseBook = activeBook
             loadingBrowseBook = false
         } else {
@@ -126,14 +134,51 @@ fun HomeBrowseScreen(
 
                 if (lxxRows.isNotEmpty()) {
                     item(key = "header_lxx") {
-                        Text(
-                            text = "ESCRITURAS HEBREOARAMEAS",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.ExtraBold,
-                            letterSpacing = 0.5.sp,
-                            color = MaterialTheme.colorScheme.onBackground,
-                            modifier = Modifier.padding(top = 2.dp, bottom = 4.dp)
-                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(
+                                text = "ESCRITURAS HEBREOARAMEAS",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.ExtraBold,
+                                letterSpacing = 0.5.sp,
+                                color = MaterialTheme.colorScheme.onBackground,
+                                modifier = Modifier.padding(top = 2.dp)
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                OtTextEdition.entries.forEach { ed ->
+                                    val isSel = otTextEdition == ed
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .heightIn(min = 38.dp)
+                                            .background(
+                                                if (isSel) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                                                GridTileShape
+                                            )
+                                            .border(
+                                                if (isSel) 1.5.dp else 0.5.dp,
+                                                if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                                                GridTileShape
+                                            )
+                                            .clickable { onOtEditionChange(ed) }
+                                            .padding(horizontal = 8.dp, vertical = 6.dp)
+                                            .testTag("home_ot_edition_${ed.name.lowercase()}"),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = if (ed == OtTextEdition.LXX) "Septuaginta LXX (Griego)" else "Hebreo Masorético (Interlineal)",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium,
+                                            color = if (isSel) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
                     items(lxxRows.size, key = { "lxx_row_$it" }) { rowIdx ->
                         BookTileRow(
@@ -185,9 +230,10 @@ fun HomeBrowseScreen(
             }
         } else if (chosenChapterKey == null) {
             val book = chosenBook!!
-            val loadedMatches = loadedBrowseBook?.id == book.id
+            val expectedTestament = if (book.testament == "LXX" && otTextEdition == OtTextEdition.HEBREW) "HEB" else book.testament
+            val loadedMatches = loadedBrowseBook?.id == book.id && loadedBrowseBook?.testament == expectedTestament
             val chapCount = book.chaptersCount.let { if (it <= 0) 1 else it }
-            val chapterKeys = remember(loadedBrowseBook, book.id, chapCount) {
+            val chapterKeys = remember(loadedBrowseBook, book.id, expectedTestament, chapCount) {
                 if (loadedMatches && loadedBrowseBook!!.chapters.isNotEmpty()) {
                     loadedBrowseBook!!.chapters.map { it.c }
                 } else {
@@ -257,8 +303,9 @@ fun HomeBrowseScreen(
         } else {
             val book = chosenBook!!
             val chapterKey = chosenChapterKey!!
-            val loadedMatches = loadedBrowseBook?.id == book.id
-            val chapterObj = remember(loadedBrowseBook, book.id, chapterKey) {
+            val expectedTestament = if (book.testament == "LXX" && otTextEdition == OtTextEdition.HEBREW) "HEB" else book.testament
+            val loadedMatches = loadedBrowseBook?.id == book.id && loadedBrowseBook?.testament == expectedTestament
+            val chapterObj = remember(loadedBrowseBook, book.id, expectedTestament, chapterKey) {
                 if (loadedMatches) loadedBrowseBook!!.chapters.firstOrNull { it.c == chapterKey }
                 else null
             }

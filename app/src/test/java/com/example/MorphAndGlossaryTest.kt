@@ -5,6 +5,7 @@ import com.example.data.WordData
 import com.example.utils.CcatParser
 import com.example.utils.GrammaticalGlossary
 import com.example.utils.GreekSyntaxAnalyzer
+import com.example.utils.HebrewMorphParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -93,5 +94,66 @@ class MorphAndGlossaryTest {
         val verseReport = GreekSyntaxAnalyzer.analyzeVerseSyntax(clauseWords)
         assertTrue(verseReport.items.isNotEmpty())
         assertTrue(verseReport.items.any { it.ruleId != null })
+    }
+
+    @Test
+    fun decodeHebrewAndHgibMorphologyAccurately() {
+        val wayyiqtol = HebrewMorphParser.decodeToSpanish("V-Qal-CsI-3ms")
+        assertTrue(wayyiqtol.contains("Qal"))
+        assertTrue(wayyiqtol.contains("Wayyiqtol"))
+        assertTrue(wayyiqtol.contains("3.ª persona masculino singular"))
+
+        val qalPerf = HebrewMorphParser.decodeToSpanish("V-Qal-P-3ms")
+        assertTrue(qalPerf.contains("perfecto"))
+
+        val dirObj = HebrewMorphParser.decodeToSpanish("DirObjM")
+        assertTrue(dirObj.contains("objeto directo"))
+
+        val constructWithSuffix = HebrewMorphParser.decodeToSpanish("N-msc | 3ms")
+        assertTrue(constructWithSuffix.contains("Sustantivo"))
+        assertTrue(constructWithSuffix.contains("estado constructo"))
+        assertTrue(constructWithSuffix.contains("sufijo pronominal"))
+
+        val prepB = HebrewMorphParser.decodeToSpanish("Prep-b")
+        assertTrue(prepB.contains("בְּ"))
+
+        val cjW = HebrewMorphParser.decodeToSpanish("Cj-w")
+        assertTrue(cjW.contains("Conjunción"))
+
+        val art = HebrewMorphParser.decodeToSpanish("Art")
+        assertTrue(art.contains("Artículo determinado"))
+
+        // HGIB NT morphology codes (Tense + Mood + Voice for verbs, Case + Gender + Number for nominals)
+        val hgibAorIndAct = CcatParser.decodeCcatMorphToSpanish("V-AIA-3S", preferHgibOrder = true)
+        assertTrue(hgibAorIndAct.contains("aoristo"))
+        assertTrue(hgibAorIndAct.contains("indicativo"))
+        assertTrue(hgibAorIndAct.contains("activa"))
+
+        val hgibImperfIndAct = CcatParser.decodeCcatMorphToSpanish("V-IIA-3S", preferHgibOrder = true)
+        assertTrue(hgibImperfIndAct.contains("imperfecto"))
+        assertTrue(hgibImperfIndAct.contains("indicativo"))
+        assertTrue(hgibImperfIndAct.contains("activa"))
+
+        val hgibPart = CcatParser.decodeCcatMorphToSpanish("V-PPA-NMS", preferHgibOrder = true)
+        assertTrue(hgibPart.contains("participio"))
+        assertTrue(hgibPart.contains("nominativo"))
+        assertTrue(hgibPart.contains("masculino"))
+        assertTrue(hgibPart.contains("singular"))
+
+        val hgibMedPass = CcatParser.decodeCcatMorphToSpanish("V-PIM/P-3S", preferHgibOrder = true)
+        assertTrue(hgibMedPass.contains("presente"))
+        assertTrue(hgibMedPass.contains("indicativo"))
+        assertTrue(hgibMedPass.contains("media o pasiva"))
+
+        val hgibPron = CcatParser.decodeCcatMorphToSpanish("PPro-GM3S", preferHgibOrder = true)
+        assertTrue(hgibPron.contains("Pronombre personal"))
+        assertTrue(hgibPron.contains("genitivo"))
+        assertTrue(hgibPron.contains("masculino"))
+
+        val hgibArt = CcatParser.decodeCcatMorphToSpanish("Art-NMS", preferHgibOrder = true)
+        assertTrue(hgibArt.contains("Artículo determinado"))
+        assertTrue(hgibArt.contains("nominativo"))
+        assertTrue(hgibArt.contains("masculino"))
+        assertTrue(hgibArt.contains("singular"))
     }
 }

@@ -188,6 +188,35 @@ data class LemmaConcordanceEntry(
     val books: List<String> = emptyList()
 )
 
+data class HebrewConcordanceEntry(
+    val s: String = "",
+    val f: String = "",
+    val c: String = "",
+    val t: String = "",
+    val g: String = "",
+    val cnt: Int = 0,
+    val books: List<String> = emptyList()
+)
+
+data class ConcordanceVerseRef(
+    val bookId: String,
+    val bookNameEs: String,
+    val testament: String, // "LXX", "NT", or "HEB"
+    val chapterKey: String,
+    val verseKey: String,
+    val refDisplay: String
+)
+
+data class WordConcordanceReport(
+    val wordId: String,
+    val queryLabel: String,
+    val isHebrew: Boolean,
+    val otVerseCount: Int,
+    val ntVerseCount: Int,
+    val bookCounts: List<Pair<BibleBookMeta, Int>>,
+    val references: List<ConcordanceVerseRef>
+)
+
 data class RawCcatWord(
     val form: String = "",
     val beta: String = "",
@@ -211,15 +240,19 @@ data class RandomVerseSample(
 enum class AppTab(val route: String) {
     HOME("home"),
     INTERLINEAR("interlinear"),
-    MANUSCRIPT("manuscript"),
     SEARCH("search"),
-    VERIFICATION("verification"),
     NOTES("notes")
+}
+
+enum class OtTextEdition(val label: String) {
+    LXX("Septuaginta LXX (Griego)"),
+    HEBREW("Hebreo Masorético (Interlineal)")
 }
 
 enum class NtTextFilterMode(val label: String) {
     NA28("Texto Crítico NA28"),
     TR("Textus Receptus (TR)"),
-    TAGNT("TAGNT Completo")
+    TAGNT("TAGNT Completo"),
+    HGIB("Interlineal Español (HGIB)")
 }
 
