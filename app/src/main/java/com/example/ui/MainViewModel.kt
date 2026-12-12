@@ -10,11 +10,8 @@ import com.example.data.BibleBookMeta
 import com.example.data.BookCorpus
 import com.example.data.CompactVerse
 import com.example.data.CorpusRepository
-import com.example.data.CourseModule
 import com.example.data.DataProvenance
 import com.example.data.GrammarRuleEntry
-import com.example.data.GrammarTranslationRecord
-import com.example.data.GrammarTranslationRevision
 import com.example.data.GrammarTranslationStore
 import com.example.data.GreekGrammarRepository
 import com.example.data.HebrewConcordanceEntry
@@ -32,7 +29,6 @@ import com.example.data.StrongDictionaryEntry
 import com.example.data.StudyNote
 import com.example.data.StudyNotesRepository
 import com.example.data.TbesgAll
-import com.example.data.TranslationQaReport
 import com.example.data.WordConcordanceReport
 import com.example.data.WordData
 import com.example.utils.BookLemmaOccurrence
@@ -96,8 +92,6 @@ data class MainUiState(
     val selectedWord: WordData? = null,
     val selectedVerseRef: String = "Gn 1:1 (1:1)",
     val showInspectorSheet: Boolean = false,
-    val resolvedTflsjKey: String? = null,
-    val resolvedTflsjText: String? = null,
     val samples: List<SampleMeta> = emptyList(),
     val sampleSourceName: String = "Génesis (CCAT lxxmorph)",
     val uploadedMlxxName: String = "",
@@ -107,15 +101,6 @@ data class MainUiState(
     val otTextEdition: OtTextEdition = OtTextEdition.LXX,
     val ntTextFilterMode: NtTextFilterMode = NtTextFilterMode.HGIB,
     val autoTranslateStepBible: Boolean = true,
-    val translatedTbesgKey: String? = null,
-    val translatedTbesgGloss: String? = null,
-    val translatedTbesgEntry: String? = null,
-    val translatedTbesgProvenance: DataProvenance = DataProvenance.ORIGINAL_LINGUISTIC_DATA,
-    val translatedTbesgFailed: Boolean = false,
-    val translatedTflsjKey: String? = null,
-    val translatedTflsjText: String? = null,
-    val translatedTflsjProvenance: DataProvenance = DataProvenance.ORIGINAL_LINGUISTIC_DATA,
-    val translatedTflsjFailed: Boolean = false,
     val translatedGlossMap: Map<String, String> = emptyMap(),
     val openStrongsStatus: OpenStrongsStatus = OpenStrongsStatus(),
     val resolvedOpenStrongsKey: String? = null,
@@ -126,13 +111,11 @@ data class MainUiState(
     val translatedStrongSearchMap: Map<String, String> = emptyMap(),
     val greekStrongGlosses: Map<String, String> = emptyMap(),
     val greekLemmaToStrongs: Map<String, String> = emptyMap(),
-    // Integrated Grammar Library & Course Modal (no redundant AppTab.LEARN)
+    // Grammar Library & Glossary Modal (2 tabs: Reglas gramaticales / Glosario completo)
     val showGrammarSheet: Boolean = false,
     val grammarSheetTab: Int = 0,
     val selectedGrammarRuleId: String? = null,
-    val selectedCourseModule: Int = 1,
     val grammarRules: List<GrammarRuleEntry> = emptyList(),
-    val courseModules: List<CourseModule> = emptyList(),
     // Philological & Syntactic Inspector State
     val activeVerseSyntaxReport: VerseSyntaxReport? = null,
     val activeWordMorphDetail: WordMorphDetail? = null,
@@ -141,9 +124,6 @@ data class MainUiState(
     val activeWordLemmaConcordance: LemmaConcordanceEntry? = null,
     val activeWordConcordance: WordConcordanceReport? = null,
     val loadingConcordance: Boolean = false,
-    // Translation Memory & QA State
-    val translationQaReport: TranslationQaReport? = null,
-    val translationRecords: List<GrammarTranslationRecord> = emptyList(),
     // Quick Note Draft from Interlinear & Lemma Search Jump
     val draftNoteBookId: String? = null,
     val draftNoteVerseRef: String? = null,
@@ -202,7 +182,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 val tbesg = repository.loadTbesgAll()
                 val ntGlossMap = repository.loadNtGlossMap()
                 val rules = grammarRepo.loadRules()
-                val modules = grammarRepo.loadCourseModules()
                 val ensuredStrongs = if (!strongsStatus.isReady) {
                     openStrongsRepo.ensureLoaded().getOrDefault(strongsStatus)
                 } else strongsStatus
@@ -220,7 +199,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         tbesgAll = tbesg,
                         ntGlossMap = ntGlossMap,
                         grammarRules = rules,
-                        courseModules = modules,
                         openStrongsStatus = ensuredStrongs,
                         greekStrongGlosses = greekGlosses,
                         greekLemmaToStrongs = greekLemmaMap,
@@ -482,13 +460,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun openGrammarLibrary(tab: Int = 0) {
         viewModelScope.launch {
-            if (_uiState.value.grammarRules.isEmpty() || _uiState.value.courseModules.isEmpty()) {
+            if (_uiState.value.grammarRules.isEmpty()) {
                 val rules = grammarRepo.loadRules()
-                val modules = grammarRepo.loadCourseModules()
-                _uiState.update { it.copy(grammarRules = rules, courseModules = modules) }
+                _uiState.update { it.copy(grammarRules = rules) }
             }
-            if (tab == 2) refreshTranslationQa()
-            _uiState.update { it.copy(showGrammarSheet = true, grammarSheetTab = tab, showInspectorSheet = false) }
+            _uiState.update {
+                it.copy(
+                    showGrammarSheet = true,
+                    grammarSheetTab = tab.coerceIn(0, 1),
+                    showInspectorSheet = false
+                )
+            }
         }
     }
 
@@ -496,32 +478,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             if (_uiState.value.grammarRules.isEmpty()) {
                 val rules = grammarRepo.loadRules()
-                val modules = grammarRepo.loadCourseModules()
-                _uiState.update { it.copy(grammarRules = rules, courseModules = modules) }
+                _uiState.update { it.copy(grammarRules = rules) }
             }
             _uiState.update {
                 it.copy(
                     showGrammarSheet = true,
                     grammarSheetTab = 0,
                     selectedGrammarRuleId = ruleId,
-                    showInspectorSheet = false
-                )
-            }
-        }
-    }
-
-    fun openGrammarCourseModule(moduleNumber: Int) {
-        viewModelScope.launch {
-            if (_uiState.value.courseModules.isEmpty()) {
-                val rules = grammarRepo.loadRules()
-                val modules = grammarRepo.loadCourseModules()
-                _uiState.update { it.copy(grammarRules = rules, courseModules = modules) }
-            }
-            _uiState.update {
-                it.copy(
-                    showGrammarSheet = true,
-                    grammarSheetTab = 1,
-                    selectedCourseModule = moduleNumber.coerceIn(1, 6),
                     showInspectorSheet = false
                 )
             }
@@ -548,73 +511,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(draftNoteBookId = null, draftNoteVerseRef = null) }
     }
 
-    fun refreshTranslationQa() {
-        viewModelScope.launch(Dispatchers.IO) {
-            val report = translationStore.runQaAudit()
-            val records = translationStore.getAllRecords(120)
-            _uiState.update { it.copy(translationQaReport = report, translationRecords = records) }
-        }
-    }
-
-    fun getTranslationRevisions(sourceId: String, entryId: String): List<GrammarTranslationRevision> {
-        return translationStore.getRevisionHistory(sourceId, entryId)
-    }
-
-    fun saveManualTranslationCorrection(
-        sourceId: String,
-        entryId: String,
-        sourceVersion: String,
-        originalText: String,
-        correctedSpanishText: String
-    ) {
-        viewModelScope.launch(Dispatchers.IO) {
-            val saved = translationStore.saveManualCorrection(
-                sourceId = sourceId,
-                entryId = entryId,
-                sourceVersion = sourceVersion,
-                originalText = originalText,
-                correctedSpanishText = correctedSpanishText
-            )
-            val report = translationStore.runQaAudit()
-            val records = translationStore.getAllRecords(120)
-            _uiState.update { state ->
-                val sel = state.selectedWord
-                var next = state.copy(translationQaReport = report, translationRecords = records)
-                if (sel != null) {
-                    if (sourceId == "STEPBible-TBESG" && entryId == sel.strongsId) {
-                        next = next.copy(
-                            translatedTbesgKey = sel.id,
-                            translatedTbesgEntry = saved.translatedText,
-                            translatedTbesgProvenance = DataProvenance.REVIEWED_TRANSLATION
-                        )
-                    } else if (sourceId == "STEPBible-TFLSJ" && entryId == sel.strongsId) {
-                        next = next.copy(
-                            translatedTflsjKey = sel.id,
-                            translatedTflsjText = saved.translatedText,
-                            translatedTflsjProvenance = DataProvenance.REVIEWED_TRANSLATION
-                        )
-                    } else if (sourceId == "OpenScriptures-Strong" && entryId == state.resolvedOpenStrongsEntry?.code) {
-                        next = next.copy(
-                            translatedOpenStrongsText = saved.translatedText,
-                            translatedOpenStrongsProvenance = DataProvenance.REVIEWED_TRANSLATION,
-                            translatedOpenStrongsDoneKey = sel.id
-                        )
-                    }
-                }
-                next
-            }
-        }
-    }
-
-    fun restoreTranslationRevision(revisionId: Long) {
-        viewModelScope.launch(Dispatchers.IO) {
-            translationStore.restoreRevision(revisionId)
-            val report = translationStore.runQaAudit()
-            val records = translationStore.getAllRecords(120)
-            _uiState.update { it.copy(translationQaReport = report, translationRecords = records) }
-        }
-    }
-
     fun selectBook(bookId: String) {
         pendingJump = null
         if (bookId == _uiState.value.activeBookId && _uiState.value.activeBook != null) return
@@ -633,9 +529,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun jumpToBookVerse(bookId: String, chapterKey: String, verseKey: String) {
+    fun jumpToBookVerse(
+        bookId: String,
+        chapterKey: String,
+        verseKey: String,
+        preferOtEdition: OtTextEdition? = null
+    ) {
+        val resolvedOtEdition = if (preferOtEdition != null && bookId.startsWith("lxx_")) {
+            preferOtEdition
+        } else {
+            _uiState.value.otTextEdition
+        }
+        val editionChanged = resolvedOtEdition != _uiState.value.otTextEdition
         val targetMode = if (bookId == "lxx_gen" &&
-            _uiState.value.otTextEdition != OtTextEdition.HEBREW &&
+            resolvedOtEdition != OtTextEdition.HEBREW &&
             chapterKey == "1" &&
             verseKey in listOf("1", "2", "3", "4", "5")
         ) {
@@ -644,10 +551,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             InterlinearMode.CORPUS
         }
 
-        if (bookId != _uiState.value.activeBookId || _uiState.value.activeBook == null) {
+        if (bookId != _uiState.value.activeBookId || _uiState.value.activeBook == null || editionChanged) {
             pendingJump = Triple(bookId, chapterKey, verseKey)
             _uiState.update {
                 it.copy(
+                    otTextEdition = resolvedOtEdition,
                     activeBookId = bookId,
                     activeCorpusWords = emptyList(),
                     interlinearMode = targetMode,
@@ -741,8 +649,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 activeWordLemmaConcordance = lemmaHit,
                 activeWordConcordance = if (sameWord) it.activeWordConcordance else null,
                 loadingConcordance = !sameWord || it.activeWordConcordance == null,
-                translatedTbesgFailed = if (sameWord) it.translatedTbesgFailed else false,
-                translatedTflsjFailed = if (sameWord) it.translatedTflsjFailed else false,
                 translatedOpenStrongsDoneKey = if (sameWord) it.translatedOpenStrongsDoneKey else null
             )
         }
@@ -835,17 +741,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val next = !_uiState.value.autoTranslateStepBible
         _uiState.update { it.copy(autoTranslateStepBible = next) }
         if (next) {
-            _uiState.value.selectedWord?.let { word ->
-                translateTbesgForWord(word)
-                val rawTflsj = _uiState.value.resolvedTflsjText
-                if (_uiState.value.resolvedTflsjKey == word.id && rawTflsj != null) {
-                    translateTflsjTextForWord(word.id, rawTflsj)
-                }
-                val openEntry = _uiState.value.resolvedOpenStrongsEntry
-                if (_uiState.value.resolvedOpenStrongsKey == word.id && openEntry != null) {
-                    translateOpenStrongsForWord(word.id, openEntry)
-                }
-            }
             val verseGlosses = _uiState.value.activeCorpusWords
                 .filter { it.glossNeedsTranslation }
                 .map { it.glossEs }
@@ -864,148 +759,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             if (translated.isNotEmpty()) {
                 _uiState.update { state ->
                     state.copy(translatedGlossMap = state.translatedGlossMap + translated)
-                }
-            }
-        }
-    }
-
-    private fun translateTbesgForWord(word: WordData) {
-        if (!_uiState.value.autoTranslateStepBible) return
-        val targetWordId = word.id
-        val brief = word.lexiconTBESG.briefEnglishGloss
-        val entry = word.lexiconTBESG.entry
-        val entryKey = word.strongsId.takeIf { it.isNotBlank() && it != "sin dato" } ?: word.lemma
-        viewModelScope.launch {
-            val (glossEs, entryRecord) = coroutineScope {
-                val gJob = async { translator.translateEnToEs(brief) }
-                val eJob = async {
-                    translator.translateSourcedEntry(
-                        store = translationStore,
-                        sourceId = "STEPBible-TBESG",
-                        entryId = entryKey,
-                        sourceVersion = "TBESG-1.0",
-                        originalText = entry
-                    )
-                }
-                gJob.await() to eJob.await()
-            }
-            val entryEs = entryRecord?.translatedText
-            val provenance = when {
-                entryRecord == null -> DataProvenance.ORIGINAL_LINGUISTIC_DATA
-                entryRecord.reviewStatus == ReviewStatus.APPROVED -> DataProvenance.REVIEWED_TRANSLATION
-                else -> DataProvenance.AUTO_TRANSLATION
-            }
-            val failed = entry.isNotBlank() &&
-                entry.lowercase() != "sin dato" &&
-                entry.any { it in 'a'..'z' || it in 'A'..'Z' } &&
-                entryEs == null
-            _uiState.update { state ->
-                if (state.selectedWord?.id == targetWordId) {
-                    state.copy(
-                        translatedTbesgKey = targetWordId,
-                        translatedTbesgGloss = glossEs ?: brief,
-                        translatedTbesgEntry = entryEs,
-                        translatedTbesgProvenance = provenance,
-                        translatedTbesgFailed = failed,
-                        translatedGlossMap = if (!glossEs.isNullOrBlank()) {
-                            state.translatedGlossMap + (brief.trim() to glossEs)
-                        } else state.translatedGlossMap
-                    )
-                } else state
-            }
-        }
-    }
-
-    private fun translateTflsjTextForWord(targetWordId: String, rawTflsj: String) {
-        if (!_uiState.value.autoTranslateStepBible) return
-        val strongKey = _uiState.value.selectedWord?.strongsId?.takeIf { it.isNotBlank() && it != "sin dato" }
-            ?: targetWordId
-        viewModelScope.launch {
-            val rec = translator.translateSourcedEntry(
-                store = translationStore,
-                sourceId = "STEPBible-TFLSJ",
-                entryId = strongKey,
-                sourceVersion = "TFLSJ-1.0",
-                originalText = rawTflsj
-            )
-            val esText = rec?.translatedText
-            val provenance = when {
-                rec == null -> DataProvenance.ORIGINAL_LINGUISTIC_DATA
-                rec.reviewStatus == ReviewStatus.APPROVED -> DataProvenance.REVIEWED_TRANSLATION
-                else -> DataProvenance.AUTO_TRANSLATION
-            }
-            val failed = rawTflsj.any { it in 'a'..'z' || it in 'A'..'Z' } && esText == null
-            _uiState.update { state ->
-                if (state.selectedWord?.id == targetWordId) {
-                    state.copy(
-                        translatedTflsjKey = targetWordId,
-                        translatedTflsjText = esText,
-                        translatedTflsjProvenance = provenance,
-                        translatedTflsjFailed = failed
-                    )
-                } else state
-            }
-        }
-    }
-
-    private fun resolveTflsj(word: WordData) {
-        if (word.corpusSource == "HEB") {
-            _uiState.update {
-                it.copy(resolvedTflsjKey = word.id, resolvedTflsjText = word.lexiconTFLSJ.entry)
-            }
-            return
-        }
-        if (!word.lexiconTFLSJ.entry.startsWith("Cargando")) {
-            _uiState.update {
-                it.copy(resolvedTflsjKey = word.id, resolvedTflsjText = word.lexiconTFLSJ.entry)
-            }
-            translateTflsjTextForWord(word.id, word.lexiconTFLSJ.entry)
-            return
-        }
-
-        val match = Regex("^G0*(\\d+)", RegexOption.IGNORE_CASE).find(word.strongsId)
-        if (match == null) {
-            _uiState.update {
-                it.copy(
-                    resolvedTflsjKey = word.id,
-                    resolvedTflsjText = "sin dato en TFLSJ (código Strong no disponible para este lema)"
-                )
-            }
-            return
-        }
-
-        val num = match.groupValues[1].toIntOrNull() ?: 0
-        val shardId = num % 20
-        val cleanStrongs = "G${num.toString().padStart(4, '0')}"
-        val exactId = word.strongsId
-        val targetWordId = word.id
-
-        viewModelScope.launch {
-            try {
-                val shard = repository.loadTflsjShard(shardId)
-                val hit = shard[exactId] ?: shard[cleanStrongs]
-                val text = if (hit != null) {
-                    buildString {
-                        if (hit.g.isNotEmpty()) append("${hit.g} — ")
-                        if (hit.gl.isNotEmpty()) append("[${hit.gl}]\n\n")
-                        append(hit.d)
-                    }
-                } else {
-                    "sin dato en TFLSJ para $exactId"
-                }
-                _uiState.update {
-                    if (it.selectedWord?.id == targetWordId) {
-                        it.copy(resolvedTflsjKey = targetWordId, resolvedTflsjText = text)
-                    } else it
-                }
-                if (hit != null) {
-                    translateTflsjTextForWord(targetWordId, text)
-                }
-            } catch (_: Exception) {
-                _uiState.update {
-                    if (it.selectedWord?.id == targetWordId) {
-                        it.copy(resolvedTflsjKey = targetWordId, resolvedTflsjText = "sin dato (error de carga TFLSJ)")
-                    } else it
                 }
             }
         }

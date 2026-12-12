@@ -313,7 +313,7 @@ object HebrewMorphParser {
                     else -> "Verbo hebreo en binyan ${parsed.binyan ?: "verbal"}."
                 }
                 val binyanTip = "En hebreo, el patrón (binyan) modifica la voz y el sentido de la raíz trilítera (Qal = simple, Piel = intensivo, Hiphil = causativo, Niphal = pasivo/reflexivo)."
-                PedagogicalGuide(PosCategory.VERB, conjTip, binyanTip, 4)
+                PedagogicalGuide(PosCategory.VERB, conjTip, binyanTip)
             }
             m.startsWith("N-") || m == "Art" -> {
                 val role = if (parsed.state?.contains("constructo") == true) {
@@ -328,14 +328,13 @@ object HebrewMorphParser {
                 } else {
                     "El hebreo no declina por casos como el griego; usa estado absoluto/constructo, preposiciones y אֵת."
                 }
-                PedagogicalGuide(PosCategory.NOUN_OR_ARTICLE, role, tip, 3)
+                PedagogicalGuide(PosCategory.NOUN_OR_ARTICLE, role, tip)
             }
             m.startsWith("Adj-") || m.startsWith("Pro-") || m.startsWith("Number-") -> {
                 PedagogicalGuide(
                     PosCategory.ADJ_OR_PRON,
                     "Concuerda en género y número con el sustantivo al que califica o sustituye.",
-                    "Si el adjetivo lleva artículo igual que el sustantivo es atributivo; sin artículo suele ser predicado («Dios es bueno»).",
-                    3
+                    "Si el adjetivo lleva artículo igual que el sustantivo es atributivo; sin artículo suele ser predicado («Dios es bueno»)."
                 )
             }
             else -> {
@@ -348,8 +347,7 @@ object HebrewMorphParser {
                 PedagogicalGuide(
                     PosCategory.CONNECTOR,
                     role,
-                    "Recuerda leer el hebreo de derecha a izquierda: los prefijos (וְ, הַ, בְּ, לְ, מִ) aparecen a la derecha y los sufijos pronominales a la izquierda.",
-                    5
+                    "Recuerda leer el hebreo de derecha a izquierda: los prefijos (וְ, הַ, בְּ, לְ, מִ) aparecen a la derecha y los sufijos pronominales a la izquierda."
                 )
             }
         }
@@ -378,50 +376,139 @@ object HebrewMorphParser {
         val parsed = parse(word.morphCode)
         val guide = buildPedagogicalGuide(word)
         val alternatives = mutableListOf<String>()
-        if (parsed.state?.contains("constructo") == true) {
-            val next = verseWords.firstOrNull { it.position == word.position + 1 }
-            if (next != null) {
-                alternatives.add("Cadena constructa junto a «${next.greekForm}» (${next.glossEs}): léase «${word.glossEs} de ${next.glossEs}».")
+        val prev = verseWords.lastOrNull { it.position < word.position }
+        val next = verseWords.firstOrNull { it.position > word.position }
+        val m = word.morphCode
+
+        if (parsed.state?.contains("constructo") == true && next != null) {
+            alternatives.add("Cadena constructa junto a «${next.greekForm}» (${next.glossEs}): léase «${word.glossEs} de ${next.glossEs}».")
+        }
+        if (m.startsWith("DirObjM") && next != null) {
+            alternatives.add("Introduce como objeto directo definido a «${next.greekForm}» (${next.glossEs}).")
+        }
+
+        val plainHere = buildString {
+            when {
+                m.startsWith("DirObjM") -> {
+                    val target = next?.let { "«${it.greekForm}» (${it.glossEs})" } ?: "la palabra siguiente"
+                    append("¡No busques traducir esta palabra al español! אֵת funciona como una flecha gramatical que señala que $target recibe directamente la acción del verbo")
+                    if (!parsed.suffixPronoun.isNullOrBlank()) {
+                        append(" (y aquí lleva pegado el sufijo pronominal «${parsed.suffixPronoun}»).")
+                    } else {
+                        append(".")
+                    }
+                }
+                m.startsWith("V-") -> {
+                    val conjClue = when {
+                        "-CsI-" in m -> "Es un Wayyiqtol (vav + imperfecto): el motor que hace avanzar la historia en pasado («y + verbo»)."
+                        "-CjP-" in m -> "Es un Weqatal (vav + perfecto): continúa mandatos o promesas hacia el futuro («y harás…»)."
+                        "-P-" in m -> "Está en Qatal (perfecto): presenta la acción como un hecho completo y terminado."
+                        "-I-" in m -> "Está en Yiqtol (imperfecto): expresa acción futura, habitual o deseo/mandato."
+                        "Prtcpl" in m -> "Es un participio: describe una acción continua o a «el que hace» algo."
+                        "InfAbs" in m -> "Es un infinitivo absoluto: muchas veces repite la misma raíz del verbo para darle énfasis («¡ciertamente…!»)."
+                        "Inf" in m -> "Es un infinitivo constructo: suele pegarse a prefijos como בְּ («cuando…») o לְ («para…»)."
+                        else -> "Es el verbo que organiza esta cláusula."
+                    }
+                    append(conjClue)
+                    parsed.binyan?.let { b ->
+                        append(" Su molde o binyan es $b.")
+                    }
+                    if (!parsed.suffixPronoun.isNullOrBlank()) {
+                        append(" Además lleva un sufijo al final (${parsed.suffixPronoun}) que indica quién recibe directamente la acción.")
+                    }
+                }
+                parsed.state?.contains("constructo") == true -> {
+                    val partner = next?.let { "«${it.greekForm}» (${it.glossEs})" } ?: "el siguiente sustantivo"
+                    append("Está en estado constructo: funciona como si llevara la palabra «de» pegada al final para unirse a $partner («${word.glossEs} de…»).")
+                }
+                prev != null && prev.morphCode.startsWith("DirObjM") -> {
+                    append("Como va justo después del marcador אֵת, esta palabra («${word.glossEs}») es el objeto directo definido que recibe la acción del verbo.")
+                }
+                m.startsWith("Prep-") -> {
+                    append("Es una preposición inseparable (${parsed.prefixNote ?: m}) pegada sin espacio al inicio del término siguiente")
+                    if (!parsed.suffixPronoun.isNullOrBlank()) {
+                        append(", unida al sufijo pronominal (${parsed.suffixPronoun}).")
+                    } else {
+                        append(".")
+                    }
+                }
+                m.startsWith("Cj-w") -> {
+                    append("Es la conjunción «וְ» («y / pero / entonces») pegada al inicio de la palabra siguiente; recuerda leer siempre desde la derecha.")
+                }
+                m == "Art" -> {
+                    val target = next?.let { "«${it.greekForm}» (${it.glossEs})" } ?: "la palabra siguiente"
+                    append("Es el artículo determinado «הַ» («el / la / los») unido sin espacio antes de $target.")
+                }
+                else -> {
+                    append("Aporta el significado «${word.glossEs}» dentro de la lectura hebrea de derecha a izquierda.")
+                    if (!parsed.suffixPronoun.isNullOrBlank()) {
+                        append(" Lleva pegado al final el sufijo posesivo/pronominal (${parsed.suffixPronoun}).")
+                    }
+                }
             }
         }
-        if (word.morphCode.startsWith("DirObjM")) {
-            val next = verseWords.firstOrNull { it.position == word.position + 1 }
-            if (next != null) {
-                alternatives.add("Introduce como objeto directo definido a «${next.greekForm}» (${next.glossEs}).")
-            }
-        }
+
         return WordSyntaxDetail(
             confirmedSourceRole = null,
             confirmedSourceName = null,
             contextualRole = parsed.summaryEs,
             contextualExplanation = "${guide.roleExplanation} ${guide.structureTip}",
             alternativeReadings = alternatives,
-            isContextualInferenceOnly = false
+            isContextualInferenceOnly = false,
+            plainHereExplanation = plainHere
         )
     }
 
     fun analyzeVerseSyntax(words: List<WordData>): VerseSyntaxReport {
         if (words.isEmpty()) {
             return VerseSyntaxReport(
+                isHebrew = true,
                 hasMaculaData = false,
-                clauseSummary = "Sin palabras cargadas en este versículo.",
-                items = emptyList(),
-                wordRoleTags = emptyMap()
+                clauseSummary = "Sin palabras cargadas en este versículo."
             )
         }
         val roleTags = LinkedHashMap<String, String>(words.size)
         val verbs = words.filter { it.morphCode.startsWith("V-") }
         val wayyiqtols = verbs.filter { "-CsI-" in it.morphCode }
+        val qatals = verbs.filter { "-P-" in it.morphCode }
+        val yiqtols = verbs.filter { "-I-" in it.morphCode }
+        val weqatals = verbs.filter { "-CjP-" in it.morphCode }
         val constructs = words.filter { parse(it.morphCode).state?.contains("constructo") == true }
         val dirObjMarkers = words.filter { it.morphCode.startsWith("DirObjM") }
-        val insepPreps = words.filter { it.morphCode.startsWith("Prep-") }
+        val insepPreps = words.filter { it.morphCode.startsWith("Prep-") || it.morphCode.startsWith("Cj-w") || it.morphCode == "Art" }
+        val suffixWords = words.filter { !parse(it.morphCode).suffixPronoun.isNullOrBlank() }
 
+        val wordMap = ArrayList<VerseWordRoleItem>(words.size)
         for (w in words) {
-            roleTags[w.id] = parse(w.morphCode).posLabel.take(30)
+            val tag = conciseHebrewRoleTag(w, words)
+            roleTags[w.id] = tag
+            wordMap.add(
+                VerseWordRoleItem(
+                    wordId = w.id,
+                    form = w.greekForm,
+                    gloss = w.glossEs.takeIf { it.isNotBlank() && it != "sin dato" } ?: w.transliteration,
+                    roleTag = tag,
+                    isHebrew = true
+                )
+            )
+        }
+
+        val sentenceSkeleton = buildString {
+            val firstVerb = verbs.firstOrNull()
+            val firstNoun = words.firstOrNull { it.morphCode.startsWith("N-") && parse(it.morphCode).state != "estado constructo («de…»)" }
+            if (firstVerb != null) {
+                val pattern = if (firstVerb.position <= 3) "Orden VSO (Verbo primero)" else "Elemento adelantado + Verbo"
+                append("$pattern → Verbo núcleo: ${firstVerb.greekForm} (${firstVerb.glossEs})")
+                if (firstNoun != null) append(" · Participante: ${firstNoun.greekForm} (${firstNoun.glossEs})")
+            } else {
+                append("Cláusula nominal (sin verbo «ser/estar» explícito)")
+            }
+            if (dirObjMarkers.isNotEmpty()) append(" · ${dirObjMarkers.size} obj. directo(s) con אֵת")
+            if (constructs.isNotEmpty()) append(" · ${constructs.size} cadena(s) «X de Y»")
         }
 
         val summary = buildString {
-            append("${words.size} unidades morfológicas (lectura RTL → izquierda): ")
+            append("${words.size} unidades morfológicas (lectura RTL ← derecha a izquierda): ")
             append("${verbs.size} verbo(s)")
             if (wayyiqtols.isNotEmpty()) append(" (${wayyiqtols.size} wayyiqtol)")
             if (constructs.isNotEmpty()) append(", ${constructs.size} en estado constructo")
@@ -429,83 +516,181 @@ object HebrewMorphParser {
             append(".")
         }
 
+        val plainOverview = buildString {
+            append("En hebreo empiezas leyendo por el bloque de la derecha. ")
+            when {
+                wayyiqtols.isNotEmpty() -> {
+                    val v = wayyiqtols.first()
+                    append("El relato arranca con acción encadenada («${v.greekForm}» · ${v.glossEs}) usando orden Verbo–Sujeto–Objeto. ")
+                }
+                verbs.isNotEmpty() -> {
+                    val v = verbs.first()
+                    append("La cláusula gira en torno al verbo «${v.greekForm}» (${v.glossEs}). ")
+                }
+                else -> {
+                    append("No hay verbo «ser/estar» escrito: al traducir al español lo añades mentalmente («… es …»). ")
+                }
+            }
+            if (constructs.isNotEmpty()) {
+                append("Cuando veas un sustantivo en estado constructo pegado al siguiente, pon un «de» entre ambos. ")
+            }
+            if (dirObjMarkers.isNotEmpty()) {
+                append("La partícula אֵת no se traduce: solo señala al objeto directo definido que recibe la acción.")
+            }
+        }.trim()
+
         val items = mutableListOf<SyntaxExplanationItem>()
 
-        if (wayyiqtols.isNotEmpty()) {
-            val v = wayyiqtols.first()
-            items.add(
-                SyntaxExplanationItem(
-                    title = "Cadena narrativa Wayyiqtol («y + acción»)",
-                    description = "«${v.greekForm}» (${v.transliteration} · «${v.glossEs}») es un ${parse(v.morphCode).summaryEs}. En hebreo narrativo el orden habitual coloca primero este verbo y después el sujeto.",
-                    greekSnippet = v.greekForm,
-                    isConfirmedSource = true
+        // 1. Orden verbal / conjugación principal
+        when {
+            wayyiqtols.isNotEmpty() -> {
+                val v = wayyiqtols.first()
+                items.add(
+                    SyntaxExplanationItem(
+                        title = "Narrativa Wayyiqtol (VSO: Verbo primero)",
+                        categoryTag = "Conjugaciones hebreas",
+                        description = "«${v.greekForm}» (${v.transliteration} · «${v.glossEs}») es un ${parse(v.morphCode).summaryEs}. En narrativa hebrea va antes del sujeto.",
+                        plainTip = "Es la forma clásica para contar historias paso a paso: «y dijo…», «y creó…», poniendo primero la acción y luego quién la hace.",
+                        greekSnippet = v.greekForm,
+                        isConfirmedSource = true,
+                        ruleId = "hebreo_conjugaciones_qatal_yiqtol"
+                    )
                 )
-            )
-        } else if (verbs.isNotEmpty()) {
-            val v = verbs.first()
-            items.add(
-                SyntaxExplanationItem(
-                    title = "Verbo núcleo hebreo",
-                    description = "«${v.greekForm}» (${v.transliteration} · «${v.glossEs}»): ${parse(v.morphCode).summaryEs}.",
-                    greekSnippet = v.greekForm,
-                    isConfirmedSource = true
+            }
+            verbs.isNotEmpty() -> {
+                val v = verbs.first()
+                val p = parse(v.morphCode)
+                val tip = when {
+                    qatals.isNotEmpty() -> "La conjugación Qatal coloca marcas de persona al final y presenta el hecho como completo o ya sucedido."
+                    yiqtols.isNotEmpty() -> "La conjugación Yiqtol lleva prefijo delante y expresa acción futura, habitual o modal."
+                    weqatals.isNotEmpty() -> "Weqatal une וְ + Qatal para proyectar secuencias futuras o instrucciones."
+                    else -> "El verbo hebreo organiza la frase colocando normalmente la acción al frente (VSO)."
+                }
+                items.add(
+                    SyntaxExplanationItem(
+                        title = "Verbo núcleo y binyan (${p.binyan ?: "hebreo"})",
+                        categoryTag = "Verbo y binyanim",
+                        description = "«${v.greekForm}» (${v.transliteration} · «${v.glossEs}»): ${p.summaryEs}.",
+                        plainTip = tip,
+                        greekSnippet = v.greekForm,
+                        isConfirmedSource = true,
+                        ruleId = "hebreo_sistema_binyanim"
+                    )
                 )
-            )
-        } else {
-            items.add(
-                SyntaxExplanationItem(
-                    title = "Cláusula nominal hebrea (verbo copulativo tácito)",
-                    description = "No hay verbo finito explícito en este segmento; en hebreo el verbo «ser/estar» en presente suele sobreentenderse uniendo sujeto y predicado.",
-                    greekSnippet = words.take(3).joinToString(" ") { it.greekForm },
-                    isConfirmedSource = false
+            }
+            else -> {
+                items.add(
+                    SyntaxExplanationItem(
+                        title = "Cláusula nominal hebrea (sin verbo «ser/estar»)",
+                        categoryTag = "Sintaxis hebrea",
+                        description = "No hay verbo finito explícito en este segmento; el hebreo omite la cópula en presente uniendo sujeto y predicado.",
+                        plainTip = "Añade «es / está / son» en español para unir las ideas, igual que «El Señor [es] mi pastor».",
+                        greekSnippet = words.take(3).joinToString(" ") { it.greekForm },
+                        isConfirmedSource = true,
+                        ruleId = "hebreo_orden_vso_clausula_nominal"
+                    )
                 )
-            )
+            }
         }
 
+        // 2. Estado constructo («X de Y»)
         if (constructs.isNotEmpty()) {
             val c = constructs.first()
             val next = words.firstOrNull { it.position == c.position + 1 }
             val snippet = if (next != null) "${c.greekForm} ${next.greekForm}" else c.greekForm
             items.add(
                 SyntaxExplanationItem(
-                    title = "Cadena de estado constructo (genitivo hebreo)",
-                    description = "«${c.greekForm}» (${c.glossEs}) está en estado constructo: se apoya en el término siguiente${if (next != null) " «${next.greekForm}» (${next.glossEs})" else ""} formando una unidad posesiva o descriptiva («… de …»).",
+                    title = "Cadena de estado constructo («X de Y»)",
+                    categoryTag = "Sintaxis nominal",
+                    description = "«${c.greekForm}» (${c.glossEs}) está en estado constructo apoyado en «${next?.greekForm ?: "el término siguiente"}» (${next?.glossEs ?: ""}).",
+                    plainTip = "Como en hebreo no existe la palabra suelta «de», se pegan dos sustantivos y el primero pasa a leerse «… de …».",
                     greekSnippet = snippet,
-                    isConfirmedSource = true
+                    isConfirmedSource = true,
+                    ruleId = "hebreo_estado_constructo"
                 )
             )
         }
 
+        // 3. Marcador אֵת
         if (dirObjMarkers.isNotEmpty()) {
             val dom = dirObjMarkers.first()
             val next = words.firstOrNull { it.position == dom.position + 1 }
             items.add(
                 SyntaxExplanationItem(
                     title = "Marcador de objeto directo אֵת (${dom.greekForm})",
-                    description = "La partícula אֵת no se traduce literalmente al español; señala que la expresión definida siguiente${if (next != null) " («${next.greekForm}» · ${next.glossEs})" else ""} recibe la acción del verbo transitivo.",
+                    categoryTag = "Marcadores hebreos",
+                    description = "La partícula אֵת señala que «${next?.greekForm ?: "el término siguiente"}» (${next?.glossEs ?: ""}) es el objeto directo definido del verbo.",
+                    plainTip = "No intentes traducir אֵת al español: es solo un cartel indicador que apunta hacia quién recibe la acción.",
                     greekSnippet = if (next != null) "${dom.greekForm} ${next.greekForm}" else dom.greekForm,
-                    isConfirmedSource = true
+                    isConfirmedSource = true,
+                    ruleId = "hebreo_marcador_et"
                 )
             )
         }
 
+        // 4. Prefijos inseparables y sufijos pronominales
         if (insepPreps.isNotEmpty()) {
             val pr = insepPreps.first()
             items.add(
                 SyntaxExplanationItem(
-                    title = "Prefijos y preposiciones inseparables",
-                    description = "«${pr.greekForm}» (${pr.transliteration} · «${pr.glossEs}») aparece segmentado como prefijo inseparable (${parse(pr.morphCode).prefixNote ?: pr.morphCode}). En hebreo las preposiciones בְּ, לְ, כְּ y la conjunción וְ se unen directamente al sustantivo.",
+                    title = "Prefijos inseparables (וְ, הַ, בְּ, לְ, כְּ, מִ)",
+                    categoryTag = "Morfología hebrea",
+                    description = "«${pr.greekForm}» (${pr.transliteration} · «${pr.glossEs}») corresponde a ${parse(pr.morphCode).posLabel}.",
+                    plainTip = "En hebreo palabras cortas como «y», «el», «en», «para» o «como» se pegan a la derecha del sustantivo sin dejar espacio.",
                     greekSnippet = pr.greekForm,
-                    isConfirmedSource = true
+                    isConfirmedSource = true,
+                    ruleId = "hebreo_prefijos_inseparables"
                 )
             )
         }
 
+        if (suffixWords.isNotEmpty()) {
+            val sw = suffixWords.first()
+            val suf = parse(sw.morphCode).suffixPronoun ?: ""
+            items.add(
+                SyntaxExplanationItem(
+                    title = "Sufijos pronominales posesivos / de objeto",
+                    categoryTag = "Morfología hebrea",
+                    description = "«${sw.greekForm}» (${sw.glossEs}) incluye el sufijo pronominal: $suf.",
+                    plainTip = "Al final (lado izquierdo) de sustantivos o verbos el hebreo pega pronombres cortos («mi / tu / su / lo»).",
+                    greekSnippet = sw.greekForm,
+                    isConfirmedSource = true,
+                    ruleId = "hebreo_sufijos_pronominales"
+                )
+            )
+        }
+
+        val detectedRuleIds = (items.mapNotNull { it.ruleId } + "hebreo_lectura_rtl_niqqud").distinct()
+
         return VerseSyntaxReport(
+            isHebrew = true,
             hasMaculaData = false,
             clauseSummary = summary,
+            sentenceSkeleton = sentenceSkeleton,
+            plainOverview = plainOverview,
             items = items,
-            wordRoleTags = roleTags
+            wordRoleTags = roleTags,
+            wordMap = wordMap,
+            detectedRuleIds = detectedRuleIds
         )
+    }
+
+    private fun conciseHebrewRoleTag(word: WordData, words: List<WordData>): String {
+        val m = word.morphCode
+        val parsed = parse(m)
+        val prev = words.lastOrNull { it.position < word.position }
+        return when {
+            m.startsWith("DirObjM") -> "Señal obj. dir. (אֵת)"
+            m.startsWith("Prep-") -> "Prefijo prep."
+            m.startsWith("Cj-w") -> "Prefijo «y» (וְ)"
+            m == "Art" -> "Artículo (הַ)"
+            m.startsWith("V-") && "-CsI-" in m -> "Verbo Wayyiqtol"
+            m.startsWith("V-") -> "Verbo (${parsed.binyan?.substringBefore(' ') ?: "heb."})"
+            parsed.state?.contains("constructo") == true -> "Constructo («… de»)"
+            prev != null && prev.morphCode.startsWith("DirObjM") -> "Obj. directo"
+            m.startsWith("N-") -> "Sustantivo"
+            m.startsWith("Adj-") -> "Adjetivo"
+            else -> parsed.posLabel.take(20)
+        }
     }
 }

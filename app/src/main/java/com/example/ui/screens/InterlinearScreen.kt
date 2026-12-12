@@ -60,6 +60,7 @@ import androidx.compose.ui.window.Dialog
 import com.example.R
 import com.example.data.BibleBookMeta
 import com.example.data.BookCorpus
+import com.example.data.GrammarRuleEntry
 import com.example.data.NtTextFilterMode
 import com.example.data.OtTextEdition
 import com.example.data.VerseData
@@ -73,6 +74,7 @@ import com.example.ui.theme.GentiumPlusFamily
 import com.example.ui.theme.JetBrainsMonoFamily
 import com.example.ui.theme.NotoSerifHebrewFamily
 import com.example.utils.CcatParser
+import com.example.utils.GreekSyntaxAnalyzer
 import com.example.utils.PosCategory
 import com.example.utils.VerseSyntaxReport
 import java.text.NumberFormat
@@ -106,6 +108,7 @@ fun InterlinearScreen(
     translatedGlossMap: Map<String, String>,
     autoTranslateStepBible: Boolean,
     verseSyntaxReport: VerseSyntaxReport?,
+    grammarRules: List<GrammarRuleEntry> = emptyList(),
     onSelectBook: (String) -> Unit,
     onSelectWord: (WordData, String) -> Unit,
     onModeChange: (InterlinearMode) -> Unit,
@@ -114,7 +117,6 @@ fun InterlinearScreen(
     onNavigate: (String, String) -> Unit,
     onOpenGrammarLibrary: () -> Unit,
     onOpenGrammarRule: (String) -> Unit,
-    onOpenCourseModule: (Int) -> Unit,
     onCreateNoteForVerse: (String, String) -> Unit,
     onJumpToPassage: (String, String, String) -> Unit,
     modifier: Modifier = Modifier
@@ -126,10 +128,12 @@ fun InterlinearScreen(
     var showOptionsPanel by remember { mutableStateOf(false) }
     var testamentFilter by remember { mutableStateOf(TestamentFilter.ALL) }
     val expandedNotes = remember { mutableStateMapOf(1 to true) }
-    var showVerseSyntaxHelper by remember { mutableStateOf(false) }
+    var showVerseSyntaxHelper by remember { mutableStateOf(true) }
     var showBookDialog by remember { mutableStateOf(false) }
     var showChapterDialog by remember { mutableStateOf(false) }
     var showVerseDialog by remember { mutableStateOf(false) }
+
+    val grammarRuleMap = remember(grammarRules) { grammarRules.associateBy { it.id } }
 
     val filteredCatalog = remember(catalog, testamentFilter) {
         when (testamentFilter) {
@@ -700,6 +704,27 @@ fun InterlinearScreen(
                                 )
                             }
 
+                            val batchSyntaxReport = remember(verse.words) {
+                                GreekSyntaxAnalyzer.analyzeVerseSyntax(verse.words)
+                            }
+                            val batchWordsById = remember(verse.words) {
+                                verse.words.associateBy { it.id }
+                            }
+                            VerseConstructionAnalyzerPanel(
+                                report = batchSyntaxReport,
+                                wordsById = batchWordsById,
+                                grammarRuleMap = grammarRuleMap,
+                                axisVerbs = emptyList(),
+                                expanded = showVerseSyntaxHelper,
+                                onToggleExpanded = { showVerseSyntaxHelper = !showVerseSyntaxHelper },
+                                verseDisplayRef = verse.refDisplay,
+                                translatedGlossMap = translatedGlossMap,
+                                autoTranslateStepBible = autoTranslateStepBible,
+                                onSelectWord = onSelectWord,
+                                onOpenGrammarRule = onOpenGrammarRule,
+                                onJumpToPassage = onJumpToPassage
+                            )
+
                             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                             Row(
                                 modifier = Modifier
@@ -907,218 +932,424 @@ fun InterlinearScreen(
                                 }
                             }
 
-                            if (verseBeginnerStats != null || verseSyntaxReport != null) {
-                                val verbs = verseBeginnerStats?.first ?: emptyList()
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .background(MaterialTheme.colorScheme.surfaceVariant, ControlShape)
-                                        .border(1.dp, MaterialTheme.colorScheme.outline, ControlShape)
-                                        .padding(10.dp)
-                                ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Row(
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .heightIn(min = 42.dp)
-                                                .clickable { showVerseSyntaxHelper = !showVerseSyntaxHelper }
-                                                .testTag("toggle_verse_syntax_helper"),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                        ) {
-                                            Icon(
-                                                painter = painterResource(R.drawable.ic_school),
-                                                contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.primary,
-                                                modifier = Modifier.size(16.dp)
-                                            )
-                                            Text(
-                                                text = "Analizador de estructura y sintaxis",
-                                                style = MaterialTheme.typography.labelMedium,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = MaterialTheme.colorScheme.onSurface
-                                            )
-                                            Icon(
-                                                painter = painterResource(if (showVerseSyntaxHelper) R.drawable.ic_expand_less else R.drawable.ic_expand_more),
-                                                contentDescription = null,
-                                                modifier = Modifier.size(16.dp)
-                                            )
-                                        }
-                                        TextButton(
-                                            onClick = { onOpenCourseModule(5) },
-                                            modifier = Modifier.testTag("open_syntax_course_button")
-                                        ) {
-                                            Text("Curso (Mód. 5)")
-                                            Icon(
-                                                painter = painterResource(R.drawable.ic_call_made),
-                                                contentDescription = null,
-                                                modifier = Modifier.size(14.dp)
-                                            )
-                                        }
-                                    }
-
-                                    if (showVerseSyntaxHelper) {
-                                        Column(
-                                            modifier = Modifier.padding(top = 6.dp),
-                                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                                        ) {
-                                            if (verseSyntaxReport != null) {
-                                                Text(
-                                                    text = verseSyntaxReport.clauseSummary,
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    color = MaterialTheme.colorScheme.onSurface
-                                                )
-                                                verseSyntaxReport.items.forEach { item ->
-                                                    Column(
-                                                        modifier = Modifier
-                                                            .fillMaxWidth()
-                                                            .background(MaterialTheme.colorScheme.surface, ControlShape)
-                                                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, ControlShape)
-                                                            .padding(8.dp),
-                                                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                                                    ) {
-                                                        Row(
-                                                            modifier = Modifier.fillMaxWidth(),
-                                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                                            verticalAlignment = Alignment.CenterVertically
-                                                        ) {
-                                                            Text(
-                                                                text = item.title,
-                                                                style = MaterialTheme.typography.labelMedium,
-                                                                fontWeight = FontWeight.Bold,
-                                                                color = MaterialTheme.colorScheme.onSurface,
-                                                                modifier = Modifier.weight(1f)
-                                                            )
-                                                            Text(
-                                                                text = if (item.isConfirmedSource) "Fuente confirmada" else "Inferencia contextual",
-                                                                style = MaterialTheme.typography.labelSmall,
-                                                                color = MaterialTheme.colorScheme.primary
-                                                            )
-                                                        }
-                                                        if (item.greekSnippet.isNotBlank()) {
-                                                            CompositionLocalProvider(
-                                                                LocalLayoutDirection provides if (isHebrewBook) LayoutDirection.Rtl else LayoutDirection.Ltr
-                                                            ) {
-                                                                Text(
-                                                                    text = item.greekSnippet,
-                                                                    fontFamily = if (isHebrewBook) NotoSerifHebrewFamily else GentiumPlusFamily,
-                                                                    fontWeight = FontWeight.Bold,
-                                                                    fontSize = if (isHebrewBook) 18.sp else 16.sp,
-                                                                    color = MaterialTheme.colorScheme.primary,
-                                                                    modifier = Modifier.fillMaxWidth()
-                                                                )
-                                                            }
-                                                        }
-                                                        Text(
-                                                            text = item.description,
-                                                            style = MaterialTheme.typography.bodySmall,
-                                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                        )
-                                                        FlowRow(
-                                                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                                                        ) {
-                                                            item.ruleId?.let { rId ->
-                                                                Box(
-                                                                    modifier = Modifier
-                                                                        .heightIn(min = 34.dp)
-                                                                        .background(MaterialTheme.colorScheme.primaryContainer, ControlShape)
-                                                                        .clickable { onOpenGrammarRule(rId) }
-                                                                        .padding(horizontal = 8.dp, vertical = 5.dp),
-                                                                    contentAlignment = Alignment.Center
-                                                                ) {
-                                                                    Text(
-                                                                        text = "Regla gramatical →",
-                                                                        style = MaterialTheme.typography.labelSmall,
-                                                                        fontWeight = FontWeight.Bold,
-                                                                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                                                                    )
-                                                                }
-                                                            }
-                                                            item.parallelRefs.forEach { pRef ->
-                                                                Box(
-                                                                    modifier = Modifier
-                                                                        .heightIn(min = 34.dp)
-                                                                        .background(MaterialTheme.colorScheme.surfaceVariant, ControlShape)
-                                                                        .border(1.dp, MaterialTheme.colorScheme.outline, ControlShape)
-                                                                        .clickable { onJumpToPassage(pRef.bookId, pRef.chapterKey, pRef.verseKey) }
-                                                                        .padding(horizontal = 8.dp, vertical = 5.dp),
-                                                                    contentAlignment = Alignment.Center
-                                                                ) {
-                                                                    Text(
-                                                                        text = "Paralelo: ${pRef.label}",
-                                                                        style = MaterialTheme.typography.labelSmall,
-                                                                        color = MaterialTheme.colorScheme.primary
-                                                                    )
-                                                                }
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                            if (verbs.isNotEmpty()) {
-                                                FlowRow(
-                                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                                                ) {
-                                                    Text(
-                                                        text = "Verbo(s) eje:",
-                                                        style = MaterialTheme.typography.bodySmall,
-                                                        fontWeight = FontWeight.Bold,
-                                                        color = MaterialTheme.colorScheme.onSurface
-                                                    )
-                                                    verbs.forEach { v ->
-                                                        val verbGloss = resolveWordTileGloss(v, translatedGlossMap, autoTranslateStepBible)
-                                                        Row(
-                                                            modifier = Modifier
-                                                                .clickable { onSelectWord(v, verseDisplayRef) }
-                                                                .padding(horizontal = 4.dp),
-                                                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                                            verticalAlignment = Alignment.CenterVertically
-                                                        ) {
-                                                            CompositionLocalProvider(
-                                                                LocalLayoutDirection provides if (v.corpusSource == "HEB") LayoutDirection.Rtl else LayoutDirection.Ltr
-                                                            ) {
-                                                                Text(
-                                                                    text = v.greekForm,
-                                                                    fontFamily = if (v.corpusSource == "HEB") NotoSerifHebrewFamily else GentiumPlusFamily,
-                                                                    style = MaterialTheme.typography.bodySmall,
-                                                                    fontWeight = FontWeight.SemiBold,
-                                                                    color = MaterialTheme.colorScheme.primary
-                                                                )
-                                                            }
-                                                            Text(
-                                                                text = "($verbGloss)",
-                                                                style = MaterialTheme.typography.bodySmall,
-                                                                color = MaterialTheme.colorScheme.primary
-                                                            )
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
+                            val corpusWordsById = remember(corpusWords) { corpusWords.associateBy { it.id } }
+                            if (verseSyntaxReport != null) {
+                                VerseConstructionAnalyzerPanel(
+                                    report = verseSyntaxReport,
+                                    wordsById = corpusWordsById,
+                                    grammarRuleMap = grammarRuleMap,
+                                    axisVerbs = verseBeginnerStats?.first ?: emptyList(),
+                                    expanded = showVerseSyntaxHelper,
+                                    onToggleExpanded = { showVerseSyntaxHelper = !showVerseSyntaxHelper },
+                                    verseDisplayRef = verseDisplayRef,
+                                    translatedGlossMap = translatedGlossMap,
+                                    autoTranslateStepBible = autoTranslateStepBible,
+                                    onSelectWord = onSelectWord,
+                                    onOpenGrammarRule = onOpenGrammarRule,
+                                    onJumpToPassage = onJumpToPassage
+                                )
                             }
 
                             Text(
                                 text = when {
                                     activeBook.testament == "HEB" ->
-                                        "Fuente directa: Texto Hebreo Masorético (Interlineal Español · hgib) + Morfología hebrea y códigos Strong."
+                                        "Fuente directa: Texto Hebreo Masorético (Interlineal Español) + Morfología hebrea y Diccionario Strong integrado."
                                     activeBook.testament == "LXX" ->
-                                        "Fuente directa: CCAT/CATSS lxxmorph (Rahlfs) + STEPBible TBESG/TFLSJ + TVTMS."
+                                        "Fuente directa: CCAT/CATSS lxxmorph (Rahlfs) + Diccionario Strong integrado (ES) + TVTMS."
                                     ntTextFilterMode == NtTextFilterMode.HGIB ->
-                                        "Fuente directa: Interlineal Griego NT en español (hgib) + códigos Strong y MACULA."
+                                        "Fuente directa: Interlineal Griego NT en español (hgib) + Diccionario Strong integrado y MACULA."
                                     else ->
-                                        "Fuente directa: STEPBible TAGNT (NA28/TR/Byz) + glosas literales neutras en español + STEPBible TBESG/TFLSJ."
+                                        "Fuente directa: STEPBible TAGNT (NA28/TR/Byz) + glosas literales en español + Diccionario Strong integrado."
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun VerseConstructionAnalyzerPanel(
+    report: VerseSyntaxReport,
+    wordsById: Map<String, WordData>,
+    grammarRuleMap: Map<String, GrammarRuleEntry>,
+    axisVerbs: List<WordData>,
+    expanded: Boolean,
+    onToggleExpanded: () -> Unit,
+    verseDisplayRef: String,
+    translatedGlossMap: Map<String, String>,
+    autoTranslateStepBible: Boolean,
+    onSelectWord: (WordData, String) -> Unit,
+    onOpenGrammarRule: (String) -> Unit,
+    onJumpToPassage: (String, String, String) -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceVariant, ControlShape)
+            .border(1.dp, MaterialTheme.colorScheme.outline, ControlShape)
+            .padding(10.dp)
+            .testTag("verse_construction_analyzer_panel")
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 44.dp)
+                .clickable(onClick = onToggleExpanded)
+                .testTag("toggle_verse_syntax_helper"),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_school),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(16.dp)
+                )
+                Text(
+                    text = "Análisis de construcción gramatical del versículo",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+            Icon(
+                painter = painterResource(if (expanded) R.drawable.ic_expand_less else R.drawable.ic_expand_more),
+                contentDescription = if (expanded) "Ocultar análisis del versículo" else "Mostrar análisis del versículo",
+                modifier = Modifier.size(18.dp)
+            )
+        }
+
+        if (expanded) {
+            Column(
+                modifier = Modifier.padding(top = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                if (report.clauseSummary.isNotBlank()) {
+                    Text(
+                        text = report.clauseSummary,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+
+                // a) Esqueleto de la oración
+                if (report.sentenceSkeleton.isNotBlank()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(MaterialTheme.colorScheme.primaryContainer, ControlShape)
+                            .border(1.dp, MaterialTheme.colorScheme.primary, ControlShape)
+                            .padding(9.dp)
+                            .testTag("verse_sentence_skeleton"),
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        Text(
+                            text = "a) Esqueleto de la oración",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                        Text(
+                            text = report.sentenceSkeleton,
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
+                }
+
+                // b) Explicación general «con peras y manzanas»
+                if (report.plainOverview.isNotBlank()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(MaterialTheme.colorScheme.secondaryContainer, ControlShape)
+                            .border(1.dp, MaterialTheme.colorScheme.secondary, ControlShape)
+                            .padding(9.dp)
+                            .testTag("verse_plain_overview"),
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        Text(
+                            text = "b) Explicación general — con peras y manzanas",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                        Text(
+                            text = report.plainOverview,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                    }
+                }
+
+                // c) Desglose de construcciones detectadas
+                if (report.items.isNotEmpty()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            text = "c) Construcciones gramaticales detectadas (${report.items.size})",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        report.items.forEach { item ->
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(MaterialTheme.colorScheme.surface, ControlShape)
+                                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, ControlShape)
+                                    .padding(9.dp),
+                                verticalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = if (item.categoryTag.isNotBlank()) "${item.categoryTag} · ${item.title}" else item.title,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Text(
+                                        text = if (item.isConfirmedSource) "Fuente confirmada" else "Análisis local",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                                if (item.greekSnippet.isNotBlank()) {
+                                    CompositionLocalProvider(
+                                        LocalLayoutDirection provides if (report.isHebrew) LayoutDirection.Rtl else LayoutDirection.Ltr
+                                    ) {
+                                        Text(
+                                            text = item.greekSnippet,
+                                            fontFamily = if (report.isHebrew) NotoSerifHebrewFamily else GentiumPlusFamily,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = if (report.isHebrew) 18.sp else 16.sp,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.fillMaxWidth()
+                                        )
+                                    }
+                                }
+                                Text(
+                                    text = item.description,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                if (item.plainTip.isNotBlank()) {
+                                    Text(
+                                        text = "Con peras y manzanas: ${item.plainTip}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        fontWeight = FontWeight.Medium,
+                                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .background(MaterialTheme.colorScheme.secondaryContainer, ControlShape)
+                                            .padding(horizontal = 8.dp, vertical = 5.dp)
+                                    )
+                                }
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    item.ruleId?.let { rId ->
+                                        Box(
+                                            modifier = Modifier
+                                                .heightIn(min = 36.dp)
+                                                .background(MaterialTheme.colorScheme.primaryContainer, ControlShape)
+                                                .clickable { onOpenGrammarRule(rId) }
+                                                .padding(horizontal = 8.dp, vertical = 5.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = "Ver regla →",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                                            )
+                                        }
+                                    }
+                                    item.parallelRefs.forEach { pRef ->
+                                        Box(
+                                            modifier = Modifier
+                                                .heightIn(min = 36.dp)
+                                                .background(MaterialTheme.colorScheme.surfaceVariant, ControlShape)
+                                                .border(1.dp, MaterialTheme.colorScheme.outline, ControlShape)
+                                                .clickable { onJumpToPassage(pRef.bookId, pRef.chapterKey, pRef.verseKey) }
+                                                .padding(horizontal = 8.dp, vertical = 5.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = "Paralelo: ${pRef.label}",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.primary
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // d) Mapa palabra por palabra interactivo
+                if (report.wordMap.isNotEmpty()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            text = if (report.isHebrew) {
+                                "d) Mapa palabra por palabra (← derecha a izquierda · toca una palabra)"
+                            } else {
+                                "d) Mapa palabra por palabra (toca cualquier palabra)"
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        CompositionLocalProvider(
+                            LocalLayoutDirection provides if (report.isHebrew) LayoutDirection.Rtl else LayoutDirection.Ltr
+                        ) {
+                            FlowRow(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("verse_word_role_map"),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                report.wordMap.forEach { wItem ->
+                                    val targetWord = wordsById[wItem.wordId]
+                                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                                        Column(
+                                            modifier = Modifier
+                                                .heightIn(min = 48.dp)
+                                                .background(MaterialTheme.colorScheme.surface, ControlShape)
+                                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, ControlShape)
+                                                .clickable(enabled = targetWord != null) {
+                                                    if (targetWord != null) {
+                                                        onSelectWord(targetWord, verseDisplayRef)
+                                                    }
+                                                }
+                                                .padding(horizontal = 8.dp, vertical = 5.dp),
+                                            verticalArrangement = Arrangement.spacedBy(1.dp)
+                                        ) {
+                                            CompositionLocalProvider(
+                                                LocalLayoutDirection provides if (report.isHebrew) LayoutDirection.Rtl else LayoutDirection.Ltr
+                                            ) {
+                                                Text(
+                                                    text = wItem.form,
+                                                    fontFamily = if (report.isHebrew) NotoSerifHebrewFamily else GentiumPlusFamily,
+                                                    fontWeight = FontWeight.Bold,
+                                                    fontSize = if (report.isHebrew) 16.sp else 14.sp,
+                                                    color = MaterialTheme.colorScheme.onSurface
+                                                )
+                                            }
+                                            if (wItem.gloss.isNotBlank()) {
+                                                Text(
+                                                    text = wItem.gloss,
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+                                            Text(
+                                                text = wItem.roleTag,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = MaterialTheme.colorScheme.primary
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // e) Reglas de la biblioteca detectadas en este versículo
+                if (report.detectedRuleIds.isNotEmpty()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            text = "e) Reglas de la biblioteca detectadas en este versículo",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        FlowRow(
+                            modifier = Modifier.testTag("verse_detected_rules_row"),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            report.detectedRuleIds.forEach { ruleId ->
+                                val ruleTitle = grammarRuleMap[ruleId]?.title ?: ruleId.replace('_', ' ')
+                                Box(
+                                    modifier = Modifier
+                                        .heightIn(min = 38.dp)
+                                        .background(MaterialTheme.colorScheme.primaryContainer, ControlShape)
+                                        .border(1.dp, MaterialTheme.colorScheme.primary, ControlShape)
+                                        .clickable { onOpenGrammarRule(ruleId) }
+                                        .padding(horizontal = 9.dp, vertical = 6.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = "$ruleTitle →",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (axisVerbs.isNotEmpty()) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = "Verbo(s) eje:",
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        axisVerbs.forEach { v ->
+                            val verbGloss = resolveWordTileGloss(v, translatedGlossMap, autoTranslateStepBible)
+                            Row(
+                                modifier = Modifier
+                                    .clickable { onSelectWord(v, verseDisplayRef) }
+                                    .padding(horizontal = 4.dp),
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                CompositionLocalProvider(
+                                    LocalLayoutDirection provides if (v.corpusSource == "HEB") LayoutDirection.Rtl else LayoutDirection.Ltr
+                                ) {
+                                    Text(
+                                        text = v.greekForm,
+                                        fontFamily = if (v.corpusSource == "HEB") NotoSerifHebrewFamily else GentiumPlusFamily,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                                Text(
+                                    text = "($verbGloss)",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
                         }
                     }
                 }

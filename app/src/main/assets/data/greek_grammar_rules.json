@@ -8,12 +8,28 @@
     "detailedExplanation": "Dominar las 24 letras permite leer directamente la Septuaginta y el Nuevo Testamento sin depender de la transliteración latina. Al final de palabra la sigma minúscula se escribe ς (p. ej. λόγος), mientras que en posición inicial o media se escribe σ (p. ej. ἀπόστολος). Las vocales largas η y ω equivalen a e/o prolongadas frente a las breves ε y ο.",
     "rigorNote": "La pronunciación erasmiana usada en enseñanza académica facilita distinguir vocales y diptongos, aunque históricamente el koiné de los siglos I–IV avanzaba hacia la pronunciación bizantina/moderna.",
     "concreteExamples": [
-      { "greek": "λόγος", "literal": "palabra / relato", "explanation": "Incluye sigma medial o inicial (σ) ausente aquí y sigma final (ς) al cierre." },
-      { "greek": "ἀγάπη", "literal": "amor", "explanation": "Combina alfa breve (α) y eta larga (η)." }
+      {
+        "greek": "λόγος",
+        "literal": "palabra / relato",
+        "explanation": "Incluye sigma medial o inicial (σ) ausente aquí y sigma final (ς) al cierre."
+      },
+      {
+        "greek": "ἀγάπη",
+        "literal": "amor",
+        "explanation": "Combina alfa breve (α) y eta larga (η)."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "nt_rev", "chapterKey": "1", "verseKey": "8", "label": "Apocalipsis 1:8", "greekSnippet": "τὸ ἄλφα καὶ τὸ ὦ", "whyItFits": "Cita la primera (ἄλφα) y la última (ὦ μέγα) letra del alfabeto griego." }
-    ]
+      {
+        "bookId": "nt_rev",
+        "chapterKey": "1",
+        "verseKey": "8",
+        "label": "Apocalipsis 1:8",
+        "greekSnippet": "τὸ ἄλφα καὶ τὸ ὦ",
+        "whyItFits": "Cita la primera (ἄλφα) y la última (ὦ μέγα) letra del alfabeto griego."
+      }
+    ],
+    "plainExplanation": "Imagina el alfabeto griego como un juego de 24 piezas: la mayoría se parecen mucho a nuestras letras (α es a, β es b, ο es o), pero algunas tienen forma distinta (como θ para 'th' o ψ para 'ps'). Un truco muy útil: la letra 'ese' (σ) cambia de sombrero cuando cierra la palabra y se escribe ς, igual que en λόγος."
   },
   {
     "id": "vocales_diptongos_espiritus",
@@ -24,12 +40,28 @@
     "detailedExplanation": "Los diptongos propios (αι, ει, οι, υι, αυ, ευ, ου) funcionan como una sola sílaba. Al principio de palabra o sobre la segunda letra de un diptongo inicial aparece el espíritu suave (ἐν -> en) o el espíritu áspero (ὁ -> ho, υἱός -> huiós). La consonante ρ inicial también lleva espíritu áspero (ῥῆμα -> rhēma).",
     "rigorNote": "Distinguir espíritu suave y áspero evita confundir palabras casi idénticas, como ἤ («o») y ἥ (pronombre relativo femenino), o ἦν («era») y ἥν («a la cual»).",
     "concreteExamples": [
-      { "greek": "ἐν ἀρχῇ", "literal": "en principio", "explanation": "Tanto ἐ- como ἀ- llevan espíritu suave (sin aspiración)." },
-      { "greek": "ὁ υἱός", "literal": "el hijo", "explanation": "Ambos llevan espíritu áspero (ho huiós)." }
+      {
+        "greek": "ἐν ἀρχῇ",
+        "literal": "en principio",
+        "explanation": "Tanto ἐ- como ἀ- llevan espíritu suave (sin aspiración)."
+      },
+      {
+        "greek": "ὁ υἱός",
+        "literal": "el hijo",
+        "explanation": "Ambos llevan espíritu áspero (ho huiós)."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "nt_jhn", "chapterKey": "1", "verseKey": "1", "label": "Juan 1:1", "greekSnippet": "Ἐν ἀρχῇ ἦν ὁ λόγος", "whyItFits": "Contrasta espíritus suaves (Ἐν, ἀρχῇ, ἦν) con espíritu áspero (ὁ)." }
-    ]
+      {
+        "bookId": "nt_jhn",
+        "chapterKey": "1",
+        "verseKey": "1",
+        "label": "Juan 1:1",
+        "greekSnippet": "Ἐν ἀρχῇ ἦν ὁ λόγος",
+        "whyItFits": "Contrasta espíritus suaves (Ἐν, ἀρχῇ, ἦν) con espíritu áspero (ὁ)."
+      }
+    ],
+    "plainExplanation": "En griego no existe una letra 'h' suelta al principio de palabra. En su lugar ponen una comita pequeña sobre la primera vocal (o sobre la ρ): si mira hacia la derecha (῾, espíritu áspero), suena como una 'j' suave o 'h' inglesa (ὁ suena 'ho'); si mira hacia la izquierda (᾿, espíritu suave), no suena nada y lees la vocal limpia (ἐν suena 'en')."
   },
   {
     "id": "acentos_signos_politonicos",
@@ -40,12 +72,28 @@
     "detailedExplanation": "El acento agudo aparece en las últimas tres sílabas; el grave sustituye al agudo en sílaba final cuando sigue otra palabra acentuada; el circunflejo indica vocal larga o diptongo tónico en las dos últimas sílabas. La iota suscrita (debajo de α, η, ω) conserva una antigua /i/ del dativo singular o del subjuntivo.",
     "rigorNote": "El acento distingue pares mínimos léxicos y gramaticales: p. ej. τίς («¿quién?», interrogativo) conserva su agudo siempre, mientras τις («alguien», indefinido) es enclítico.",
     "concreteExamples": [
-      { "greek": "ἀρχῇ", "literal": "principio (dativo)", "explanation": "Lleva acento circunflejo y una iota suscrita bajo la eta (ῃ) propia del dativo femenino." },
-      { "greek": "τῷ θεῷ", "literal": "al Dios / para Dios", "explanation": "Ambos llevan iota suscrita (ῳ) en dativo masculino singular." }
+      {
+        "greek": "ἀρχῇ",
+        "literal": "principio (dativo)",
+        "explanation": "Lleva acento circunflejo y una iota suscrita bajo la eta (ῃ) propia del dativo femenino."
+      },
+      {
+        "greek": "τῷ θεῷ",
+        "literal": "al Dios / para Dios",
+        "explanation": "Ambos llevan iota suscrita (ῳ) en dativo masculino singular."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "nt_luk", "chapterKey": "2", "verseKey": "14", "label": "Lucas 2:14", "greekSnippet": "δόξα ἐν ὑψίστοις θεῷ", "whyItFits": "Muestra acento agudo y circunflejo con iota suscrita en θεῷ." }
-    ]
+      {
+        "bookId": "nt_luk",
+        "chapterKey": "2",
+        "verseKey": "14",
+        "label": "Lucas 2:14",
+        "greekSnippet": "δόξα ἐν ὑψίστοις θεῷ",
+        "whyItFits": "Muestra acento agudo y circunflejo con iota suscrita en θεῷ."
+      }
+    ],
+    "plainExplanation": "Los tres acentos son simplemente el golpe de voz en la sílaba: da igual que sea agudo (´), grave (`) o circunflejo (῀), en tu cabeza todos te dicen «carga la voz aquí». Lo que sí es oro puro para traducir es la pequeñísima iota dibujada debajo de la última vocal (ᾳ, ῃ, ῳ): casi siempre delata un caso dativo («a / para / en / con»)."
   },
   {
     "id": "articulo_determinado",
@@ -56,12 +104,28 @@
     "detailedExplanation": "El artículo griego señala identificación, referencia anafórica (ya mencionado) o individualización. Además, puede sustantivar adjetivos, adverbios, frases preposicionales, infinitivos y participios (p. ej. ὁ πιστεύων, «el que cree»).",
     "rigorNote": "El griego no posee artículo indeterminado equivalente a «un/una». Además, nombres propios y frases con preposición suelen omitir el artículo sin volverse indefinidos.",
     "concreteExamples": [
-      { "greek": "ὁ θεός", "literal": "el Dios", "explanation": "Artículo nominativo singular masculino concordando con θεός." },
-      { "greek": "ὁ πιστεύων", "literal": "el que está creyendo", "explanation": "El artículo ὁ sustantiva al participio presente." }
+      {
+        "greek": "ὁ θεός",
+        "literal": "el Dios",
+        "explanation": "Artículo nominativo singular masculino concordando con θεός."
+      },
+      {
+        "greek": "ὁ πιστεύων",
+        "literal": "el que está creyendo",
+        "explanation": "El artículo ὁ sustantiva al participio presente."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "nt_jhn", "chapterKey": "3", "verseKey": "16", "label": "Juan 3:16", "greekSnippet": "πᾶς ὁ πιστεύων", "whyItFits": "El artículo ὁ convierte al participio en «todo el que cree»." }
-    ]
+      {
+        "bookId": "nt_jhn",
+        "chapterKey": "3",
+        "verseKey": "16",
+        "label": "Juan 3:16",
+        "greekSnippet": "πᾶς ὁ πιστεύων",
+        "whyItFits": "El artículo ὁ convierte al participio en «todo el que cree»."
+      }
+    ],
+    "plainExplanation": "En español solo tenemos 'el, la, los, las' sin que cambien mucho. En griego, ὁ, ἡ, τό es un camaleón que cambia de traje según el caso, número y género del sustantivo, y además tiene un superpoder: si lo pones delante de cualquier verbo en participio o adjetivo, lo convierte en persona o cosa («ὁ πιστεύων» = «el que cree»)."
   },
   {
     "id": "sustantivo_anartro",
@@ -72,13 +136,36 @@
     "detailedExplanation": "La ausencia de artículo (anartro) no equivale automáticamente a «un/una». En muchos pasajes la definitud proviene del contexto (nombres propios, frases preposicionales como ἐν ἀρχῇ, sustantivos en régimen genitivo), o bien el autor omite el artículo para destacar la cualidad o esencia (p. ej. πνεῦμα ὁ θεός, «Dios es espíritu»).",
     "rigorNote": "Nunca se debe enseñar que «sin artículo siempre significa indefinido ('un')». Hay que evaluar la posición en la cláusula, la presencia de preposición, genitivos y el contexto discursivo.",
     "concreteExamples": [
-      { "greek": "θεὸς ἦν ὁ λόγος", "literal": "Dios (cualitativo) era el Logos", "explanation": "θεός está anartro antes del verbo copulativo, destacando su naturaleza divina frente al sujeto articulado ὁ λόγος." },
-      { "greek": "ὁ θεὸς ἀγάπη ἐστίν", "literal": "Dios es amor", "explanation": "ἀγάπη carece de artículo para expresar cualidad esencial." }
+      {
+        "greek": "θεὸς ἦν ὁ λόγος",
+        "literal": "Dios (cualitativo) era el Logos",
+        "explanation": "θεός está anartro antes del verbo copulativo, destacando su naturaleza divina frente al sujeto articulado ὁ λόγος."
+      },
+      {
+        "greek": "ὁ θεὸς ἀγάπη ἐστίν",
+        "literal": "Dios es amor",
+        "explanation": "ἀγάπη carece de artículo para expresar cualidad esencial."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "nt_jhn", "chapterKey": "1", "verseKey": "1", "label": "Juan 1:1", "greekSnippet": "καὶ θεὸς ἦν ὁ λόγος", "whyItFits": "Caso clásico de predicado nominal anartro antepuesto al verbo." },
-      { "bookId": "nt_1jn", "chapterKey": "4", "verseKey": "8", "label": "1 Juan 4:8", "greekSnippet": "ὁ θεὸς ἀγάπη ἐστίν", "whyItFits": "Demuestra que el predicado anartro ἀγάπη no significa «un amor», sino cualidad." }
-    ]
+      {
+        "bookId": "nt_jhn",
+        "chapterKey": "1",
+        "verseKey": "1",
+        "label": "Juan 1:1",
+        "greekSnippet": "καὶ θεὸς ἦν ὁ λόγος",
+        "whyItFits": "Caso clásico de predicado nominal anartro antepuesto al verbo."
+      },
+      {
+        "bookId": "nt_1jn",
+        "chapterKey": "4",
+        "verseKey": "8",
+        "label": "1 Juan 4:8",
+        "greekSnippet": "ὁ θεὸς ἀγάπη ἐστίν",
+        "whyItFits": "Demuestra que el predicado anartro ἀγάπη no significa «un amor», sino cualidad."
+      }
+    ],
+    "plainExplanation": "Muchos creen que si falta el artículo («ὁ») hay que traducir «un/una» como en español o inglés. ¡Error! El griego no tiene palabra para «un». Si quita el artículo delante de un sustantivo, muchas veces quiere decir «de qué madera está hecho» o «cuál es su categoría o cualidad» (como decir «Dios es amor», no «un amor»)."
   },
   {
     "id": "regla_colwell_predicado",
@@ -89,11 +176,23 @@
     "detailedExplanation": "En una cláusula copulativa con dos nominativos, el sujeto suele llevar el artículo (ὁ λόγος, ὁ θεός) mientras que el predicado nominal colocado delante del verbo suele ir anartro. Ese orden preverbal marca prominencia y enfatiza el carácter o la clasificación del sujeto.",
     "rigorNote": "La observación de Colwell no afirma que todo predicado anartro preverbal sea definido por identidad estricta; estudios posteriores (Harner, Wallace) muestran que muchos son primariamente cualitativos.",
     "concreteExamples": [
-      { "greek": "πνεῦμα ὁ θεός", "literal": "Espíritu (es) Dios", "explanation": "Predicado anartro preverbal (aquí incluso con εἰμί elidido) enfocando la naturaleza espiritual de Dios." }
+      {
+        "greek": "πνεῦμα ὁ θεός",
+        "literal": "Espíritu (es) Dios",
+        "explanation": "Predicado anartro preverbal (aquí incluso con εἰμί elidido) enfocando la naturaleza espiritual de Dios."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "nt_jhn", "chapterKey": "4", "verseKey": "24", "label": "Juan 4:24", "greekSnippet": "πνεῦμα ὁ θεός", "whyItFits": "El predicado anartro πνεῦμα precede al sujeto articulado ὁ θεός." }
-    ]
+      {
+        "bookId": "nt_jhn",
+        "chapterKey": "4",
+        "verseKey": "24",
+        "label": "Juan 4:24",
+        "greekSnippet": "πνεῦμα ὁ θεός",
+        "whyItFits": "El predicado anartro πνεῦμα precede al sujeto articulado ὁ θεός."
+      }
+    ],
+    "plainExplanation": "Cuando lees en español «el camino es estrecho», el sujeto va antes del verbo. En griego a menudo invierten el orden para dar énfasis: «estrecho es el camino» (θεὸς ἦν ὁ λόγος). Como «θεός» va antes del verbo «ἦν» y sin artículo, resalta la cualidad divina del término que SÍ lleva artículo («ὁ λόγος»)."
   },
   {
     "id": "granville_sharp",
@@ -104,12 +203,31 @@
     "detailedExplanation": "La fórmula «artículo + sustantivo/participio 1 + καί + sustantivo/participio 2» (en singular, no nombres propios ni plurales) agrupa dos descripciones bajo una sola identidad o rol unitario.",
     "rigorNote": "No aplica si los términos son plurales, nombres propios o si el segundo término lleva su propio artículo. Incluso cuando cumple las condiciones formales, siempre conviene contrastar el contexto inmediato.",
     "concreteExamples": [
-      { "greek": "τοῦ μεγάλου θεοῦ καὶ σωτῆρος ἡμῶν", "literal": "del gran Dios y salvador nuestro", "explanation": "Un único artículo τοῦ rige a θεοῦ y σωτῆρος unidos por καί." }
+      {
+        "greek": "τοῦ μεγάλου θεοῦ καὶ σωτῆρος ἡμῶν",
+        "literal": "del gran Dios y salvador nuestro",
+        "explanation": "Un único artículo τοῦ rige a θεοῦ y σωτῆρος unidos por καί."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "nt_tit", "chapterKey": "2", "verseKey": "13", "label": "Tito 2:13", "greekSnippet": "τοῦ μεγάλου θεοῦ καὶ σωτῆρος ἡμῶν Ἰησοῦ Χριστοῦ", "whyItFits": "Ejemplo sintáctico citado en gramáticas del NT para artículo único + καί." },
-      { "bookId": "nt_2pe", "chapterKey": "1", "verseKey": "1", "label": "2 Pedro 1:1", "greekSnippet": "τοῦ θεοῦ ἡμῶν καὶ σωτῆρος Ἰησοῦ Χριστοῦ", "whyItFits": "Estructura paralela con un único artículo τοῦ." }
-    ]
+      {
+        "bookId": "nt_tit",
+        "chapterKey": "2",
+        "verseKey": "13",
+        "label": "Tito 2:13",
+        "greekSnippet": "τοῦ μεγάλου θεοῦ καὶ σωτῆρος ἡμῶν Ἰησοῦ Χριστοῦ",
+        "whyItFits": "Ejemplo sintáctico citado en gramáticas del NT para artículo único + καί."
+      },
+      {
+        "bookId": "nt_2pe",
+        "chapterKey": "1",
+        "verseKey": "1",
+        "label": "2 Pedro 1:1",
+        "greekSnippet": "τοῦ θεοῦ ἡμῶν καὶ σωτῆρος Ἰησοῦ Χριστοῦ",
+        "whyItFits": "Estructura paralela con un único artículo τοῦ."
+      }
+    ],
+    "plainExplanation": "Piensa en esto como dos etiquetas sobre un mismo frasco: «mi amigo y consejero». Porque pones un solo «mi» para los dos sustantivos singulares unidos por «y», hablas de una misma persona con dos descripciones. Cuando el griego pone un solo artículo + sustantivo 1 + καί + sustantivo 2 (en singular y sin nombres propios), une ambos títulos sobre la misma persona."
   },
   {
     "id": "primera_declinacion",
@@ -120,11 +238,23 @@
     "detailedExplanation": "Sus terminaciones en singular presentan alfa o eta (p. ej. ἀρχή, ἀρχῆς, ἀρχῇ, ἀρχήν; δόξα, δόξης, δόξῃ, δόξαν), y en plural todas comparten genitivo -ῶν, dativo -αις y acusativo -ας. En CCAT aparece marcada como N1.",
     "rigorNote": "No asumas que todo nombre en -ης de 1.ª declinación es femenino: sustantivos como προφήτης («profeta») o μαθητής («discípulo») son masculinos y llevan artículo ὁ.",
     "concreteExamples": [
-      { "greek": "τὴν γῆν", "literal": "la tierra (acusativo)", "explanation": "Tema en -η de 1.ª declinación, acusativo singular femenino." }
+      {
+        "greek": "τὴν γῆν",
+        "literal": "la tierra (acusativo)",
+        "explanation": "Tema en -η de 1.ª declinación, acusativo singular femenino."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "lxx_gen", "chapterKey": "1", "verseKey": "1", "label": "Génesis 1:1", "greekSnippet": "τὴν γῆν", "whyItFits": "Sustantivo femenino de 1.ª declinación en acusativo singular." }
-    ]
+      {
+        "bookId": "lxx_gen",
+        "chapterKey": "1",
+        "verseKey": "1",
+        "label": "Génesis 1:1",
+        "greekSnippet": "τὴν γῆν",
+        "whyItFits": "Sustantivo femenino de 1.ª declinación en acusativo singular."
+      }
+    ],
+    "plainExplanation": "Es la gran familia de palabras femeninas que terminan en -α o -η (como δόξα o ἀρχή). Como en español casi todos los nombres en '-a' son femeninos, es fácil de recordar. Ojo con la excepción famosa: profesiones masculinas antiguas como προφήτης («profeta») o μαθητής («discípulo») viven en esta familia aunque sean masculinos."
   },
   {
     "id": "segunda_declinacion",
@@ -135,12 +265,28 @@
     "detailedExplanation": "Los masculinos presentan nom. -ος, gen. -ου, dat. -ῳ, ac. -ον en singular, y nom. -οι, gen. -ων, dat. -οις, ac. -ους en plural. En los neutros, nominativo y acusativo son siempre idénticos (-ον en singular; -α en plural). En CCAT lleva etiqueta N2.",
     "rigorNote": "Un neutro plural sujeto suele combinarse en griego clásico y koiné con un verbo en singular (schema Atticum), aunque en koiné también ocurre verbo en plural.",
     "concreteExamples": [
-      { "greek": "τὸν οὐρανόν", "literal": "el cielo (acusativo)", "explanation": "2.ª declinación masculina, acusativo singular." },
-      { "greek": "τὰ ἔθνη", "literal": "las naciones", "explanation": "Neutro plural contracto (de ἔθνος, 3.ª decl. en -εσ-)." }
+      {
+        "greek": "τὸν οὐρανόν",
+        "literal": "el cielo (acusativo)",
+        "explanation": "2.ª declinación masculina, acusativo singular."
+      },
+      {
+        "greek": "τὰ ἔθνη",
+        "literal": "las naciones",
+        "explanation": "Neutro plural contracto (de ἔθνος, 3.ª decl. en -εσ-)."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "lxx_gen", "chapterKey": "1", "verseKey": "1", "label": "Génesis 1:1", "greekSnippet": "ὁ θεὸς τὸν οὐρανόν", "whyItFits": "Reúne nominativo y acusativo de 2.ª declinación masculina." }
-    ]
+      {
+        "bookId": "lxx_gen",
+        "chapterKey": "1",
+        "verseKey": "1",
+        "label": "Génesis 1:1",
+        "greekSnippet": "ὁ θεὸς τὸν οὐρανόν",
+        "whyItFits": "Reúne nominativo y acusativo de 2.ª declinación masculina."
+      }
+    ],
+    "plainExplanation": "Es la familia más cómoda para empezar: casi todas las palabras terminadas en -ος son masculinas (λόγος, θεός) y casi todas las terminadas en -ον son neutras (ἔργον, τέκνον). Un truco de memoria infalible: en todos los neutros del griego, el nominativo (sujeto) y el acusativo (objeto) se escriben exactamente igual."
   },
   {
     "id": "tercera_declinacion",
@@ -151,12 +297,28 @@
     "detailedExplanation": "Para reconocer palabras de 3.ª declinación (CCAT N3) debes fijarte en el tema del genitivo singular (terminado en -ος o -ως) y recordar las desinencias básicas: singular gen. -ος, dat. -ι, ac. -α/-ν; plural nom. -ες, gen. -ων, dat. -σι(ν), ac. -ας (neutros -α).",
     "rigorNote": "El nominativo singular a menudo oculta la consonante del tema (p. ej. φῶς procede de φωτ-, σάρξ de σαρκ-, πνεῦμα de πνευματ-).",
     "concreteExamples": [
-      { "greek": "ἐν πνεύματι", "literal": "en espíritu", "explanation": "Tema πνευματ- + desinencia de dativo singular -ι." },
-      { "greek": "ἐκ πίστεως", "literal": "desde/por fe", "explanation": "Tema en -ι (πίστις) con genitivo singular -εως." }
+      {
+        "greek": "ἐν πνεύματι",
+        "literal": "en espíritu",
+        "explanation": "Tema πνευματ- + desinencia de dativo singular -ι."
+      },
+      {
+        "greek": "ἐκ πίστεως",
+        "literal": "desde/por fe",
+        "explanation": "Tema en -ι (πίστις) con genitivo singular -εως."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "nt_rom", "chapterKey": "5", "verseKey": "1", "label": "Romanos 5:1", "greekSnippet": "ἐκ πίστεως", "whyItFits": "Sustantivo de 3.ª declinación en genitivo singular (-εως)." }
-    ]
+      {
+        "bookId": "nt_rom",
+        "chapterKey": "5",
+        "verseKey": "1",
+        "label": "Romanos 5:1",
+        "greekSnippet": "ἐκ πίστεως",
+        "whyItFits": "Sustantivo de 3.ª declinación en genitivo singular (-εως)."
+      }
+    ],
+    "plainExplanation": "Si la 1.ª y 2.ª declinación son avenidas rectas, la 3.ª es la calle de los consonantes: la raíz termina en τ, κ, δ o ν, que a veces choca con la -ς final y desaparece en el nominativo (como φῶς cuya raíz real es φωτ-). Por eso conviene mirar siempre cómo termina el genitivo (-ος/-ως) para ver la raíz completa sin disfraces."
   },
   {
     "id": "sustantivos_indeclinables",
@@ -167,11 +329,23 @@
     "detailedExplanation": "Tanto la Septuaginta como el Nuevo Testamento conservan nombres propios semíticos sin desinencias griegas (marcados en CCAT como `N` o en TAGNT con `-PRI`). Su caso sintáctico se reconoce por el artículo que los acompaña o por su posición tras una preposición o sustantivo regente.",
     "rigorNote": "Aunque la forma no cambie, sí tiene caso sintáctico en la oración (p. ej. τῷ Δαυίδ está en dativo aunque Δαυίδ no cambie de letra).",
     "concreteExamples": [
-      { "greek": "υἱοῦ Δαυὶδ υἱοῦ Ἀβραάμ", "literal": "hijo de David, hijo de Abrahán", "explanation": "Δαυίδ y Ἀβραάμ son indeclinables funcionando en genitivo tras υἱοῦ." }
+      {
+        "greek": "υἱοῦ Δαυὶδ υἱοῦ Ἀβραάμ",
+        "literal": "hijo de David, hijo de Abrahán",
+        "explanation": "Δαυίδ y Ἀβραάμ son indeclinables funcionando en genitivo tras υἱοῦ."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "nt_mat", "chapterKey": "1", "verseKey": "1", "label": "Mateo 1:1", "greekSnippet": "υἱοῦ Δαυὶδ υἱοῦ Ἀβραάμ", "whyItFits": "Muestra dos nombres propios indeclinables en relación genitiva." }
-    ]
+      {
+        "bookId": "nt_mat",
+        "chapterKey": "1",
+        "verseKey": "1",
+        "label": "Mateo 1:1",
+        "greekSnippet": "υἱοῦ Δαυὶδ υἱοῦ Ἀβραάμ",
+        "whyItFits": "Muestra dos nombres propios indeclinables en relación genitiva."
+      }
+    ],
+    "plainExplanation": "Imagina apellidos extranjeros en español como 'David' o 'Abraham': no les añadimos '-es' ni cambiamos sus letras al ponerlos en una frase. Lo mismo hace la Biblia griega con nombres hebreos como Δαυίδ o Ἰσραήλ. No cambian de traje, así que miramos al artículo que llevan delante o a la palabra vecina para saber qué papel cumplen."
   },
   {
     "id": "caso_nominativo",
@@ -182,11 +356,23 @@
     "detailedExplanation": "El nominativo no se restringe a «quien realiza una acción física»: con verbos pasivos o copulativos designa al tema o paciente del que se predica algo. También aparece en títulos o encabezados independientes (nominativo titular, como Βίβλος γενέσεως).",
     "rigorNote": "Que una palabra esté al principio de la frase no la convierte en sujeto: siempre hay que verificar la terminación de nominativo.",
     "concreteExamples": [
-      { "greek": "ὁ κύριός μου καὶ ὁ θεός μου", "literal": "el Señor mío y el Dios mío", "explanation": "Nominativos usados en exclamación directa (nominativo por vocativo)." }
+      {
+        "greek": "ὁ κύριός μου καὶ ὁ θεός μου",
+        "literal": "el Señor mío y el Dios mío",
+        "explanation": "Nominativos usados en exclamación directa (nominativo por vocativo)."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "nt_jhn", "chapterKey": "20", "verseKey": "28", "label": "Juan 20:28", "greekSnippet": "ὁ κύριός μου καὶ ὁ θεός μου", "whyItFits": "Ilustra el nominativo articulado con función apelativa." }
-    ]
+      {
+        "bookId": "nt_jhn",
+        "chapterKey": "20",
+        "verseKey": "28",
+        "label": "Juan 20:28",
+        "greekSnippet": "ὁ κύριός μου καὶ ὁ θεός μου",
+        "whyItFits": "Ilustra el nominativo articulado con función apelativa."
+      }
+    ],
+    "plainExplanation": "El nominativo es el protagonista del escenario o su espejo. Si la oración es «Dios creó», «Dios» va en nominativo (quien actúa o protagoniza); si es «Dios es luz», tanto «Dios» como «luz» van en nominativo porque están al mismo nivel unidos por «es». No mires dónde está en la línea: si tiene traje nominativo, es candidato número uno a sujeto o atributo."
   },
   {
     "id": "caso_genitivo",
@@ -197,12 +383,28 @@
     "detailedExplanation": "El genitivo cumple muchas más funciones que «posesión». Entre las principales están: genitivo posesivo (τὸ ὄνομά σου), subjetivo/objetivo (ἀγάπη τοῦ θεοῦ: amor que Dios da o amor hacia Dios), epexegético (explicativo), partitivo, de origen (ἐκ), de comparación y el genitivo absoluto (sustantivo + participio en genitivo).",
     "rigorNote": "Nunca reduzcas todo genitivo a «posesión». En frases como πίστις Χριστοῦ o ἀγάπη τοῦ θεοῦ, el análisis debe evaluar si el genitivo es subjetivo o objetivo.",
     "concreteExamples": [
-      { "greek": "πνεῦμα θεοῦ", "literal": "espíritu/soplo de Dios", "explanation": "Genitivo de origen/pertenencia." },
-      { "greek": "διὰ τοῦ κυρίου", "literal": "por medio del Señor", "explanation": "Genitivo de agencia/mediación regido por διά." }
+      {
+        "greek": "πνεῦμα θεοῦ",
+        "literal": "espíritu/soplo de Dios",
+        "explanation": "Genitivo de origen/pertenencia."
+      },
+      {
+        "greek": "διὰ τοῦ κυρίου",
+        "literal": "por medio del Señor",
+        "explanation": "Genitivo de agencia/mediación regido por διά."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "lxx_gen", "chapterKey": "1", "verseKey": "2", "label": "Génesis 1:2", "greekSnippet": "πνεῦμα θεοῦ", "whyItFits": "Genitivo modificando directamente al sustantivo πνεῦμα." }
-    ]
+      {
+        "bookId": "lxx_gen",
+        "chapterKey": "1",
+        "verseKey": "2",
+        "label": "Génesis 1:2",
+        "greekSnippet": "πνεῦμα θεοῦ",
+        "whyItFits": "Genitivo modificando directamente al sustantivo πνεῦμα."
+      }
+    ],
+    "plainExplanation": "Piensa en el genitivo como el conector «de» en español, pero con varios sabores. A veces indica dueño («la casa de Pedro»), otras origen («viene de Galilea») y otras quién hace o recibe la acción («el amor de Dios»: ¿el que Dios siente por nosotros o el que nosotros sentimos por Dios?). El contexto decide qué sabor de «de» toca."
   },
   {
     "id": "caso_dativo",
@@ -213,13 +415,36 @@
     "detailedExplanation": "El dativo griego absorbio tres antiguos casos indoeuropeos: dativo propiamente dicho (objeto indirecto, interés/ventaja), instrumental (medio, causa, manera, asociación) y locativo (lugar o tiempo puntual). Por eso, sin preposición puede traducirse por «a/para», «con», «por» o «en» según el verbo y el contexto.",
     "rigorNote": "No enseñes que el dativo siempre significa «en» ni que siempre equivale a objeto indirecto: en τῇ γὰρ χάριτί ἐστε σεσῳσμένοι (Ef 2:8) el dativo sin preposición indica medio/base («por gracia»).",
     "concreteExamples": [
-      { "greek": "εἶπεν ὁ κύριος τῷ κυρίῳ μου", "literal": "dijo el Señor a mi Señor", "explanation": "Dativo de objeto indirecto/destinatario." },
-      { "greek": "τῇ γὰρ χάριτί", "literal": "pues por/mediante la gracia", "explanation": "Dativo instrumental o causal." }
+      {
+        "greek": "εἶπεν ὁ κύριος τῷ κυρίῳ μου",
+        "literal": "dijo el Señor a mi Señor",
+        "explanation": "Dativo de objeto indirecto/destinatario."
+      },
+      {
+        "greek": "τῇ γὰρ χάριτί",
+        "literal": "pues por/mediante la gracia",
+        "explanation": "Dativo instrumental o causal."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "nt_eph", "chapterKey": "2", "verseKey": "8", "label": "Efesios 2:8", "greekSnippet": "Τῇ γὰρ χάριτί ἐστε σεσῳσμένοι", "whyItFits": "Ejemplo nítido de dativo sin preposición con valor instrumental." },
-      { "bookId": "lxx_ps", "chapterKey": "110", "verseKey": "1", "label": "Salmo 110:1 (LXX 109:1)", "greekSnippet": "εἶπεν ὁ κύριος τῷ κυρίῳ μου", "whyItFits": "Contrasta sujeto en nominativo y destinatario en dativo." }
-    ]
+      {
+        "bookId": "nt_eph",
+        "chapterKey": "2",
+        "verseKey": "8",
+        "label": "Efesios 2:8",
+        "greekSnippet": "Τῇ γὰρ χάριτί ἐστε σεσῳσμένοι",
+        "whyItFits": "Ejemplo nítido de dativo sin preposición con valor instrumental."
+      },
+      {
+        "bookId": "lxx_ps",
+        "chapterKey": "110",
+        "verseKey": "1",
+        "label": "Salmo 110:1 (LXX 109:1)",
+        "greekSnippet": "εἶπεν ὁ κύριος τῷ κυρίῳ μου",
+        "whyItFits": "Contrasta sujeto en nominativo y destinatario en dativo."
+      }
+    ],
+    "plainExplanation": "El dativo es la navaja suiza de los casos griegos porque hace tres trabajos en uno: 1) destinatario («le dio a él»), 2) herramienta («lo salvó por/con gracia») y 3) lugar o momento («estaba en la casa»). Si ves una palabra en dativo sin preposición delante, prueba cuál de esas tres llaves encaja mejor en español."
   },
   {
     "id": "caso_acusativo",
@@ -230,11 +455,23 @@
     "detailedExplanation": "Además del objeto directo estándar (τὸν οὐρανὸν καὶ τὴν γῆν), el acusativo aparece como doble acusativo (persona y cosa, o objeto y complemento predicativo), acusativo de respeto/relación, acusativo adverbial de tiempo/espacio y como «sujeto» lógico dentro de construcciones con infinitivo.",
     "rigorNote": "Algunos verbos griegos (p. ej. ἀκούω, πιστεύω, ἅπτομαι) rigen genitivo o dativo en lugar de acusativo para su complemento.",
     "concreteExamples": [
-      { "greek": "ἠγάπησεν ὁ θεὸς τὸν κόσμον", "literal": "amó Dios al mundo", "explanation": "τὸν κόσμον recibe directamente la acción verbal." }
+      {
+        "greek": "ἠγάπησεν ὁ θεὸς τὸν κόσμον",
+        "literal": "amó Dios al mundo",
+        "explanation": "τὸν κόσμον recibe directamente la acción verbal."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "nt_jhn", "chapterKey": "3", "verseKey": "16", "label": "Juan 3:16", "greekSnippet": "ἠγάπησεν ὁ θεὸς τὸν κόσμον", "whyItFits": "Muestra nominativo (ὁ θεός) frente a acusativo objeto directo (τὸν κόσμον)." }
-    ]
+      {
+        "bookId": "nt_jhn",
+        "chapterKey": "3",
+        "verseKey": "16",
+        "label": "Juan 3:16",
+        "greekSnippet": "ἠγάπησεν ὁ θεὸς τὸν κόσμον",
+        "whyItFits": "Muestra nominativo (ὁ θεός) frente a acusativo objeto directo (τὸν κόσμον)."
+      }
+    ],
+    "plainExplanation": "El acusativo responde normalmente a la pregunta «¿qué?» o «¿a quién?» detrás de un verbo («creó los cielos», «amó al mundo»). También sirve para medir duración («caminó cuarenta días») y, cuando aparece al lado de un infinitivo, indica quién realiza la acción de ese infinitivo."
   },
   {
     "id": "caso_vocativo",
@@ -245,13 +482,36 @@
     "detailedExplanation": "En plural el vocativo siempre coincide con el nominativo; en singular masculino de 2.ª declinación suele terminar en -ε (κύριε, διδάσκαλε) o -α en 1.ª declinación (πάτερ en 3.ª declinación). A veces va precedido por la interjección ὦ.",
     "rigorNote": "En la LXX y el NT también se usa ocasionalmente el nominativo articulado en función apelativa (p. ej. ὁ θεός), imitando a menudo giros semíticos.",
     "concreteExamples": [
-      { "greek": "πάτερ ἡμῶν", "literal": "Padre nuestro", "explanation": "Vocativo singular de πατήρ." },
-      { "greek": "ὦ Θεόφιλε", "literal": "oh Teófilo", "explanation": "Vocativo de 2.ª declinación en -ε con ὦ." }
+      {
+        "greek": "πάτερ ἡμῶν",
+        "literal": "Padre nuestro",
+        "explanation": "Vocativo singular de πατήρ."
+      },
+      {
+        "greek": "ὦ Θεόφιλε",
+        "literal": "oh Teófilo",
+        "explanation": "Vocativo de 2.ª declinación en -ε con ὦ."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "nt_mat", "chapterKey": "6", "verseKey": "9", "label": "Mateo 6:9", "greekSnippet": "πάτερ ἡμῶν ὁ ἐν τοῖς οὐρανοῖς", "whyItFits": "Vocativo inicial seguido de aposición articulada." },
-      { "bookId": "nt_act", "chapterKey": "1", "verseKey": "1", "label": "Hechos 1:1", "greekSnippet": "ὦ Θεόφιλε", "whyItFits": "Vocativo directo con interjección ὦ." }
-    ]
+      {
+        "bookId": "nt_mat",
+        "chapterKey": "6",
+        "verseKey": "9",
+        "label": "Mateo 6:9",
+        "greekSnippet": "πάτερ ἡμῶν ὁ ἐν τοῖς οὐρανοῖς",
+        "whyItFits": "Vocativo inicial seguido de aposición articulada."
+      },
+      {
+        "bookId": "nt_act",
+        "chapterKey": "1",
+        "verseKey": "1",
+        "label": "Hechos 1:1",
+        "greekSnippet": "ὦ Θεόφιλε",
+        "whyItFits": "Vocativo directo con interjección ὦ."
+      }
+    ],
+    "plainExplanation": "Es el caso que usas cuando llamas a alguien por su nombre para captar su atención: «¡Señor!», «¡Padre nuestro!», «¡Oh Teófilo!». En realidad no cumple función de sujeto ni de objeto dentro de la acción, simplemente apunta directamente hacia la persona a la que le estás hablando."
   },
   {
     "id": "adjetivos_funciones",
@@ -262,12 +522,28 @@
     "detailedExplanation": "1) Posición atributiva (con artículo inmediatamente antes del adjetivo: ὁ ἀγαθὸς λόγος / ὁ λόγος ὁ ἀγαθός = «la buena palabra»). 2) Posición predicativa (fuera del alcance directo del artículo: ἀγαθὸς ὁ λόγος = «la palabra es buena»). 3) Sustantivado (artículo + adjetivo sin sustantivo: οἱ πτωχοί = «los pobres»).",
     "rigorNote": "La posición del artículo es decisiva cuando el sustantivo lleva artículo; si el sustantivo va anartro, el contexto decide entre atributivo y predicativo.",
     "concreteExamples": [
-      { "greek": "ἡ δὲ γῆ ἦν ἀόρατος", "literal": "y la tierra estaba invisible", "explanation": "ἀόρατος actúa como adjetivo predicativo tras ἦν." },
-      { "greek": "Μακάριοι οἱ πτωχοί", "literal": "dichosos los pobres", "explanation": "Μακάριοι es predicativo anartro; οἱ πτωχοί es adjetivo sustantivado." }
+      {
+        "greek": "ἡ δὲ γῆ ἦν ἀόρατος",
+        "literal": "y la tierra estaba invisible",
+        "explanation": "ἀόρατος actúa como adjetivo predicativo tras ἦν."
+      },
+      {
+        "greek": "Μακάριοι οἱ πτωχοί",
+        "literal": "dichosos los pobres",
+        "explanation": "Μακάριοι es predicativo anartro; οἱ πτωχοί es adjetivo sustantivado."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "nt_mat", "chapterKey": "5", "verseKey": "3", "label": "Mateo 5:3", "greekSnippet": "Μακάριοι οἱ πτωχοί", "whyItFits": "Reúne en tres palabras uso predicativo y uso sustantivado." }
-    ]
+      {
+        "bookId": "nt_mat",
+        "chapterKey": "5",
+        "verseKey": "3",
+        "label": "Mateo 5:3",
+        "greekSnippet": "Μακάριοι οἱ πτωχοί",
+        "whyItFits": "Reúne en tres palabras uso predicativo y uso sustantivado."
+      }
+    ],
+    "plainExplanation": "En griego, un mismo adjetivo («bueno») cambia completamente el mensaje según dónde caiga el artículo: si queda «abrazado» por el artículo (ὁ ἀγαθὸς λόγος), significa «la buena palabra» (cualidad dentro del grupo); si se queda «fuera» del artículo (ἀγαθὸς ὁ λόγος), forma una frase completa: «la palabra ES buena»."
   },
   {
     "id": "adjetivos_comparacion_2term",
@@ -278,11 +554,23 @@
     "detailedExplanation": "En los adjetivos de dos terminaciones, el masculino y femenino comparten paradigma en -ος y el neutro usa -ον (p. ej. αἰώνιος, ἀόρατος, ἅγιος en algunos compuestos). Los comparativos suelen formarse en -τερος/-ων (μείζων, «mayor») y los superlativos en -τατος/-ιστος (ὕψιστος, «altísimo»).",
     "rigorNote": "En griego koiné el comparativo a veces asume valor superlativo o elativo («muy grande»), y el superlativo se vuelve menos frecuente fuera de fórmulas.",
     "concreteExamples": [
-      { "greek": "ἐν ὑψίστοις", "literal": "en lo más alto / en las alturas", "explanation": "Superlativo sustantivado en dativo plural." }
+      {
+        "greek": "ἐν ὑψίστοις",
+        "literal": "en lo más alto / en las alturas",
+        "explanation": "Superlativo sustantivado en dativo plural."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "lxx_ps", "chapterKey": "83", "verseKey": "18", "label": "Salmo 83:18 (LXX 82:19)", "greekSnippet": "σὺ μόνος ὕψιστος", "whyItFits": "Superlativo ὕψιστος aplicado en aposición atributiva." }
-    ]
+      {
+        "bookId": "lxx_ps",
+        "chapterKey": "83",
+        "verseKey": "18",
+        "label": "Salmo 83:18 (LXX 82:19)",
+        "greekSnippet": "σὺ μόνος ὕψιστος",
+        "whyItFits": "Superlativo ὕψιστος aplicado en aposición atributiva."
+      }
+    ],
+    "plainExplanation": "Algunos adjetivos largos se ahorran una columna entera: usan la misma terminación -ος tanto para masculino como para femenino (por eso verás adjetivos en -ος acompañando a palabras femeninas como γῆ). Y cuando comparan o exageran, añaden sufijos tipo -τερος («más...») o -τατος/-ιστος («muy.../altísimo»)."
   },
   {
     "id": "pronombres_personales_reflexivos",
@@ -293,12 +581,28 @@
     "detailedExplanation": "Como el verbo griego ya indica la persona en su terminación, la presencia explícita de ἐγώ, σύ, ἡμεῖς o ὑμεῖς en nominativo suele marcar énfasis, contraste o foco pragmático. El pronombre de 3.ª persona αὐτός tiene tres usos: a) pronombre personal en casos oblicuos («él/ella/ello»); b) enfático en cualquier caso sin posición atributiva («el mismo»); c) con artículo inmediatamente antes (ὁ αὐτός = «el mismo / idéntico»).",
     "rigorNote": "El genitivo de αὐτός (αὐτοῦ, αὐτῆς, αὐτῶν) colocado tras un sustantivo articulado equivale a «su» posesivo.",
     "concreteExamples": [
-      { "greek": "ἐγὼ εἰμί", "literal": "yo soy", "explanation": "El uso explícito de ἐγώ destaca al hablante." },
-      { "greek": "τὸν υἱὸν αὐτοῦ", "literal": "el hijo de él (su hijo)", "explanation": "Genitivo posesivo de αὐτός." }
+      {
+        "greek": "ἐγὼ εἰμί",
+        "literal": "yo soy",
+        "explanation": "El uso explícito de ἐγώ destaca al hablante."
+      },
+      {
+        "greek": "τὸν υἱὸν αὐτοῦ",
+        "literal": "el hijo de él (su hijo)",
+        "explanation": "Genitivo posesivo de αὐτός."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "nt_jhn", "chapterKey": "8", "verseKey": "58", "label": "Juan 8:58", "greekSnippet": "πρὶν Ἀβραὰμ γενέσθαι ἐγὼ εἰμί", "whyItFits": "Combina infinitivo aoristo con sujeto explícito ἐγώ." }
-    ]
+      {
+        "bookId": "nt_jhn",
+        "chapterKey": "8",
+        "verseKey": "58",
+        "label": "Juan 8:58",
+        "greekSnippet": "πρὶν Ἀβραὰμ γενέσθαι ἐγὼ εἰμί",
+        "whyItFits": "Combina infinitivo aoristo con sujeto explícito ἐγώ."
+      }
+    ],
+    "plainExplanation": "Como en español decimos simplemente «soy» y solo decimos «YO soy» cuando queremos recalcarlo, en griego el verbo ya trae la persona dentro. Si además escriben ἐγώ («yo») o σύ («tú»), están poniendo un reflector encima para dar énfasis o contraste. Y atento a αὐτοῦ detrás de un nombre: casi siempre significa simplemente «su»."
   },
   {
     "id": "pronombres_demostrativos_relativos",
@@ -309,11 +613,23 @@
     "detailedExplanation": "Los demostrativos acompañan a sustantivos articulados en posición predicativa (οὗτος ὁ λόγος, «esta palabra»). El relativo ὅς, ἥ, ὅ toma su género y número del antecedente, pero su caso depende de su propia función dentro de la cláusula relativa (salvo casos de atracción relativa). Distingue τίς («¿quién?») con agudo estable de τις («alguien/cierto») enclítico.",
     "rigorNote": "No confundas el artículo ὅ (neutro nominativo/acusativo: imposible que lleve espíritu áspero sin acento? ¡al revés!: ὁ es artículo masculino; ὅ con acento agudo/grave es pronombre relativo neutro).",
     "concreteExamples": [
-      { "greek": "ὃ ἦν ἀπ᾽ ἀρχῆς", "literal": "lo cual era desde el principio", "explanation": "Pronombre relativo neutro singular iniciando la oración." }
+      {
+        "greek": "ὃ ἦν ἀπ᾽ ἀρχῆς",
+        "literal": "lo cual era desde el principio",
+        "explanation": "Pronombre relativo neutro singular iniciando la oración."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "nt_1jn", "chapterKey": "1", "verseKey": "1", "label": "1 Juan 1:1", "greekSnippet": "Ὃ ἦν ἀπ᾽ ἀρχῆς ὃ ἀκηκόαμεν", "whyItFits": "Serie de pronombres relativos neutros como objeto y sujeto." }
-    ]
+      {
+        "bookId": "nt_1jn",
+        "chapterKey": "1",
+        "verseKey": "1",
+        "label": "1 Juan 1:1",
+        "greekSnippet": "Ὃ ἦν ἀπ᾽ ἀρχῆς ὃ ἀκηκόαμεν",
+        "whyItFits": "Serie de pronombres relativos neutros como objeto y sujeto."
+      }
+    ],
+    "plainExplanation": "«Este» (οὗτος) señala lo cercano en el texto y «aquel» (ἐκεῖνος) lo lejano o ya conocido. Por su parte, el relativo (ὅς, ἥ, ὅ = «el que / el cual») funciona como una bisagra que engancha una explicación extra sobre alguien. Consejo de supervivencia: diferencia «ὁ» (sin acento = «el») de «ὅ» (con acento = «lo cual»)."
   },
   {
     "id": "preposiciones_regimen",
@@ -324,12 +640,28 @@
     "detailedExplanation": "Algunas preposiciones rigen 1 solo caso (ἐν + dativo = «en»; εἰς + acusativo = «hacia/para»; ἐκ + genitivo = «desde/fuera de»; ἀπό + genitivo = «de/desde»; πρός suele ir con acusativo en koiné = «hacia/junto a»). Otras rigen 2 casos (διά + gen. = «por medio de», διά + ac. = «a causa de»; κατά + gen. = «contra/bajo», κατά + ac. = «conforme a») o 3 casos (ἐπί, παρά, περί, ὑπό).",
     "rigorNote": "En Juan 1:1, πρὸς τὸν θεόν usa πρός + acusativo con un verbo estático (ἦν), indicando relación personal/cercanía («junto a / en comunión con») y no mero movimiento físico.",
     "concreteExamples": [
-      { "greek": "πρὸς τὸν θεόν", "literal": "junto a Dios", "explanation": "πρός con acusativo en contexto relacional." },
-      { "greek": "διὰ τῆς πίστεως", "literal": "por medio de la fe", "explanation": "διά con genitivo expresa instrumento o canal." }
+      {
+        "greek": "πρὸς τὸν θεόν",
+        "literal": "junto a Dios",
+        "explanation": "πρός con acusativo en contexto relacional."
+      },
+      {
+        "greek": "διὰ τῆς πίστεως",
+        "literal": "por medio de la fe",
+        "explanation": "διά con genitivo expresa instrumento o canal."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "nt_eph", "chapterKey": "2", "verseKey": "8", "label": "Efesios 2:8", "greekSnippet": "διὰ τῆς πίστεως", "whyItFits": "Ilustra el contraste entre διά + genitivo (medio) y ἐξ + genitivo (origen)." }
-    ]
+      {
+        "bookId": "nt_eph",
+        "chapterKey": "2",
+        "verseKey": "8",
+        "label": "Efesios 2:8",
+        "greekSnippet": "διὰ τῆς πίστεως",
+        "whyItFits": "Ilustra el contraste entre διά + genitivo (medio) y ἐξ + genitivo (origen)."
+      }
+    ],
+    "plainExplanation": "Una preposición griega es como un semáforo con varios carriles: según el caso de la palabra que la sigue (genitivo, dativo o acusativo), cambia de significado. Por ejemplo, διά con genitivo significa «por medio de» (el canal), mientras διά con acusativo significa «a causa de» (el motivo)."
   },
   {
     "id": "conjunciones_subordinacion",
@@ -340,11 +672,23 @@
     "detailedExplanation": "Las coordinantes unen elementos de igual jerarquía (καί = «y/también/incluso»; ἀλλά = contraste fuerte «sino/pero»; ἤ = «o»). Las subordinantes introducen cláusulas dependientes: ὅτι puede significar «que» (contenido declarativo/discurso indirecto) o «porque» (causa); ἵνα + subjuntivo indica finalidad («para que»), resultado o contenido volitivo.",
     "rigorNote": "καί en la Septuaginta traduce con enorme frecuencia al hebreo waw (וְ), por lo que puede abrir frases narrativas con valor consecutivo o contrastivo más amplio que el español «y».",
     "concreteExamples": [
-      { "greek": "ἵνα πᾶς ὁ πιστεύων", "literal": "para que todo el que cree", "explanation": "Conjunción final ἵνα rigiendo subjuntivo (μὴ ἀπόληται / ἔχῃ)." }
+      {
+        "greek": "ἵνα πᾶς ὁ πιστεύων",
+        "literal": "para que todo el que cree",
+        "explanation": "Conjunción final ἵνα rigiendo subjuntivo (μὴ ἀπόληται / ἔχῃ)."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "nt_jhn", "chapterKey": "3", "verseKey": "16", "label": "Juan 3:16", "greekSnippet": "ὥστε τὸν υἱὸν ... ἔδωκεν ἵνα πᾶς ὁ πιστεύων", "whyItFits": "Combina ὥστε (resultado) e ἵνα (finalidad con subjuntivo)." }
-    ]
+      {
+        "bookId": "nt_jhn",
+        "chapterKey": "3",
+        "verseKey": "16",
+        "label": "Juan 3:16",
+        "greekSnippet": "ὥστε τὸν υἱὸν ... ἔδωκεν ἵνα πᾶς ὁ πιστεύων",
+        "whyItFits": "Combina ὥστε (resultado) e ἵνα (finalidad con subjuntivo)."
+      }
+    ],
+    "plainExplanation": "Las conjunciones son las señales de tráfico entre ideas: καί («y / también») suma vagones; ἀλλά («pero / sino») frena y gira; ὅτι explica («que» o «porque»); ἵνα apunta a la meta («para que»). En el Antiguo Testamento griego, καί traduce muchísimas veces el «y» hebreo que simplemente hace avanzar la historia."
   },
   {
     "id": "particulas_pospositivas",
@@ -355,12 +699,31 @@
     "detailedExplanation": "Aunque en español traducimos «pero», «pues» o «por lo tanto» al inicio de la frase, el griego coloca las partículas pospositivas inmediatamente después de la primera palabra o sintagma: ἡ δὲ γῆ («pero la tierra»), οὕτως γὰρ («porque de tal manera»), δικαιωθέντες οὖν («justificados, pues»). La pareja μέν…δέ marca contraste equilibrado («por una parte… por otra»).",
     "rigorNote": "δέ no siempre equivale a oposición fuerte («pero»): en narración griega actúa muchas veces como marcador suave de transición o cambio de tópico («y / ahora bien»).",
     "concreteExamples": [
-      { "greek": "ἡ δὲ γῆ ἦν ἀόρατος", "literal": "y/pero la tierra era invisible", "explanation": "δέ aparece en 2.ª posición entre el artículo ἡ y el sustantivo γῆ." }
+      {
+        "greek": "ἡ δὲ γῆ ἦν ἀόρατος",
+        "literal": "y/pero la tierra era invisible",
+        "explanation": "δέ aparece en 2.ª posición entre el artículo ἡ y el sustantivo γῆ."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "lxx_gen", "chapterKey": "1", "verseKey": "2", "label": "Génesis 1:2", "greekSnippet": "ἡ δὲ γῆ ἦν ἀόρατος", "whyItFits": "Posición clásica de δέ separando artículo y núcleo." },
-      { "bookId": "nt_act", "chapterKey": "1", "verseKey": "1", "label": "Hechos 1:1", "greekSnippet": "Τὸν μὲν πρῶτον λόγον", "whyItFits": "Muestra μέν pospositivo abriendo una transición temática." }
-    ]
+      {
+        "bookId": "lxx_gen",
+        "chapterKey": "1",
+        "verseKey": "2",
+        "label": "Génesis 1:2",
+        "greekSnippet": "ἡ δὲ γῆ ἦν ἀόρατος",
+        "whyItFits": "Posición clásica de δέ separando artículo y núcleo."
+      },
+      {
+        "bookId": "nt_act",
+        "chapterKey": "1",
+        "verseKey": "1",
+        "label": "Hechos 1:1",
+        "greekSnippet": "Τὸν μὲν πρῶτον λόγον",
+        "whyItFits": "Muestra μέν pospositivo abriendo una transición temática."
+      }
+    ],
+    "plainExplanation": "Imagina que quieres decir «Pero la tierra estaba desierta», pero por costumbre de cortesía el «pero» (δέ) o el «pues» (γάρ) nunca entra primero por la puerta: deja pasar a una palabra y se coloca segundo («La pero tierra...»). Al traducir al español, simplemente tómalo del segundo puesto y colócalo delante de la frase."
   },
   {
     "id": "adverbios_negaciones",
@@ -371,12 +734,28 @@
     "detailedExplanation": "La elección de negación informa al lector del modo o matiz pragmático: en indicativo, οὐ afirma que algo no es así; en preguntas directas, οὐ sugiere respuesta «sí» y μή sugiere «no». Fuera del indicativo (subjuntivo, imperativo, infinitivo, participio) la norma general es μή. La doble negación enfática οὐ μή + subjuntivo aoristo expresa negación categórica del futuro («de ningún modo»).",
     "rigorNote": "En koiné algunos participios con función causal llevan οὐ, pero μή sigue siendo la negación abrumadoramente dominante con participios e infinitivos.",
     "concreteExamples": [
-      { "greek": "οὐ γὰρ ἐπαισχύνομαι", "literal": "pues no me avergüenzo", "explanation": "οὐ negando un verbo en modo indicativo presente." },
-      { "greek": "μὴ κατὰ σάρκα περιπατοῦσιν", "literal": "que no caminan conforme a carne", "explanation": "μή negando un participio." }
+      {
+        "greek": "οὐ γὰρ ἐπαισχύνομαι",
+        "literal": "pues no me avergüenzo",
+        "explanation": "οὐ negando un verbo en modo indicativo presente."
+      },
+      {
+        "greek": "μὴ κατὰ σάρκα περιπατοῦσιν",
+        "literal": "que no caminan conforme a carne",
+        "explanation": "μή negando un participio."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "nt_rom", "chapterKey": "8", "verseKey": "1", "label": "Romanos 8:1", "greekSnippet": "τοῖς ... μὴ κατὰ σάρκα περιπατοῦσιν", "whyItFits": "Negación μή asociada a participio sustantivado." }
-    ]
+      {
+        "bookId": "nt_rom",
+        "chapterKey": "8",
+        "verseKey": "1",
+        "label": "Romanos 8:1",
+        "greekSnippet": "τοῖς ... μὴ κατὰ σάρκα περιπατοῦσιν",
+        "whyItFits": "Negación μή asociada a participio sustantivado."
+      }
+    ],
+    "plainExplanation": "El griego tiene dos palabras para «no» según el tono: usa οὐ para negar hechos concretos en indicativo («no fue», «no está»); usa μή para deseos, órdenes, posibilidades e infinitivos («¡que no suceda!», «no temas»). Y si ves las dos juntas (οὐ μή), es el «¡de ninguna manera!» más rotundo de todo el idioma."
   },
   {
     "id": "aspecto_verbal_intro",
@@ -387,11 +766,23 @@
     "detailedExplanation": "Hay tres grandes aspectos: 1) Imperfectivo (temas de presente e imperfecto): mira la acción «desde dentro», en su desarrollo, costumbre o proceso. 2) Perfectivo / Global (tema de aoristo): mira la acción «desde fuera», como un todo completo. 3) Estativo (temas de perfecto y pluscuamperfecto): enfoca un estado resultante. Solo el indicativo gramaticaliza tiempo (pasado con aumento ἐ-).",
     "rigorNote": "Error frecuente que debe evitarse: el aspecto es una elección perspectiva del autor, no una cualidad física objetiva de la realidad («cuánto duró realmente»). Un aoristo puede cubrir mil años y un presente puede describir algo breve.",
     "concreteExamples": [
-      { "greek": "ἐποίησεν ... ἦν", "literal": "hizo (aoristo) ... estaba siendo (imperfecto)", "explanation": "Contraste entre visión global (aoristo) y escenario descriptivo (imperfecto)." }
+      {
+        "greek": "ἐποίησεν ... ἦν",
+        "literal": "hizo (aoristo) ... estaba siendo (imperfecto)",
+        "explanation": "Contraste entre visión global (aoristo) y escenario descriptivo (imperfecto)."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "lxx_gen", "chapterKey": "1", "verseKey": "1", "label": "Génesis 1:1–2", "greekSnippet": "ἐποίησεν ... ἡ δὲ γῆ ἦν", "whyItFits": "Ilustra el relevo narrativo entre aoristo e imperfecto." }
-    ]
+      {
+        "bookId": "lxx_gen",
+        "chapterKey": "1",
+        "verseKey": "1",
+        "label": "Génesis 1:1–2",
+        "greekSnippet": "ἐποίησεν ... ἡ δὲ γῆ ἦν",
+        "whyItFits": "Ilustra el relevo narrativo entre aoristo e imperfecto."
+      }
+    ],
+    "plainExplanation": "En español pensamos primero en CUÁNDO pasa algo (ayer, hoy, mañana). El griego piensa primero en CÓMO lo enfoca la cámara del autor: el aoristo saca una foto completa desde arriba (evento entero, sin entrar en detalles); el presente/imperfecto graba un vídeo en marcha desde dentro; el perfecto muestra una foto del resultado que sigue hoy sobre la mesa."
   },
   {
     "id": "tiempo_presente",
@@ -402,11 +793,23 @@
     "detailedExplanation": "En indicativo suele situarse en el presente temporal («ama», «está hablando»), pero puede referirse al pasado como «presente histórico» (muy común en Marcos y Juan con λέγει) para dar vivacidad narrativa, o expresar verdades atemporales (presente gnómico). En participio, infinitivo, subjuntivo e imperativo no indica tiempo presente, sino aspecto imperfectivo.",
     "rigorNote": "Nunca digas que «el presente griego significa siempre acción continua e ininterrumpida en el ahora»: el contexto determina si es progresivo, habitual, gnómico o histórico.",
     "concreteExamples": [
-      { "greek": "κύριος ποιμαίνει με", "literal": "el Señor me pastorea", "explanation": "Presente habitual/gnómico describiendo cuidado constante." }
+      {
+        "greek": "κύριος ποιμαίνει με",
+        "literal": "el Señor me pastorea",
+        "explanation": "Presente habitual/gnómico describiendo cuidado constante."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "lxx_ps", "chapterKey": "23", "verseKey": "1", "label": "Salmo 23:1 (LXX 22:1)", "greekSnippet": "κύριος ποιμαίνει με", "whyItFits": "Uso clásico de presente gnómico/habitual." }
-    ]
+      {
+        "bookId": "lxx_ps",
+        "chapterKey": "23",
+        "verseKey": "1",
+        "label": "Salmo 23:1 (LXX 22:1)",
+        "greekSnippet": "κύριος ποιμαίνει με",
+        "whyItFits": "Uso clásico de presente gnómico/habitual."
+      }
+    ],
+    "plainExplanation": "El «presente» griego se parece a una cámara en directo mostrando la acción en progreso o por costumbre («el Señor me pastorea»). A veces un narrador cuenta algo pasado usando verbos en presente para meterte dentro de la escena («y le dice Jesús...»): a eso se le llama presente histórico, y solo busca dar viveza."
   },
   {
     "id": "tiempo_imperfecto",
@@ -417,11 +820,23 @@
     "detailedExplanation": "El imperfecto sitúa al lector dentro de una escena pasada: puede ser progresivo («estaba caminando»), iterativo/costumbrista («solía enseñar»), incoativo («comenzó a hablar») o conativo («intentaba persuadir»). Se reconoce por el aumento más desinencias secundarias (-ον, -ες, -ε, -ομεν, -ετε, -ον; o -μην, -σο, -το).",
     "rigorNote": "El imperfecto no implica por sí mismo que la acción jamás terminó; indica cómo el narrador la enfoca (en desarrollo o como telón de fondo).",
     "concreteExamples": [
-      { "greek": "πνεῦμα θεοῦ ἐπεφέρετο", "literal": "soplo de Dios se cernía / se movía", "explanation": "ἐπιφέρω con aumento interno (ἐπ-ε-φέρετο) en imperfecto medio/pasivo." }
+      {
+        "greek": "πνεῦμα θεοῦ ἐπεφέρετο",
+        "literal": "soplo de Dios se cernía / se movía",
+        "explanation": "ἐπιφέρω con aumento interno (ἐπ-ε-φέρετο) en imperfecto medio/pasivo."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "lxx_gen", "chapterKey": "1", "verseKey": "2", "label": "Génesis 1:2", "greekSnippet": "πνεῦμα θεοῦ ἐπεφέρετο", "whyItFits": "Imperfecto descriptivo de escena." }
-    ]
+      {
+        "bookId": "lxx_gen",
+        "chapterKey": "1",
+        "verseKey": "2",
+        "label": "Génesis 1:2",
+        "greekSnippet": "πνεῦμα θεοῦ ἐπεφέρετο",
+        "whyItFits": "Imperfecto descriptivo de escena."
+      }
+    ],
+    "plainExplanation": "Es la máquina del tiempo para el pasado en marcha: «estaba haciendo», «solía ir», «intentaba convencer». Su marca típica es la vocal ἐ- pegada al principio (aumento) combinada con la raíz de presente. En una historia, los imperfectos pintan el paisaje de fondo mientras los aoristos avanzan los hechos."
   },
   {
     "id": "tiempo_futuro",
@@ -432,11 +847,23 @@
     "detailedExplanation": "El futuro indica primariamente tiempo venidero: puede funcionar como futuro predictivo («dará una señal»), deliberativo en preguntas o futuro imperativo en leyes y promesas (muy frecuente en la Septuaginta traduciendo imperfectos hebreos, como οὐ φονεύσεις, «no matarás»).",
     "rigorNote": "Algunos verbos de uso común tienen futuro deponente medio aunque su presente sea activo (p. ej. ἔσομαι de εἰμί, ἀκούσομαι, γνώσομαι).",
     "concreteExamples": [
-      { "greek": "δώσει κύριος ... σημεῖον", "literal": "dará el Señor señal", "explanation": "Futuro activo indicativo de δίδωμι con marca -σ-." }
+      {
+        "greek": "δώσει κύριος ... σημεῖον",
+        "literal": "dará el Señor señal",
+        "explanation": "Futuro activo indicativo de δίδωμι con marca -σ-."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "lxx_isa", "chapterKey": "7", "verseKey": "14", "label": "Isaías 7:14", "greekSnippet": "δώσει κύριος αὐτὸς ὑμῖν σημεῖον", "whyItFits": "Muestra varios futuros predictivos seguidos (δώσει, ἕξει, τέξεται)." }
-    ]
+      {
+        "bookId": "lxx_isa",
+        "chapterKey": "7",
+        "verseKey": "14",
+        "label": "Isaías 7:14",
+        "greekSnippet": "δώσει κύριος αὐτὸς ὑμῖν σημεῖον",
+        "whyItFits": "Muestra varios futuros predictivos seguidos (δώσει, ἕξει, τέξεται)."
+      }
+    ],
+    "plainExplanation": "Es el más parecido al nuestro: mira hacia adelante («dará», «verá»). Casi siempre mete una letra -σ- entre la raíz y la terminación, como un silbido de futuro (λύω → λύσω). En citas del Antiguo Testamento como los Diez Mandamientos («no matarás»), funciona igual que una orden solemne a futuro."
   },
   {
     "id": "tiempo_aoristo",
@@ -447,12 +874,28 @@
     "detailedExplanation": "En indicativo, el aoristo lleva aumento (ἐ-) y refiere generalmente al pasado narrativo; fuera del indicativo (subjuntivo, imperativo, infinitivo, participio) NO indica pasado sino aspecto global/completo. Puede resumir un proceso largo (constativo: «reinó cuarenta años»), enfocarse en el inicio (ingresivo) o en el resultado (culminativo). El aoristo 1.º y el 2.º tienen exactamente el mismo valor gramatical.",
     "rigorNote": "NUNCA digas que «el aoristo significa acción instantánea o de una sola vez para siempre». El aoristo simplemente ve la acción en bloque, aunque haya durado años o se repita.",
     "concreteExamples": [
-      { "greek": "ἐποίησεν", "literal": "hizo / creó", "explanation": "Aoristo 1.º sigmático de ποιέω." },
-      { "greek": "εἶπεν ... ἐγένετο", "literal": "dijo ... llegó a ser", "explanation": "Dos aoristos segundos clásicos de λέγω y γίνομαι." }
+      {
+        "greek": "ἐποίησεν",
+        "literal": "hizo / creó",
+        "explanation": "Aoristo 1.º sigmático de ποιέω."
+      },
+      {
+        "greek": "εἶπεν ... ἐγένετο",
+        "literal": "dijo ... llegó a ser",
+        "explanation": "Dos aoristos segundos clásicos de λέγω y γίνομαι."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "lxx_gen", "chapterKey": "1", "verseKey": "3", "label": "Génesis 1:3", "greekSnippet": "καὶ εἶπεν ὁ θεός ... καὶ ἐγένετο φῶς", "whyItFits": "Dos aoristos segundos narrativos consecutivos." }
-    ]
+      {
+        "bookId": "lxx_gen",
+        "chapterKey": "1",
+        "verseKey": "3",
+        "label": "Génesis 1:3",
+        "greekSnippet": "καὶ εἶπεν ὁ θεός ... καὶ ἐγένετο φῶς",
+        "whyItFits": "Dos aoristos segundos narrativos consecutivos."
+      }
+    ],
+    "plainExplanation": "El mito más famoso es que «aoristo» significa «ocurrió en un segundo y nunca más». ¡Falso! «Aoristo» literalmente significa «sin delimitar duración»: el escritor simplemente empaqueta toda la acción entera en una sola caja (igual si duró un segundo que cuarenta años de reinado). El aoristo 1.º y el 2.º significan exactamente lo mismo; solo cambia su ortografía."
   },
   {
     "id": "tiempo_perfecto_pluscuam",
@@ -463,12 +906,28 @@
     "detailedExplanation": "Mientras el aoristo narra «ocurrió», el perfecto enfatiza el estado en que queda el sujeto o el objeto a raíz de un evento previo (p. ej. γέγραπται, «está escrito»; σέσῳσται, «está en estado de salvación»). El pluscuamperfecto expresa ese mismo estado resultante situado en el pasado.",
     "rigorNote": "Algunos verbos en perfecto (como οἶδα, «saber») funcionan en la práctica con sentido estativo presente sin resaltar un evento pasado previo.",
     "concreteExamples": [
-      { "greek": "ἐστε σεσῳσμένοι", "literal": "estáis habiendo sido salvados", "explanation": "Perífrasis con participio perfecto pasivo (reduplicación σε-)." },
-      { "greek": "ἀκηκόαμεν ... ἑωράκαμεν", "literal": "hemos oído ... hemos visto", "explanation": "Perfectos activos con reduplicación y marca -κ-." }
+      {
+        "greek": "ἐστε σεσῳσμένοι",
+        "literal": "estáis habiendo sido salvados",
+        "explanation": "Perífrasis con participio perfecto pasivo (reduplicación σε-)."
+      },
+      {
+        "greek": "ἀκηκόαμεν ... ἑωράκαμεν",
+        "literal": "hemos oído ... hemos visto",
+        "explanation": "Perfectos activos con reduplicación y marca -κ-."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "nt_1jn", "chapterKey": "1", "verseKey": "1", "label": "1 Juan 1:1", "greekSnippet": "ὃ ἀκηκόαμεν ὃ ἑωράκαμεν", "whyItFits": "Destaca la vigencia actual del testimonio apostólico." }
-    ]
+      {
+        "bookId": "nt_1jn",
+        "chapterKey": "1",
+        "verseKey": "1",
+        "label": "1 Juan 1:1",
+        "greekSnippet": "ὃ ἀκηκόαμεν ὃ ἑωράκαμεν",
+        "whyItFits": "Destaca la vigencia actual del testimonio apostólico."
+      }
+    ],
+    "plainExplanation": "El perfecto junta un evento pasado con su huella viva hoy. No dice solo «se escribió» (aoristo), sino «está escrito» (γέγραπται) y sigue vigente ahora mismo; no dice solo «lo salvó», sino «quedó en estado de salvación». Se nota enseguida porque repite la primera consonante al inicio (γε-, πε-, σε-)."
   },
   {
     "id": "voces_verbales",
@@ -479,11 +938,23 @@
     "detailedExplanation": "En presente, imperfecto, perfecto y pluscuamperfecto, la voz media y la pasiva comparten las mismas terminaciones (-ομαι/-μην): solo el contexto y la semántica del verbo permiten distinguir si es media o pasiva. En aoristo y futuro se diferencian claramente (pasiva con -θη-). Muchos verbos se registran en el diccionario en forma media/pasiva con significado activo («deponentes», p. ej. γίνομαι, ἔρχομαι, ἀποκρίνομαι).",
     "rigorNote": "La voz media no significa siempre «hacerse algo a sí mismo» (reflexivo): más frecuentemente expresa interés personal, reciprocidad o involucramiento interno del sujeto.",
     "concreteExamples": [
-      { "greek": "ἀπεκρίθη ὁ Θωμᾶς", "literal": "respondió Tomás", "explanation": "Aoristo pasivo en forma con valor deponente activo («respondió»)." }
+      {
+        "greek": "ἀπεκρίθη ὁ Θωμᾶς",
+        "literal": "respondió Tomás",
+        "explanation": "Aoristo pasivo en forma con valor deponente activo («respondió»)."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "nt_jhn", "chapterKey": "20", "verseKey": "28", "label": "Juan 20:28", "greekSnippet": "ἀπεκρίθη ὁ Θωμᾶς", "whyItFits": "Deponente con morfología de aoristo pasivo (-θη)." }
-    ]
+      {
+        "bookId": "nt_jhn",
+        "chapterKey": "20",
+        "verseKey": "28",
+        "label": "Juan 20:28",
+        "greekSnippet": "ἀπεκρίθη ὁ Θωμᾶς",
+        "whyItFits": "Deponente con morfología de aoristo pasivo (-θη)."
+      }
+    ],
+    "plainExplanation": "La voz activa es «Juan abre la puerta»; la pasiva es «la puerta es abierta por Juan»; la media está en medio: el sujeto se involucra personalmente («Juan se abre paso / hace algo para su propio beneficio»). Muchos verbos griegos (los «deponentes») siempre visten ropa media o pasiva, pero se traducen normales en activa (como ἔρχομαι, «vengo»)."
   },
   {
     "id": "modos_verbales",
@@ -494,12 +965,28 @@
     "detailedExplanation": "El indicativo presenta la acción como real o factual desde la perspectiva del hablante. El subjuntivo alarga la vocal temática (ω/η) y aparece tras ἵνα, ἐάν, ὅταν o en exhortaciones («exhortativo»: ἔχωμεν, «tengamos»). El imperativo expresa órdenes, ruegos o permisos (γενηθήτω, «hágase/sea»). El optativo (con marca -οι-/-αι-) es escaso en el NT y expresa deseos (μὴ γένοιτο, «¡de ningún modo!»).",
     "rigorNote": "Un imperativo presente vs un imperativo aoristo NO significa necesariamente «sigue haciéndolo» vs «hazlo de una vez»: la diferencia es aspectual (proceso frente a visión global).",
     "concreteExamples": [
-      { "greek": "γενηθήτω φῶς", "literal": "llegue a haber luz", "explanation": "Imperativo aoristo pasivo/deponente 3.ª singular de γίνομαι." },
-      { "greek": "ἁγιασθήτω τὸ ὄνομά σου", "literal": "sea santificado tu nombre", "explanation": "Imperativo aoristo pasivo de ἁγιάζω." }
+      {
+        "greek": "γενηθήτω φῶς",
+        "literal": "llegue a haber luz",
+        "explanation": "Imperativo aoristo pasivo/deponente 3.ª singular de γίνομαι."
+      },
+      {
+        "greek": "ἁγιασθήτω τὸ ὄνομά σου",
+        "literal": "sea santificado tu nombre",
+        "explanation": "Imperativo aoristo pasivo de ἁγιάζω."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "lxx_gen", "chapterKey": "1", "verseKey": "3", "label": "Génesis 1:3", "greekSnippet": "γενηθήτω φῶς", "whyItFits": "Imperativo de tercera persona en contexto creador." }
-    ]
+      {
+        "bookId": "lxx_gen",
+        "chapterKey": "1",
+        "verseKey": "3",
+        "label": "Génesis 1:3",
+        "greekSnippet": "γενηθήτω φῶς",
+        "whyItFits": "Imperativo de tercera persona en contexto creador."
+      }
+    ],
+    "plainExplanation": "Los 4 modos reflejan la actitud del hablante: el indicativo informa («es así»), el imperativo manda o ruega («¡hazlo!»), el subjuntivo plantea metas o posibilidades («para que sea / si acaso...»), y el optativo expresa un deseo ferviente («¡ojalá!» o «¡en absoluto!»)."
   },
   {
     "id": "verbos_contractos",
@@ -510,11 +997,23 @@
     "detailedExplanation": "Por ejemplo, ποιέ-ω + ει se contrae en ποιεῖ; ἀγαπά-ει da ἀγαπᾷ; φανερό-ουσι da φανεροῦσιν. En CCAT suelen marcarse como V2 (-έω), V3 (-άω) y V4 (-όω). Su acento circunflejo en la terminación del presente es una pista clave para reconocerlos.",
     "rigorNote": "La contracción ocurre únicamente en el tema de presente e imperfecto; en futuro, aoristo y perfecto la vocal final suele alargarse (ποιέω -> ἐποίησα).",
     "concreteExamples": [
-      { "greek": "ζηλοῖ ... φυσιοῦται", "literal": "tiene celos ... se envanece", "explanation": "De ζηλόω y φυσιόω (contractos en -όω)." }
+      {
+        "greek": "ζηλοῖ ... φυσιοῦται",
+        "literal": "tiene celos ... se envanece",
+        "explanation": "De ζηλόω y φυσιόω (contractos en -όω)."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "nt_1co", "chapterKey": "13", "verseKey": "4", "label": "1 Corintios 13:4", "greekSnippet": "μακροθυμεῖ χρηστεύεται οὐ ζηλοῖ", "whyItFits": "Reúne verbos contractos en -έω y -όω con terminaciones -εῖ y -οῖ." }
-    ]
+      {
+        "bookId": "nt_1co",
+        "chapterKey": "13",
+        "verseKey": "4",
+        "label": "1 Corintios 13:4",
+        "greekSnippet": "μακροθυμεῖ χρηστεύεται οὐ ζηλοῖ",
+        "whyItFits": "Reúne verbos contractos en -έω y -όω con terminaciones -εῖ y -οῖ."
+      }
+    ],
+    "plainExplanation": "Cuando una raíz verbal termina en vocal (α, ε u ο) y choca con otra vocal al añadir la terminación, ambas se funden en una vocal nueva (igual que en español «de + el = del»). Por ejemplo, ποιέ + ει se funde en ποιεῖ. Por eso suelen llevar un acento circunflejo (῀) justo donde ocurrió el choque."
   },
   {
     "id": "verbos_en_mi_irregulares",
@@ -525,12 +1024,28 @@
     "detailedExplanation": "Aunque son pocos lemas, aparecen miles de veces: εἰμί («ser/estar»: εἰμί, εἶ, ἐστίν, ἦν, ἔσται), δίδωμι («dar»: δίδωμι, ἔδωκεν), τίθημι («poner»), ἵστημι («estar en pie»). También son frecuentes verbos supletivos cuya raíz cambia según el tiempo (λέγω/εἶπον/ἐρῶ; ὁράω/εἶδον/ὄψομαι; ἔρχομαι/ἦλθον).",
     "rigorNote": "En CCAT, εἰμί suele etiquetarse como V9 y otros verbos en -μι como V5–V8. Fíjate siempre en el lema real para no confundir εἶδον («vi») con οἶδα («sé»).",
     "concreteExamples": [
-      { "greek": "ἔδωκεν", "literal": "dio", "explanation": "Aoristo en -κ- (sin sigma) de δίδωμι." },
-      { "greek": "ἐγὼ εἰμί", "literal": "yo soy", "explanation": "Presente indicativo de εἰμί." }
+      {
+        "greek": "ἔδωκεν",
+        "literal": "dio",
+        "explanation": "Aoristo en -κ- (sin sigma) de δίδωμι."
+      },
+      {
+        "greek": "ἐγὼ εἰμί",
+        "literal": "yo soy",
+        "explanation": "Presente indicativo de εἰμί."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "nt_jhn", "chapterKey": "3", "verseKey": "16", "label": "Juan 3:16", "greekSnippet": "τὸν υἱὸν ... ἔδωκεν", "whyItFits": "Muestra el aoristo característico en -κ- del verbo δίδωμι." }
-    ]
+      {
+        "bookId": "nt_jhn",
+        "chapterKey": "3",
+        "verseKey": "16",
+        "label": "Juan 3:16",
+        "greekSnippet": "τὸν υἱὸν ... ἔδωκεν",
+        "whyItFits": "Muestra el aoristo característico en -κ- del verbo δίδωμι."
+      }
+    ],
+    "plainExplanation": "Son verbos antiquísimos muy usados —como εἰμί («ser/estar») o δίδωμι («dar»)— que pegan sus terminaciones sin vocal de enlace y a veces cambian de raíz en pasado (como en español «voy / fui / iré»). Aprender estos cinco verbos abre de golpe miles de versículos."
   },
   {
     "id": "infinitivo_usos",
@@ -541,13 +1056,36 @@
     "detailedExplanation": "El infinitivo tiene tiempo (presente/aoristo/perfecto = aspecto) y voz, pero no persona ni número. Usos clave: 1) Complementario tras verbos como δύναμαι, θέλω, δεῖ, ἄρχομαι («comenzó a hacer»). 2) Infinitivo articular con τὸ / ἐν τῷ / εἰς τό / πρὸ τοῦ («al hacer», «para hacer»). 3) Con preposiciones temporales como πρίν («antes de que»).",
     "rigorNote": "Si aparece un sustantivo o pronombre en acusativo junto al infinitivo (p. ej. πρὶν Ἀβραὰμ γενέσθαι), suele funcionar como sujeto lógico del infinitivo, no como objeto directo.",
     "concreteExamples": [
-      { "greek": "τὸ εἶναι ἴσα θεῷ", "literal": "el ser igual a Dios", "explanation": "Infinitivo sustantivado por el artículo neutro τό." },
-      { "greek": "πρὶν Ἀβραὰμ γενέσθαι", "literal": "antes de que Abrahán llegara a existir", "explanation": "Infinitivo aoristo con sujeto en acusativo (Ἀβραάμ)." }
+      {
+        "greek": "τὸ εἶναι ἴσα θεῷ",
+        "literal": "el ser igual a Dios",
+        "explanation": "Infinitivo sustantivado por el artículo neutro τό."
+      },
+      {
+        "greek": "πρὶν Ἀβραὰμ γενέσθαι",
+        "literal": "antes de que Abrahán llegara a existir",
+        "explanation": "Infinitivo aoristo con sujeto en acusativo (Ἀβραάμ)."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "nt_php", "chapterKey": "2", "verseKey": "6", "label": "Filipenses 2:6", "greekSnippet": "τὸ εἶναι ἴσα θεῷ", "whyItFits": "Infinitivo articular funcionando como objeto directo de ἡγήσατο." },
-      { "bookId": "nt_jhn", "chapterKey": "8", "verseKey": "58", "label": "Juan 8:58", "greekSnippet": "πρὶν Ἀβραὰμ γενέσθαι", "whyItFits": "Infinitivo temporal con acusativo sujeto." }
-    ]
+      {
+        "bookId": "nt_php",
+        "chapterKey": "2",
+        "verseKey": "6",
+        "label": "Filipenses 2:6",
+        "greekSnippet": "τὸ εἶναι ἴσα θεῷ",
+        "whyItFits": "Infinitivo articular funcionando como objeto directo de ἡγήσατο."
+      },
+      {
+        "bookId": "nt_jhn",
+        "chapterKey": "8",
+        "verseKey": "58",
+        "label": "Juan 8:58",
+        "greekSnippet": "πρὶν Ἀβραὰμ γενέσθαι",
+        "whyItFits": "Infinitivo temporal con acusativo sujeto."
+      }
+    ],
+    "plainExplanation": "Es el verbo en bruto sin «yo, tú, él» (termina en -ειν, -σαι, -ναι, -σθαι: «hacer», «ser», «ir»). Puede completar otro verbo («empezó a decir»), pero con el artículo neutro τό delante funciona exactamente como un sustantivo («el vivir es Cristo»). Si un nombre en acusativo acompaña al infinitivo, suele ser quién realiza esa acción."
   },
   {
     "id": "participio_usos",
@@ -558,11 +1096,23 @@
     "detailedExplanation": "Tres funciones básicas: 1) Con artículo delante: suele ser sustantivado («el que…»: ὁ πιστεύων, «el que cree») o atributivo. 2) Sin artículo unido a un verbo principal: es adverbial o circunstancial, expresando tiempo («al ir / después de hablar»), causa («porque»), modo o condición según contexto y aspecto (aoristo tiende a antecedencia relativa; presente a simultaneidad). 3) Participio en genitivo absoluto.",
     "rigorNote": "El participio aoristo indica frecuentemente acción anterior al verbo principal, pero en ocasiones expresa acción simultánea o concomitante; siempre verifica el verbo finito.",
     "concreteExamples": [
-      { "greek": "πορευθέντες ... βαπτίζοντες", "literal": "yendo / habiendo ido ... bautizando", "explanation": "Participio aoristo pasivo/deponente (πορευθέντες) y participio presente (βαπτίζοντες) acompañando al imperativo μαθητεύσατε." }
+      {
+        "greek": "πορευθέντες ... βαπτίζοντες",
+        "literal": "yendo / habiendo ido ... bautizando",
+        "explanation": "Participio aoristo pasivo/deponente (πορευθέντες) y participio presente (βαπτίζοντες) acompañando al imperativo μαθητεύσατε."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "nt_mat", "chapterKey": "28", "verseKey": "19", "label": "Mateo 28:19", "greekSnippet": "πορευθέντες οὖν μαθητεύσατε ... βαπτίζοντες", "whyItFits": "Muestra dos participios circunstanciales subordinados a un solo imperativo principal." }
-    ]
+      {
+        "bookId": "nt_mat",
+        "chapterKey": "28",
+        "verseKey": "19",
+        "label": "Mateo 28:19",
+        "greekSnippet": "πορευθέντες οὖν μαθητεύσατε ... βαπτίζοντες",
+        "whyItFits": "Muestra dos participios circunstanciales subordinados a un solo imperativo principal."
+      }
+    ],
+    "plainExplanation": "El participio es un híbrido entre verbo y adjetivo (-ing / «-ando / -iendo / el que...»): hereda tiempo y voz del verbo, pero género y caso del adjetivo. Truco rápido: si lleva artículo delante, tradúcelo como «el que [hace algo]»; si NO lleva artículo junto a otro verbo, añade «mientras / después de / porque [hacía algo]»."
   },
   {
     "id": "construccion_perifrastica",
@@ -573,11 +1123,23 @@
     "detailedExplanation": "Se forma uniendo presente, imperfecto o futuro de εἰμί con un participio presente (acción durativa en curso) o un participio perfecto (estado permanente: ἐστε σεσῳσμένοι, «estáis salvados»). Es frecuente también en la LXX y en el estilo lucano y efesio.",
     "rigorNote": "Asegúrate de que el participio y el verbo εἰμί formen unidad verbal y que el participio no sea simplemente un sustantivado aparte con artículo.",
     "concreteExamples": [
-      { "greek": "ἐστε σεσῳσμένοι", "literal": "estáis siendo/habiendo sido salvados", "explanation": "Verbo εἰμί (presente 2.ª plural) + participio perfecto pasivo nominativo plural." }
+      {
+        "greek": "ἐστε σεσῳσμένοι",
+        "literal": "estáis siendo/habiendo sido salvados",
+        "explanation": "Verbo εἰμί (presente 2.ª plural) + participio perfecto pasivo nominativo plural."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "nt_eph", "chapterKey": "2", "verseKey": "8", "label": "Efesios 2:8", "greekSnippet": "Τῇ γὰρ χάριτί ἐστε σεσῳσμένοι", "whyItFits": "Perífrasis de perfecto pasivo que enfatiza un estado vigente." }
-    ]
+      {
+        "bookId": "nt_eph",
+        "chapterKey": "2",
+        "verseKey": "8",
+        "label": "Efesios 2:8",
+        "greekSnippet": "Τῇ γὰρ χάριτί ἐστε σεσῳσμένοι",
+        "whyItFits": "Perífrasis de perfecto pasivo que enfatiza un estado vigente."
+      }
+    ],
+    "plainExplanation": "Igual que en español a veces decimos «estaban caminando» en vez de «caminaban», el griego junta el verbo «ser/estar» (εἰμί) con un participio (p. ej. ἐστε σεσῳσμένοι, «estáis habiendo sido salvados»). Sirve para subrayar que la situación continuaba o permanece en ese estado."
   },
   {
     "id": "oraciones_condicionales",
@@ -588,11 +1150,23 @@
     "detailedExplanation": "1.ª clase (εἰ + indicativo): asume la condición como cierta a efectos del argumento («si es verdad que…»). 2.ª clase (εἰ + indicativo pasado … ἄν + indicativo pasado): irreal/contrafactual («si hubiera… habría…»). 3.ª clase (ἐάν + subjuntivo): eventualidad general o futura («si acaso / cuando»). Las finales usan ἵνα/ὅπως + subjuntivo; las causales ὅτι/διότι/ἐπεί.",
     "rigorNote": "Una condición de 1.ª clase no prueba por sí sola que algo sea objetivamente cierto en la realidad: expresa cómo el hablante la asume para argumentar.",
     "concreteExamples": [
-      { "greek": "ὅτι ἀπέθανεν ὑπὲρ τῶν ἁμαρτιῶν", "literal": "que murió por nuestros pecados", "explanation": "Cláusula completiva introducida por ὅτι." }
+      {
+        "greek": "ὅτι ἀπέθανεν ὑπὲρ τῶν ἁμαρτιῶν",
+        "literal": "que murió por nuestros pecados",
+        "explanation": "Cláusula completiva introducida por ὅτι."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "nt_1co", "chapterKey": "15", "verseKey": "3", "label": "1 Corintios 15:3", "greekSnippet": "ὅτι Χριστὸς ἀπέθανεν ὑπὲρ τῶν ἁμαρτιῶν ἡμῶν", "whyItFits": "Introduce el contenido doctrinal subordinado tras παρέδωκα." }
-    ]
+      {
+        "bookId": "nt_1co",
+        "chapterKey": "15",
+        "verseKey": "3",
+        "label": "1 Corintios 15:3",
+        "greekSnippet": "ὅτι Χριστὸς ἀπέθανεν ὑπὲρ τῶν ἁμαρτιῶν ἡμῶν",
+        "whyItFits": "Introduce el contenido doctrinal subordinado tras παρέδωκα."
+      }
+    ],
+    "plainExplanation": "Son las frases con «si... entonces...». Con «εἰ + indicativo» el autor dice «supongamos por argumento que esto es así...»; con «ἐάν + subjuntivo» abre una posibilidad o situación general («si alguien cree... / cuando ocurra...»); con «ἄν» en pasado plantea lo que habría pasado pero no ocurrió."
   },
   {
     "id": "estilo_indirecto_concordancia",
@@ -603,11 +1177,23 @@
     "detailedExplanation": "Tras verbos de decir, ver o saber, el griego conserva a menudo el tiempo original del discurso directo bajo ὅτι («ὅτι recitativo»), o bien usa acusativo + infinitivo / participio. En concordancia: 1) Adjetivos y artículos concuerdan en caso, número y género; 2) Un sujeto neutro plural puede regir verbo en singular; 3) A veces predomina la concordancia «según el sentido» (ad sensum) con nombres colectivos como ὄχλος o ἔθνος.",
     "rigorNote": "En ὅτι recitativo, las comillas modernas en traducciones sustituyen a ὅτι, que gramaticalmente introduce una cita directa o indirecta.",
     "concreteExamples": [
-      { "greek": "γνώτωσαν ὅτι ὄνομά σοι κύριος", "literal": "conozcan que nombre tuyo (es) Señor", "explanation": "Cláusula sustantiva con ὅτι tras verbo de conocimiento." }
+      {
+        "greek": "γνώτωσαν ὅτι ὄνομά σοι κύριος",
+        "literal": "conozcan que nombre tuyo (es) Señor",
+        "explanation": "Cláusula sustantiva con ὅτι tras verbo de conocimiento."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "lxx_ps", "chapterKey": "83", "verseKey": "18", "label": "Salmo 83:18 (LXX 82:19)", "greekSnippet": "γνώτωσαν ὅτι ὄνομά σοι κύριος", "whyItFits": "Ilustra imperativo aoristo + subordinada completiva con ὅτι." }
-    ]
+      {
+        "bookId": "lxx_ps",
+        "chapterKey": "83",
+        "verseKey": "18",
+        "label": "Salmo 83:18 (LXX 82:19)",
+        "greekSnippet": "γνώτωσαν ὅτι ὄνομά σοι κύριος",
+        "whyItFits": "Ilustra imperativo aoristo + subordinada completiva con ὅτι."
+      }
+    ],
+    "plainExplanation": "Cuando un narrador cuenta lo que alguien dijo, suele usar «ὅτι» funcionando casi como dos puntos y comillas. Además, recuerda dos rarezas del griego: muchos sujetos en neutro plural («las obras», «los demonios») llevan el verbo en singular (porque los ve en conjunto), y a veces un sustantivo colectivo («la multitud») concuerda en plural porque piensa en las personas."
   },
   {
     "id": "orden_palabras_prominencia",
@@ -618,11 +1204,567 @@
     "detailedExplanation": "Porque los casos marcan sujeto y objeto, el autor griego altera el orden (VSO, SVO, OVS) para señalar tópico (tema de partida) o foco (información más destacada). En el Antiguo Testamento griego (LXX), el orden verbo-sujeto-objeto, las coordinaciones repetidas con καί («y») y construcciones literales como ἐν χειρί («por mano de») reflejan fidelidad estructural al original hebreo sin dejar de ser griego koiné comprensible.",
     "rigorNote": "No existe un «orden único obligado» del griego, ni puede decidirse quién es sujeto u objeto por su posición en la línea sin comprobar primero la morfología de casos.",
     "concreteExamples": [
-      { "greek": "ἐν ἀρχῇ ἐποίησεν ὁ θεὸς τὸν οὐρανὸν καὶ τὴν γῆν", "literal": "En principio hizo Dios el cielo y la tierra", "explanation": "Marco temporal inicial (ἐν ἀρχῇ) + verbo (ἐποίησεν) + sujeto (ὁ θεός) + objeto directo doble." }
+      {
+        "greek": "ἐν ἀρχῇ ἐποίησεν ὁ θεὸς τὸν οὐρανὸν καὶ τὴν γῆν",
+        "literal": "En principio hizo Dios el cielo y la tierra",
+        "explanation": "Marco temporal inicial (ἐν ἀρχῇ) + verbo (ἐποίησεν) + sujeto (ὁ θεός) + objeto directo doble."
+      }
     ],
     "bibleRefs": [
-      { "bookId": "lxx_gen", "chapterKey": "1", "verseKey": "1", "label": "Génesis 1:1", "greekSnippet": "ἐν ἀρχῇ ἐποίησεν ὁ θεὸς τὸν οὐρανὸν καὶ τὴν γῆν", "whyItFits": "Muestra orden marco-verbo-sujeto-objeto característico de la LXX." },
-      { "bookId": "nt_heb", "chapterKey": "1", "verseKey": "1", "label": "Hebreos 1:1", "greekSnippet": "Πολυμερῶς καὶ πολυτρόπως πάλαι ὁ θεὸς λαλήσας", "whyItFits": "Contrasta con un período retórico griego clásico colocando adverbios al frente." }
+      {
+        "bookId": "lxx_gen",
+        "chapterKey": "1",
+        "verseKey": "1",
+        "label": "Génesis 1:1",
+        "greekSnippet": "ἐν ἀρχῇ ἐποίησεν ὁ θεὸς τὸν οὐρανὸν καὶ τὴν γῆν",
+        "whyItFits": "Muestra orden marco-verbo-sujeto-objeto característico de la LXX."
+      },
+      {
+        "bookId": "nt_heb",
+        "chapterKey": "1",
+        "verseKey": "1",
+        "label": "Hebreos 1:1",
+        "greekSnippet": "Πολυμερῶς καὶ πολυτρόπως πάλαι ὁ θεὸς λαλήσας",
+        "whyItFits": "Contrasta con un período retórico griego clásico colocando adverbios al frente."
+      }
+    ],
+    "plainExplanation": "Como las terminaciones ya aclaran quién hace qué, el griego es libre para mover palabras al principio de la frase como quien sube el volumen o pone negrita: lo primero suele ser el escenario («En el principio...») o lo más enfatizado. Y en la Septuaginta verás frases que siguen el orden hebreo (verbo-sujeto-objeto y muchos «y» seguidos)."
+  },
+  {
+    "id": "genitivo_absoluto",
+    "title": "41. Genitivo absoluto (escenario o circunstancia paralela)",
+    "category": "Sintaxis y Discurso",
+    "subCategory": "Participios y casos",
+    "simpleSummary": "Un sustantivo/pronombre y un participio en genitivo forman una cláusula temporal o causal independiente del sujeto principal.",
+    "plainExplanation": "Imagina una obra de teatro donde cambia el telón de fondo antes de que hable el protagonista: «Mientras ellos aún conversaban, llegó el mensajero». Como «ellos» no es el sujeto de «llegó», el griego aparta esa mini-escena poniéndola entera en caso genitivo (sustantivo + participio en genitivo) para indicar «mientras / cuando / después de que...».",
+    "detailedExplanation": "El genitivo absoluto se compone de un participio en caso genitivo acompañado normalmente por un sustantivo o pronombre (también en genitivo) que funciona como su sujeto lógico, sin estar regido por ninguna preposición ni depender gramaticalmente de la oración principal. Suele abrir o cerrar la frase situando el marco temporal («mientras», «cuando», «al haber...»), causal o concesivo.",
+    "rigorNote": "Aunque la gramática clásica exige que el sujeto del genitivo absoluto sea distinto al de la oración principal, en koiné ocasionalmente reaparece dentro de la cláusula principal para dar relieve retórico.",
+    "concreteExamples": [
+      {
+        "greek": "Ταῦτα δὲ αὐτοῦ ἐνθυμηθέντος",
+        "literal": "Mientras él pensaba estas cosas",
+        "explanation": "Pronombre αὐτοῦ + participio aoristo ἐνθυμηθέντος ambos en genitivo sin preposición."
+      },
+      {
+        "greek": "ἡγεμονεύοντος τῆς Συρίας Κυρηνίου",
+        "literal": "siendo Cirenio gobernador de Siria",
+        "explanation": "Participio presente genitivo + sujeto propio en genitivo (Κυρηνίου)."
+      }
+    ],
+    "bibleRefs": [
+      {
+        "bookId": "nt_mat",
+        "chapterKey": "1",
+        "verseKey": "20",
+        "label": "Mateo 1:20",
+        "greekSnippet": "Ταῦτα δὲ αὐτοῦ ἐνθυμηθέντος",
+        "whyItFits": "Genitivo absoluto clásico abriendo la escena narrativa tras un pensamiento."
+      },
+      {
+        "bookId": "nt_luk",
+        "chapterKey": "2",
+        "verseKey": "2",
+        "label": "Lucas 2:2",
+        "greekSnippet": "ἡγεμονεύοντος τῆς Συρίας Κυρηνίου",
+        "whyItFits": "Marca el marco histórico del censo mediante participio y nombre propio en genitivo."
+      }
+    ]
+  },
+  {
+    "id": "prohibiciones_griegas",
+    "title": "42. Prohibiciones: μή + imperativo presente vs. subjuntivo aoristo",
+    "category": "Modos y Formas No Personales",
+    "subCategory": "Imperativo y prohibición",
+    "simpleSummary": "Para prohibir o disuadir en 2.ª persona, el griego combina μή con imperativo presente (dejar/evitar algo en curso) o con subjuntivo aoristo (no iniciar o evitar en bloque).",
+    "plainExplanation": "Para decir «¡no hagas eso!», el griego casi nunca usa el imperativo normal con el verbo en aoristo. En lugar de eso, usa dos fórmulas muy expresivas: «μή + imperativo presente» suele sonar a «deja de hacer eso / no sigas haciéndolo» (como Jesús diciendo «no me sigas reteniendo» en Jn 20:17), mientras que «μή + subjuntivo aoristo» suena a «¡ni se te ocurra hacerlo / no nos metas ahí!» (Mt 6:13).",
+    "detailedExplanation": "La prohibición en griego distingue dos construcciones principales: 1) μή + imperativo presente: frecuentemente prohíbe continuar una acción ya en curso («deja de...») o formula principios generales en aspecto imperfectivo. 2) μή + subjuntivo aoristo: prohíbe emprender o realizar una acción vista de manera global («no hagas... / evita...»). En 3.ª persona también aparece μή + imperativo aoristo.",
+    "rigorNote": "No es una ley mecánica absoluta: en ciertos textos, μή + imperativo presente también puede formular un mandato general sin presuponer que el oyente ya estaba cometiendo la acción.",
+    "concreteExamples": [
+      {
+        "greek": "μή μου ἅπτου",
+        "literal": "no te aferres a mí / suéltame",
+        "explanation": "μή + imperativo presente medio de ἅπτομαι (acción ya en desarrollo)."
+      },
+      {
+        "greek": "μὴ εἰσενέγκῃς ἡμᾶς εἰς πειρασμόν",
+        "literal": "no nos introduzcas en tentación",
+        "explanation": "μή + subjuntivo aoristo activo 2.ª singular."
+      }
+    ],
+    "bibleRefs": [
+      {
+        "bookId": "nt_jhn",
+        "chapterKey": "20",
+        "verseKey": "17",
+        "label": "Juan 20:17",
+        "greekSnippet": "μή μου ἅπτου",
+        "whyItFits": "Ejemplo paradigmático de μή + imperativo presente."
+      },
+      {
+        "bookId": "nt_mat",
+        "chapterKey": "6",
+        "verseKey": "13",
+        "label": "Mateo 6:13",
+        "greekSnippet": "μὴ εἰσενέγκῃς ἡμᾶς εἰς πειρασμόν",
+        "whyItFits": "Prohibición/súplica negativa mediante μή + subjuntivo aoristo."
+      }
+    ]
+  },
+  {
+    "id": "clausulas_proposito_resultado",
+    "title": "43. Cláusulas de propósito y resultado (ἵνα, ὅπως, ὥστε)",
+    "category": "Sintaxis y Discurso",
+    "subCategory": "Subordinación",
+    "simpleSummary": "ἵνα y ὅπως (+ subjuntivo) introducen propósito, meta o contenido («para que»); ὥστε (+ infinitivo o indicativo) indica resultado («de modo que»).",
+    "plainExplanation": "Cuando lees «vino PARA QUE tengamos vida» (meta buscada) o «amó DE TAL MANERA QUE dio a su Hijo» (consecuencia real), estás ante estas tres palabras clave. ἵνα y ὅπως siempre miran hacia la intención u objetivo (como una flecha apuntando al blanco) y piden modo subjuntivo; ὥστε recoge el resultado al final del camino («y así pasó que...»).",
+    "detailedExplanation": "En griego koiné, ἵνα (+ subjuntivo, o negado ἵνα μή) amplía su alcance clásico: expresa propósito estricto («a fin de que»), contenido volitivo tras verbos de pedir/mandar/desear («le rogó que...»), y a veces resultado o epexégesis («en esto consiste..., en que...»). ὅπως conserva principalmente valor final («para que»). ὥστε + infinitivo señala resultado concebido o natural; ὥστε + indicativo destaca un resultado histórico efectivo.",
+    "rigorNote": "No traduzcas todo ἵνα automáticamente como «con el fin exclusivo de»: en el NT funciona con enorme frecuencia como complemento directo tras verbos de súplica o voluntad (p. ej. θέλω ἵνα, «quiero que...»).",
+    "concreteExamples": [
+      {
+        "greek": "ὥστε τὸν υἱὸν ... ἔδωκεν ἵνα πᾶς ὁ πιστεύων ... ἔχῃ",
+        "literal": "de tal modo que dio al Hijo ... para que todo el que cree tenga",
+        "explanation": "Combina resultado efectivo (ὥστε + indicativo) y propósito (ἵνα + subjuntivo)."
+      }
+    ],
+    "bibleRefs": [
+      {
+        "bookId": "nt_jhn",
+        "chapterKey": "3",
+        "verseKey": "16",
+        "label": "Juan 3:16",
+        "greekSnippet": "ὥστε τὸν υἱὸν ... ἔδωκεν ἵνα πᾶς",
+        "whyItFits": "Reúne en un solo versículo resultado (ὥστε) y finalidad (ἵνα + subjuntivo)."
+      },
+      {
+        "bookId": "nt_mat",
+        "chapterKey": "1",
+        "verseKey": "22",
+        "label": "Mateo 1:22",
+        "greekSnippet": "ἵνα πληρωθῇ τὸ ῥηθέν",
+        "whyItFits": "Fórmula clásica de propósito/cumplimiento con ἵνα + subjuntivo aoristo pasivo."
+      }
+    ]
+  },
+  {
+    "id": "infinitivo_articular_preposicion",
+    "title": "44. Infinitivo con artículo y preposición (ἐν τῷ, εἰς τό, διὰ τό, πρὸ τοῦ)",
+    "category": "Modos y Formas No Personales",
+    "subCategory": "Infinitivos",
+    "simpleSummary": "Al anteponer artículo neutro (τό/τοῦ/τῷ) y preposición al infinitivo, se crean cláusulas muy precisas de tiempo, causa o propósito.",
+    "plainExplanation": "El infinitivo griego puede llevar una etiqueta delante (un artículo neutro más una preposición) para convertirse en toda una frase completa de tiempo o motivo. Si ves «ἐν τῷ + infinitivo», tradúcelo «cuando / mientras [hacía eso]»; «πρὸ τοῦ + infinitivo» significa «antes de que...»; «διὰ τό + infinitivo» significa «porque / a causa de que...»; y «εἰς τό + infinitivo» significa «para que...».",
+    "detailedExplanation": "Al estar sustantivado con el artículo neutro invariable (τὸ / τοῦ / τῷ), el infinitivo puede entrar en régimen de cualquier preposición sin perder su capacidad de llevar sujeto en acusativo y complementos verbales. Equivalencias principales: ἐν τῷ + inf. = contemporaneidad («mientras/al»); μετὰ τό + inf. = posterioridad («después de»); πρὸ τοῦ + inf. = anterioridad («antes de»); διὰ τό + inf. = causa («porque»); εἰς τό / πρὸς τό + inf. = propósito o resultado («para/a fin de»).",
+    "rigorNote": "Fíjate siempre en el acusativo cercano al infinitivo (como αὐτόν en ἐν τῷ ἱερατεύειν αὐτόν): no es objeto directo, sino quien realiza la acción («mientras ÉL ejercía el sacerdocio»).",
+    "concreteExamples": [
+      {
+        "greek": "ἐν τῷ ἱερατεύειν αὐτόν",
+        "literal": "mientras él oficiaba como sacerdote",
+        "explanation": "ἐν + dativo neutro τῷ + infinitivo presente con sujeto lógico en acusativo (αὐτόν)."
+      },
+      {
+        "greek": "ἐν τῷ σπείρειν αὐτόν",
+        "literal": "al sembrar él / mientras sembraba",
+        "explanation": "Cláusula temporal idiomática muy frecuente en los evangelios sinópticos y la LXX."
+      }
+    ],
+    "bibleRefs": [
+      {
+        "bookId": "nt_luk",
+        "chapterKey": "1",
+        "verseKey": "8",
+        "label": "Lucas 1:8",
+        "greekSnippet": "ἐν τῷ ἱερατεύειν αὐτόν",
+        "whyItFits": "Construcción temporal con ἐν τῷ + infinitivo + acusativo sujeto."
+      },
+      {
+        "bookId": "nt_mat",
+        "chapterKey": "13",
+        "verseKey": "4",
+        "label": "Mateo 13:4",
+        "greekSnippet": "ἐν τῷ σπείρειν αὐτόν",
+        "whyItFits": "Uso narrativo muy claro al inicio de la parábola del sembrador."
+      }
+    ]
+  },
+  {
+    "id": "preguntas_retoricas",
+    "title": "45. Preguntas retóricas: esperar «sí» (οὐ / οὐχί) o esperar «no» (μή / μήτι)",
+    "category": "Sintaxis y Discurso",
+    "subCategory": "Pragmática interrogativa",
+    "simpleSummary": "En griego, la partícula inicial de una pregunta avisa de antemano si el hablante espera una respuesta afirmativa (οὐ/οὐχί) o negativa (μή/μήτι).",
+    "plainExplanation": "El español tiene que decir «¿Acaso no es verdad?» o «¿Verdad que no...?» para guiñar el ojo esperando cierta respuesta. El griego lo hace en automático con una sola palabrita al empezar la pregunta: si abre con «οὐ / οὐχί», te está guiñando para que respondas «¡Claro que sí!»; si abre con «μή / μήτι», espera que digas «¡Por supuesto que no!» (como cuando la samaritana pregunta a Jesús: «¿Acaso eres tú mayor que Jacob?»).",
+    "detailedExplanation": "Las interrogaciones totales en griego codifican la expectativa del hablante: 1) Pregunta abierta (sin partícula negativa): no presupone respuesta. 2) Pregunta introducida por οὐ / οὐκ / οὐχί: espera respuesta afirmativa («¿No es cierto que...? -> Sí»). 3) Pregunta introducida por μή / μήτι: espera respuesta negativa o expresa duda incrédula («¿Acaso...? -> No»). Recuerda además que en griego editado el punto y coma `;` equivale a nuestro signo de cierre interrogativo `?`.",
+    "rigorNote": "En ocasiones el hablante usa μή en pregunta no porque la realidad sea negativa, sino con tacto cortés o duda tentativa («¿No será este...?»).",
+    "concreteExamples": [
+      {
+        "greek": "Οὐκ εἰμὶ ἐλεύθερος;",
+        "literal": "¿No soy libre? (espera «sí»)",
+        "explanation": "Pregunta retórica con Οὐκ para afirmar rotundamente su condición apostólica."
+      },
+      {
+        "greek": "μὴ σὺ μείζων εἶ τοῦ πατρὸς ἡμῶν Ἰακώβ;",
+        "literal": "¿Acaso eres tú mayor que nuestro padre Jacob? (espera «no»)",
+        "explanation": "Uso de μή marcando que la respuesta esperada es negativa."
+      }
+    ],
+    "bibleRefs": [
+      {
+        "bookId": "nt_1co",
+        "chapterKey": "9",
+        "verseKey": "1",
+        "label": "1 Corintios 9:1",
+        "greekSnippet": "Οὐκ εἰμὶ ἐλεύθερος; οὐκ εἰμὶ ἀπόστολος;",
+        "whyItFits": "Cuatro preguntas retóricas seguidas con οὐ/οὐχί esperando respuesta afirmativa."
+      },
+      {
+        "bookId": "nt_jhn",
+        "chapterKey": "4",
+        "verseKey": "12",
+        "label": "Juan 4:12",
+        "greekSnippet": "μὴ σὺ μείζων εἶ τοῦ πατρὸς ἡμῶν",
+        "whyItFits": "Pregunta con μή que presupone respuesta negativa."
+      }
+    ]
+  },
+  {
+    "id": "elision_crasis_nu_movible",
+    "title": "46. Elisión, crasis y nu movible (ἀπʼ, κἀγώ, ἐστίν)",
+    "category": "Fundamentos y Fonética",
+    "subCategory": "Fonotáctica",
+    "simpleSummary": "Para evitar choques incómodos de vocales entre palabras, el griego suprime vocal final (elisión: ἀπʼ), fusiona dos palabras (crasis: κἀγώ) o añade -ν (ἐστίν).",
+    "plainExplanation": "En español también juntamos palabras para hablar más fluido («de + el = del»). El griego tiene tres atajos parecidos: 1) Elisión: recorta la última vocal de una preposición antes de otra vocal y deja un apóstrofo (ἀπό + ἀρχῆς → ἀπʼ ἀρχῆς); además si la siguiente lleva espíritu áspero, cambia π/τ/κ a φ/θ/χ (ὑπό + οὗ → ὑφʼ οὗ). 2) Crasis: pega καί con otra palabra (καί + ἐγώ → κἀγώ, «y yo / también yo»). 3) Nu movible: pone una -ν opcional al final de ciertos verbos y dativos plurales (ἐστίν / ἐστί).",
+    "detailedExplanation": "Estos tres fenómenos fonéticos alteran la apariencia superficial de palabras conocidas sin cambiar su análisis morfológico: • Elisión: cae la vocal final breve (especialmente de preposiciones como ἀπό, διά, ἐπί, κατά, μετά, παρά, ὑπό y conjunciones ἀλλά, δέ) ante vocal siguiente, señalándose con apóstrofo (ʼ). • Crasis («mezcla»): fusión de καί con ἐγώ (κἀγώ), ἐμοί (κἀμοί), ἐκεῖνος (κἀκεῖνος), marcada con coronis. • Nu movible (-ν efelcística): en koiné se conserva casi siempre en 3.ª sg. en -ε(ν)/-σι(ν) y dativo plural en -σι(ν) incluso ante consonante.",
+    "rigorNote": "No busques en el diccionario formas como «κἀγώ» o «ἀπʼ» por separado pensando que son palabras distintas: son simplemente καί + ἐγώ y ἀπό.",
+    "concreteExamples": [
+      {
+        "greek": "ἀπʼ ἀρχῆς",
+        "literal": "desde el principio",
+        "explanation": "Elisión de ἀπό ante vocal ἀ-."
+      },
+      {
+        "greek": "ὤφθη κἀμοί",
+        "literal": "se apareció también a mí",
+        "explanation": "Crasis de καί + ἐμοί en una sola palabra (κἀμοί)."
+      }
+    ],
+    "bibleRefs": [
+      {
+        "bookId": "nt_1jn",
+        "chapterKey": "1",
+        "verseKey": "1",
+        "label": "1 Juan 1:1",
+        "greekSnippet": "ὃ ἦν ἀπ᾽ ἀρχῆς",
+        "whyItFits": "Ejemplo nítido de elisión en ἀπʼ ἀρχῆς."
+      },
+      {
+        "bookId": "nt_1co",
+        "chapterKey": "15",
+        "verseKey": "8",
+        "label": "1 Corintios 15:8",
+        "greekSnippet": "ὤφθη κἀμοί",
+        "whyItFits": "Ilustra la crasis κἀμοί (καί + ἐμοί) con iota suscrita."
+      }
+    ]
+  },
+  {
+    "id": "hebreo_lectura_rtl_niqqud",
+    "title": "47. Lectura del hebreo de derecha a izquierda (RTL) y sistema vocálico (niqqud)",
+    "category": "Hebreo Bíblico",
+    "subCategory": "Lectura y Escritura",
+    "simpleSummary": "El hebreo bíblico se escribe y lee de derecha a izquierda; sus 22 consonantes llevan puntitos y rayitas vocálicas llamadas niqqud (נִקּוּד).",
+    "plainExplanation": "Leer hebreo por primera vez es como abrir un libro desde la contraportada: la primera palabra del versículo está arriba a la DERECHA y avanzas hacia la IZQUIERDA. Además, las letras grandes son solo consonantes; las vocales (a, e, i, o, u) son los puntitos y rayitas dibujados debajo, en medio o arriba de cada letra (llamados «niqqud»), añadidos por los masoretas para conservar la pronunciación exacta. Si una palabra termina con «׃» (sof pasuq), es el punto final del versículo.",
+    "detailedExplanation": "El alfabeto hebreo consta de 22 grafemas consonánticos (con formas finales especiales para כ/ך, מ/ם, נ/ן, פ/ף, צ/ץ). La escritura antigua era puramente consonántica (con algunas matres lectionis como ו, י, ה). Entre los siglos VI y X d. C., los eruditos masoretas de Tiberíades fijaron los signos vocálicos (niqqud: qamats, patach, tsere, segol, hireq, holem, qibbuts, shureq y shewa) y acentos de cantilación, junto con signos como el maqaf (־) que une palabras rítmicamente y el sof pasuq (׃) al final del verso.",
+    "rigorNote": "En esta aplicación, la edición del Antiguo Testamento Hebreo respeta el flujo RTL real tanto en las fichas interlineales como en el mapa del versículo, alineando automáticamente el orden visual de lectura.",
+    "concreteExamples": [
+      {
+        "greek": "בְּרֵאשִׁית בָּרָא אֱלֹהִים",
+        "literal": "En principio creó Dios (leído de derecha a izquierda)",
+        "explanation": "Se lee empezando por בְּרֵאשִׁית (derecha) → בָּרָא (centro) → אֱלֹהִים (izquierda)."
+      }
+    ],
+    "bibleRefs": [
+      {
+        "bookId": "lxx_gen",
+        "chapterKey": "1",
+        "verseKey": "1",
+        "label": "Génesis 1:1 (Hebreo)",
+        "greekSnippet": "בְּרֵאשִׁית בָּרָא אֱלֹהִים",
+        "whyItFits": "Muestra las marcas de niqqud y el signo final sof pasuq (׃) al terminar «אָֽרֶץ׃»."
+      },
+      {
+        "bookId": "lxx_deut",
+        "chapterKey": "6",
+        "verseKey": "4",
+        "label": "Deuteronomio 6:4 (Hebreo)",
+        "greekSnippet": "שְׁמַע יִשְׂרָאֵל יְהוָה אֱלֹהֵינוּ",
+        "whyItFits": "Texto hebreo clásico vocalizado y leído de derecha a izquierda."
+      }
+    ]
+  },
+  {
+    "id": "hebreo_orden_vso_clausula_nominal",
+    "title": "48. Orden verbal hebreo (VSO) y oraciones nominales sin verbo «ser/estar»",
+    "category": "Hebreo Bíblico",
+    "subCategory": "Sintaxis de la Cláusula",
+    "simpleSummary": "La narrativa hebrea sigue el orden Verbo-Sujeto-Objeto (VSO), mientras las definiciones o descripciones suelen omitir el verbo «ser/estar» (cláusula nominal).",
+    "plainExplanation": "El hebreo cuenta las historias poniendo la ACCIÓN primero: «Creó Dios los cielos», «Dijo Dios...». Solo cuando quiere resaltar el escenario o cambiar de tema adelanta otra palabra antes del verbo (como «En el principio...» en Gn 1:1 o «Y la serpiente era astuta» en Gn 3:1). Además, en presente casi nunca escribe «es» o «son»: dice «YHWH nuestro Dios, YHWH uno» (Dt 6:4) y tú pones naturalmente el «es» al traducir.",
+    "detailedExplanation": "A diferencia del griego, el hebreo carece de casos morfológicos nominativo/acusativo y organiza la cláusula por orden posicional y marcadores: 1) Cláusula verbal estándar (especialmente con Wayyiqtol): Verbo + Sujeto + Objeto/Complementos (VSO). 2) Adelantamiento X + Qatal: colocar sujeto o complemento delante del verbo señala cambio de escena, contraste o trasfondo. 3) Cláusula nominal (Sujeto + Predicado sin verbo finito): expresa identidad, cualidad o ubicación en presente/gnómico supliendo la cópula «ser/estar» (y emplea הָיָה cuando se marca pasado o futuro explícito).",
+    "rigorNote": "Cuando veas un versículo hebreo sin ningún código `V-`, no falta texto: estás ante una cláusula nominal genuina donde el verbo «ser/estar» va sobreentendido.",
+    "concreteExamples": [
+      {
+        "greek": "וַיֹּאמֶר אֱלֹהִים",
+        "literal": "y dijo Dios (VSO: Verbo + Sujeto)",
+        "explanation": "Orden verbal estándar con Wayyiqtol delante del sujeto."
+      },
+      {
+        "greek": "יְהוָה אֱלֹהֵינוּ יְהוָה אֶחָד",
+        "literal": "YHWH nuestro Dios, YHWH (es) uno",
+        "explanation": "Cláusula nominal sin cópula explícita en español «es»."
+      }
+    ],
+    "bibleRefs": [
+      {
+        "bookId": "lxx_gen",
+        "chapterKey": "1",
+        "verseKey": "3",
+        "label": "Génesis 1:3 (Hebreo)",
+        "greekSnippet": "וַיֹּאמֶר אֱלֹהִים יְהִי אוֹר",
+        "whyItFits": "Orden verbal VSO típico («y dijo Dios»)."
+      },
+      {
+        "bookId": "lxx_deut",
+        "chapterKey": "6",
+        "verseKey": "4",
+        "label": "Deuteronomio 6:4 (Hebreo)",
+        "greekSnippet": "יְהוָה אֱלֹהֵינוּ יְהוָה אֶחָד",
+        "whyItFits": "Cláusula nominal hebrea famosa sin verbo «ser» expreso."
+      }
+    ]
+  },
+  {
+    "id": "hebreo_estado_constructo",
+    "title": "49. Estado constructo vs. estado absoluto (cadenas «X de Y»)",
+    "category": "Hebreo Bíblico",
+    "subCategory": "Morfología Nominal",
+    "simpleSummary": "Para decir «X de Y», el hebreo no usa una palabra suelta «de», sino que abrevia la primera palabra (estado constructo) y la apoya en la siguiente.",
+    "plainExplanation": "Como el hebreo no tiene caso genitivo ni palabra propia equivalente a «de», inventó un truco muy visual: recorta ligeramente o cambia la terminación del primer sustantivo (estado constructo) para que se «apoye» en el sustantivo siguiente (como «palabra-de Dios» o «árbol-de el huerto»). Regla de oro al leer: nunca pongas el artículo «el/la» solo en la palabra en constructo; toda la cadena hereda su definitud del ÚLTIMO nombre de la fila.",
+    "detailedExplanation": "Todo sustantivo hebreo aparece en estado absoluto (forma independiente normal) o en estado constructo (forma ligada rítmica y fonéticamente al término que le sigue, llamado nomen rectum). Se reconocen cambios morfológicos típicos en constructo: plural masculino `-ִים` pasa a `-ֵי`, femenino singular `-ָה` pasa a `-ַת`. El último elemento de la cadena transmite su carácter definido o indefinido a toda la cadena (p. ej. si el último lleva artículo הַ o nombre propio, toda la cadena es definida: עֵץ הַגָּן = «el árbol del huerto»).",
+    "rigorNote": "En los códigos morfológicos de esta app, el estado constructo viene marcado con una `c` final en la etiqueta nominal (p. ej. `N-fsc`, `N-mpc`, `N-fpc`). Cuando toques esa palabra, léela siempre unida a la palabra siguiente con «de».",
+    "concreteExamples": [
+      {
+        "greek": "חַיַּת הַשָּׂדֶה",
+        "literal": "animal de el campo",
+        "explanation": "חַיָּה cambia su terminación a חַיַּת (`N-fsc`) para enlazarse con הַשָּׂדֶה."
+      },
+      {
+        "greek": "בֵּית עֲבָדִים",
+        "literal": "casa de servidumbre",
+        "explanation": "בֵּית (`N-msc`) en constructo sobre עֲבָדִים."
+      }
+    ],
+    "bibleRefs": [
+      {
+        "bookId": "lxx_gen",
+        "chapterKey": "3",
+        "verseKey": "1",
+        "label": "Génesis 3:1 (Hebreo)",
+        "greekSnippet": "חַיַּת הַשָּׂדֶה ... עֵץ הַגָּן",
+        "whyItFits": "Presenta varias cadenas claras en estado constructo."
+      },
+      {
+        "bookId": "lxx_exod",
+        "chapterKey": "20",
+        "verseKey": "2",
+        "label": "Éxodo 20:2 (Hebreo)",
+        "greekSnippet": "אֶרֶץ מִצְרַיִם ... בֵּית עֲבָדִים",
+        "whyItFits": "Dos cadenas constructas consecutivas («tierra de Egipto», «casa de servidumbre»)."
+      }
+    ]
+  },
+  {
+    "id": "hebreo_marcador_et",
+    "title": "50. Partícula אֵת como marcador de objeto directo definido",
+    "category": "Hebreo Bíblico",
+    "subCategory": "Sintaxis Nominal",
+    "simpleSummary": "La partícula אֵת (o אֶת־) no se traduce al español; funciona como un cartel luminoso que señala al objeto directo definido del verbo.",
+    "plainExplanation": "Imagina que quieres saber quién recibe la acción del verbo en hebreo (como en español ponemos «a» en «amó A su hijo»). Cuando el objeto directo es definido (porque lleva artículo הַ, es un nombre propio o tiene sufijo posesivo «mi/tu/su»), el hebreo coloca delante el cartel «אֵת». ¡No busques traducir «אֵת» por ninguna palabra! Únicamente te avisa: «lo que viene enseguida es lo que recibe directamente el verbo».",
+    "detailedExplanation": "Dado que el hebreo carece de caso acusativo morfológico, emplea la nota accusativi `אֵת` (escrita `אֶת־` con maqaf cuando va proclítica) para marcar explícitamente un objeto directo definido (determinado por הַ, nombre propio o sufijo pronominal; también acepta sufijos pronominales dando אֹתִי «a mí», אֹתוֹ «a él»). Si el objeto directo es indefinido, אֵת se omite.",
+    "rigorNote": "No confundas la nota accusativi אֵת (que marca objeto directo y en esta app lleva el código `DirObjM`) con la preposición homógrafa אֵת («con / junto a»), distinguible tanto por el contexto verbal como por el código `Prep` y sus sufijos (אִתִּי = «conmigo» frente a אֹתִי = «a mí»).",
+    "concreteExamples": [
+      {
+        "greek": "אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ",
+        "literal": "los cielos y la tierra (objetos directos de «creó»)",
+        "explanation": "Ambos términos llevan artículo (הַ/הָ), por lo que aparecen introducidos por אֵת (`DirObjM`)."
+      }
+    ],
+    "bibleRefs": [
+      {
+        "bookId": "lxx_gen",
+        "chapterKey": "1",
+        "verseKey": "1",
+        "label": "Génesis 1:1 (Hebreo)",
+        "greekSnippet": "בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ",
+        "whyItFits": "Dos ocurrencias emblemáticas de אֵת señalando ambos objetos directos de «creó»."
+      }
+    ]
+  },
+  {
+    "id": "hebreo_prefijos_inseparables",
+    "title": "51. Prefijos inseparables (וְ, הַ, בְּ, לְ, כְּ, מִ)",
+    "category": "Hebreo Bíblico",
+    "subCategory": "Morfología y Segmentación",
+    "simpleSummary": "En hebreo, la conjunción «y», el artículo «el/la» y las preposiciones más frecuentes se pegan directamente como letras iniciales de la palabra siguiente.",
+    "plainExplanation": "Mientras que en español escribimos con espacios «en el principio» (tres palabras), el hebreo pega todo en un solo bloque como piezas de Lego: «בְּרֵאשִׁית» («בְּ» = en + «רֵאשִׁית» = principio). Los seis pegamentos más comunes que encontrarás pegados a la derecha de cualquier palabra son: וְ («y»), הַ («el/la»), בְּ («en/con»), לְ («a/para»), כְּ («como») y מִ («de/desde»). En el interlineal de esta app verás cada prefijo separado en su propia ficha para que no te pierdas.",
+    "detailedExplanation": "Cuatro categorías básicas funcionan como morfemas prefijados inseparables: 1) Conjunción `וְ` («y / pero / entonces», `Cj-w`). 2) Artículo determinado `הַ` (con geminación compensatoria en la consonante siguiente o alargamiento `הָ` ante guturales, `Art`). 3) Preposiciones monoconsonánticas `בְּ` («en, con, por», `Prep-b`), `לְ` («a, para», `Prep-l`) y `כְּ` («como, según», `Prep-k`). 4) Preposición `מִן` abreviada en `מִ` / `מֵ` (`Prep-m`, «de, desde»). Si una preposición se une a un sustantivo con artículo, el הַ del artículo suele fundirse dejando su vocal bajo la preposición (בַּ = «en el»).",
+    "rigorNote": "Al leer hebreo de derecha a izquierda, verifica primero la primera consonante (a la derecha): una `ו` inicial suele ser simplemente «y», no parte de la raíz del diccionario.",
+    "concreteExamples": [
+      {
+        "greek": "בְּרֵאשִׁית",
+        "literal": "en principio",
+        "explanation": "Prefijo inseparable בְּ (`Prep-b`) unido a רֵאשִׁית."
+      },
+      {
+        "greek": "מֵאֶרֶץ",
+        "literal": "desde tierra",
+        "explanation": "Prefijo مִן alargado a מֵ ante gutural (`Prep-m`)."
+      }
+    ],
+    "bibleRefs": [
+      {
+        "bookId": "lxx_gen",
+        "chapterKey": "1",
+        "verseKey": "1",
+        "label": "Génesis 1:1 (Hebreo)",
+        "greekSnippet": "בְּרֵאשִׁית ... וְאֵת הָאָרֶץ",
+        "whyItFits": "Combina prefijo בְּ, conjunción וְ y artículo הַ/הָ."
+      },
+      {
+        "bookId": "lxx_exod",
+        "chapterKey": "20",
+        "verseKey": "2",
+        "label": "Éxodo 20:2 (Hebreo)",
+        "greekSnippet": "מֵאֶרֶץ מִצְרַיִם מִבֵּית עֲבָדִים",
+        "whyItFits": "Ejemplifica מֵ/מִ (`Prep-m`) pegada a dos sustantivos seguidos."
+      }
+    ]
+  },
+  {
+    "id": "hebreo_sufijos_pronominales",
+    "title": "52. Sufijos pronominales (posesivos y objeto directo)",
+    "category": "Hebreo Bíblico",
+    "subCategory": "Morfología Nominal y Verbal",
+    "simpleSummary": "Los pronombres «mi, tu, su» (en nombres y preposiciones) y «me, te, lo» (en verbos) se pegan al final izquierdo de la palabra como sufijos.",
+    "plainExplanation": "Si los prefijos son piezas que se pegan a la derecha, los sufijos pronominales son piezas que se pegan al final (a la izquierda): en lugar de dos palabras («nuestro Dios»), el hebreo escribe una sola palabra alargada: אֱלֹהֵינוּ («Dios-nuestro»). Pegados a un sustantivo o preposición significan posesión («mi padre», «sobre ti»); pegados a un verbo indican quién recibe la acción («te saqué», «me guió»).",
+    "detailedExplanation": "Los sufijos pronominales codifican persona, género y número al término de la palabra (en esta app indicados tras `|` en el código morfológico, p. ej. `| 1cp`, `| 2ms`, `| 3ms`). Terminaciones clave: `-ִי` («mi / me», 1cs), `-ְךָ` («tu / te» masc., 2ms), `-ֵךְ` («tu» fem., 2fs), `-וֹ` («su / lo» masc., 3ms), `-ָהּ` («su / la» fem., 3fs), `-נוּ` («nuestro / nos», 1cp), `-כֶם` («vuestro», 2mp), `-ָם / -הֶם` («su / los de ellos», 3mp).",
+    "rigorNote": "Todo sustantivo con sufijo posesivo funciona gramaticalmente como definido (igual que en «tu casa»), aunque nunca lleve el artículo הַ delante.",
+    "concreteExamples": [
+      {
+        "greek": "אֱלֹהֵינוּ",
+        "literal": "Dios nuestro",
+        "explanation": "Sustantivo אֱלֹהִים en forma ligada + sufijo `-נוּ` (`1cp`)."
+      },
+      {
+        "greek": "הוֹצֵאתִיךָ",
+        "literal": "yo te hice salir",
+        "explanation": "Verbo Hiphil Qatal 1cs + sufijo pronominal objeto `-ךָ` (`2ms`)."
+      }
+    ],
+    "bibleRefs": [
+      {
+        "bookId": "lxx_deut",
+        "chapterKey": "6",
+        "verseKey": "4",
+        "label": "Deuteronomio 6:4 (Hebreo)",
+        "greekSnippet": "אֱלֹהֵינוּ",
+        "whyItFits": "Sufijo posesivo plural «nuestro» (`| 1cp`) adherido al nombre."
+      },
+      {
+        "bookId": "lxx_exod",
+        "chapterKey": "20",
+        "verseKey": "2",
+        "label": "Éxodo 20:2 (Hebreo)",
+        "greekSnippet": "אֱלֹהֶיךָ ... הוֹצֵאתִיךָ",
+        "whyItFits": "Muestra en un mismo verso un sufijo posesivo nominal y un sufijo objeto directo verbal."
+      }
+    ]
+  },
+  {
+    "id": "hebreo_conjugaciones_qatal_yiqtol",
+    "title": "53. Conjugaciones hebreas: Qatal, Yiqtol, Wayyiqtol y Weqatal",
+    "category": "Hebreo Bíblico",
+    "subCategory": "Sistema Verbal",
+    "simpleSummary": "El verbo hebreo no se conjuga por pasado/presente/futuro fijos, sino por aspecto completo (Qatal) o incompleto (Yiqtol), más formas secuenciales con ו (Wayyiqtol y Weqatal).",
+    "plainExplanation": "El verbo hebreo funciona con cuatro marchas principales: 1) Qatal (perfecto, sufijos atrás): ve el hecho como ya terminado o completo («creó»). 2) Yiqtol (imperfecto, prefijos delante): lo ve abierto, en marcha, habitual o hacia el futuro («me faltará»). 3) Wayyiqtol («וַ» con daguesh + Yiqtol): es el motor de las historias bíblicas y encadena la siguiente acción pasada («y dijo... y vio... y fue»). 4) Weqatal («וְ» + Qatal): encadena promesas, instrucciones o acciones futuras («y guardarás... y amarás»).",
+    "detailedExplanation": "El sistema verbal hebreo distingue dos conjugaciones base (aspecto/modalidad) y dos construcciones secuenciales con waw: • Qatal (`P`, conjugación de sufijos): aspecto perfectivo/completo; suele narrar pasados o constatar hechos. • Yiqtol (`I`, conjugación de prefijos י/ת/א/נ): aspecto imperfectivo, futuro, habitual o modal (incluido yusivo y cohortativo). • Wayyiqtol (`CsI`, imperfecto consecutivo): verbo narrativo por excelencia en prosa histórica («y entonces...»). • Weqatal (`CjP`, perfecto consecutivo): expresa secuencia lógica, futura, habitual o imperativa continuada.",
+    "rigorNote": "Fíjate bien en la pequeña vocal bajo la conjunción pegada al verbo: `וַיֹּאמֶר` (con patach + punto en la yod = Wayyiqtol narrativo pasado) no significa lo mismo que `וְאָמַר` (Weqatal futuro/secuencial).",
+    "concreteExamples": [
+      {
+        "greek": "בָּרָא ... וַיֹּאמֶר ... וַיְהִי",
+        "literal": "creó (Qatal) ... y dijo (Wayyiqtol) ... y fue (Wayyiqtol)",
+        "explanation": "La escena arranca con Qatal en Gn 1:1 y avanza en cadena mediante Wayyiqtol."
+      },
+      {
+        "greek": "לֹא אֶחְסָר",
+        "literal": "nada me faltará (Yiqtol)",
+        "explanation": "Yiqtol en 1.ª singular (`אֶ-`) con valor habitual o futuro de confianza."
+      }
+    ],
+    "bibleRefs": [
+      {
+        "bookId": "lxx_gen",
+        "chapterKey": "1",
+        "verseKey": "3",
+        "label": "Génesis 1:3 (Hebreo)",
+        "greekSnippet": "וַיֹּאמֶר אֱלֹהִים יְהִי אוֹר וַיְהִי־אוֹר",
+        "whyItFits": "Combina dos Wayyiqtol narrativos (`CsI`) con un yusivo (`I.Jus`)."
+      },
+      {
+        "bookId": "lxx_ps",
+        "chapterKey": "23",
+        "verseKey": "1",
+        "label": "Salmo 23:1 (Hebreo)",
+        "greekSnippet": "לֹא אֶחְסָר",
+        "whyItFits": "Muestra la conjugación Yiqtol en primera persona."
+      }
+    ]
+  },
+  {
+    "id": "hebreo_sistema_binyanim",
+    "title": "54. Sistema de los 7 binyanim del verbo hebreo (Qal, Niphal, Piel, Pual, Hiphil, Hophal, Hithpael)",
+    "category": "Hebreo Bíblico",
+    "subCategory": "Sistema Verbal",
+    "simpleSummary": "De una misma raíz de 3 consonantes nacen 7 moldes verbales («binyanim» = edificios) que cambian la voz y la intensidad del verbo (simple, pasivo, intensivo, causativo, reflexivo).",
+    "plainExplanation": "Piensa en una raíz hebrea de tres letras como la masa del pan, y en los 7 «binyanim» como 7 moldes de horneado distintos que transforman la misma raíz. Con un ejemplo del español: de la raíz «ver»: 1) Qal (básico): «vio». 2) Niphal (pasivo/reflexivo): «fue visto / se mostró». 3) Piel (intensivo): «examinó con fuerza». 4) Pual (su pasivo): «fue examinado». 5) Hiphil (causativo, hacer que otro): «hizo ver / mostró». 6) Hophal (su pasivo): «se le hizo ver». 7) Hithpael (reflexivo/recíproco): «se miraron entre sí».",
+    "detailedExplanation": "La mayoría de los verbos hebreos parten de una raíz trilítera modulada por siete patrones vocálicos y prefijos característicos (binyanim): 1) Qal: acción simple activa (~68 % de los verbos). 2) Niphal (prefijo נ/הִ): voz pasiva o media/reflexiva de Qal. 3) Piel (reduplicación consonante media): acción intensiva, repetida o factitiva (hacer que adquiera un estado). 4) Pual: pasivo de Piel. 5) Hiphil (prefijo הִ/הַ + vocal í larga): causativo activo («hacer que alguien haga...»). 6) Hophal (vocal o/u en prefijo): pasivo de Hiphil. 7) Hithpael (prefijo הִתְ): reflexivo o recíproco.",
+    "rigorNote": "No todos los verbos Piel son literalmente «más intensos» en español (algunos verbos existen solo en Piel o tienen sentido denominativo/factitivo). Consulta siempre el Diccionario Strong junto al binyan indicado en la morfología.",
+    "concreteExamples": [
+      {
+        "greek": "הוֹצֵאתִיךָ",
+        "literal": "yo te hice salir (saqué)",
+        "explanation": "Raíz יצא («salir») en binyan Hiphil causativo («hacer salir = sacar»)."
+      },
+      {
+        "greek": "בְּהִבָּרְאָם",
+        "literal": "al ser creados ellos",
+        "explanation": "Raíz ברא («crear») de Gn 1:1 puesta aquí en binyan Niphal pasivo («ser creados»)."
+      }
+    ],
+    "bibleRefs": [
+      {
+        "bookId": "lxx_exod",
+        "chapterKey": "20",
+        "verseKey": "2",
+        "label": "Éxodo 20:2 (Hebreo)",
+        "greekSnippet": "הוֹצֵאתִיךָ",
+        "whyItFits": "Ilustra de maravilla el valor causativo del binyan Hiphil."
+      },
+      {
+        "bookId": "lxx_gen",
+        "chapterKey": "2",
+        "verseKey": "4",
+        "label": "Génesis 2:4 (Hebreo)",
+        "greekSnippet": "בְּהִבָּרְאָם",
+        "whyItFits": "Muestra la misma raíz ברא en binyan Niphal pasivo."
+      }
     ]
   }
 ]

@@ -30,8 +30,7 @@ enum class PosCategory(val label: String, val shortLabel: String) {
 data class PedagogicalGuide(
     val posCategory: PosCategory,
     val roleExplanation: String,
-    val structureTip: String,
-    val recommendedModule: Int
+    val structureTip: String
 )
 
 data class ParsedMlxxWordPreview(
@@ -450,12 +449,10 @@ object CcatParser {
         var structureTip =
             "No cambia de terminación según caso o número; observa qué palabras van inmediatamente después."
         var posCategory = PosCategory.CONNECTOR
-        var recommendedModule = 5
 
         when {
             "verbo" in analysis -> {
                 posCategory = PosCategory.VERB
-                recommendedModule = 4
                 roleExplanation = when {
                     "aoristo" in analysis ->
                         "Acción presentada de forma global o puntual (aoristo). En griego, el aoristo indica el evento completo sin detallar su duración interna."
@@ -484,7 +481,6 @@ object CcatParser {
 
             "sustantivo" in analysis || "artículo" in analysis -> {
                 posCategory = PosCategory.NOUN_OR_ARTICLE
-                recommendedModule = 3
                 roleExplanation = when {
                     "nominativo" in analysis ->
                         "Caso nominativo: señala normalmente al sujeto que realiza la acción o al atributo tras verbos como «ser/estar» (εἰμί, γίγνομαι)."
@@ -504,7 +500,6 @@ object CcatParser {
 
             "adjetivo" in analysis || "pronombre" in analysis -> {
                 posCategory = PosCategory.ADJ_OR_PRON
-                recommendedModule = 3
                 roleExplanation =
                     "Modifica o sustituye a un sustantivo concordando con él en caso, número y género."
                 structureTip =
@@ -529,8 +524,7 @@ object CcatParser {
         return PedagogicalGuide(
             posCategory = posCategory,
             roleExplanation = roleExplanation,
-            structureTip = structureTip,
-            recommendedModule = recommendedModule
+            structureTip = structureTip
         )
     }
 

@@ -2,11 +2,13 @@ package com.example
 
 import com.example.data.BibleBookMeta
 import com.example.data.BookCorpus
-import com.example.data.CourseModule
 import com.example.data.GrammarBibleRef
 import com.example.data.GrammarRuleEntry
 import com.example.data.HebrewConcordanceEntry
 import com.example.data.TegmcCodeEntry
+import com.example.utils.CcatParser
+import com.example.utils.GrammaticalGlossary
+import com.example.utils.GreekSyntaxAnalyzer
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import org.junit.Assert.assertEquals
@@ -94,33 +96,106 @@ class CanonIntegrityTest {
     }
 
     @Test
-    fun grammarRulesAndCourseLessonsResolveAllBibleRefs() {
+    fun grammarRules54HavePlainExplanationsAndResolveAllBibleRefs() {
         val dataDir = resolveAssetsDataDir()
+        assertFalse(
+            "El archivo del curso de 6 módulos debe haberse eliminado",
+            File(dataDir, "greek_course_lessons.json").exists()
+        )
+
         val rulesType = object : TypeToken<List<GrammarRuleEntry>>() {}.type
         val rules: List<GrammarRuleEntry> = gson.fromJson(
             File(dataDir, "greek_grammar_rules.json").readText(Charsets.UTF_8),
             rulesType
         )
-        assertEquals(40, rules.size)
-
-        val modulesType = object : TypeToken<List<CourseModule>>() {}.type
-        val modules: List<CourseModule> = gson.fromJson(
-            File(dataDir, "greek_course_lessons.json").readText(Charsets.UTF_8),
-            modulesType
-        )
-        assertEquals(6, modules.size)
+        assertEquals(54, rules.size)
 
         val bookCache = mutableMapOf<String, BookCorpus>()
+        val hebCache = mutableMapOf<String, BookCorpus>()
+        val hebrewRegex = Regex("[\\u0590-\\u05FF]")
         rules.forEach { rule ->
+            assertTrue("Regla sin simpleSummary: ${rule.id}", rule.simpleSummary.isNotBlank())
+            assertTrue("Regla sin plainExplanation (con peras y manzanas): ${rule.id}", rule.plainExplanation.isNotBlank())
+            assertTrue("Regla sin detailedExplanation: ${rule.id}", rule.detailedExplanation.isNotBlank())
             assertTrue("Regla sin ejemplos bíblicos: ${rule.id}", rule.bibleRefs.isNotEmpty())
-            rule.bibleRefs.forEach { ref -> verifyBibleRef(dataDir, bookCache, ref) }
-        }
-        modules.forEach { module ->
-            assertTrue("Módulo sin lecciones: ${module.moduleNumber}", module.lessons.isNotEmpty())
-            module.lessons.forEach { lesson ->
-                lesson.bibleRef?.let { ref -> verifyBibleRef(dataDir, bookCache, ref) }
+            rule.bibleRefs.forEach { ref ->
+                verifyBibleRef(dataDir, bookCache, ref)
+                if (ref.bookId.startsWith("lxx_") && hebrewRegex.containsMatchIn(ref.greekSnippet)) {
+                    val hebBook = hebCache.getOrPut(ref.bookId) {
+                        readGzipBookCorpus(File(dataDir, "hebrew_books/${ref.bookId}.json.gz"))
+                    }
+                    val hebCh = hebBook.chapters.firstOrNull { it.c == ref.chapterKey }
+                    assertNotNull("Capítulo hebreo no encontrado: ${ref.bookId} ${ref.chapterKey}", hebCh)
+                    val hebVs = hebCh!!.vs.firstOrNull { it.v == ref.verseKey }
+                    assertNotNull("Versículo hebreo no encontrado: ${ref.bookId} ${ref.chapterKey}:${ref.verseKey}", hebVs)
+                    assertTrue("Versículo hebreo vacío: ${ref.bookId} ${ref.chapterKey}:${ref.verseKey}", hebVs!!.w.isNotEmpty())
+                }
             }
         }
+    }
+
+    @Test
+    fun glossaryHasAtLeast80TermsWithPlainExplanations() {
+        val terms = GrammaticalGlossary.TERMINOLOGY_ENTRIES
+        assertTrue("El glosario debe tener al menos 80 términos (actual: ${terms.size})", terms.size >= 80)
+        terms.forEach { term ->
+            assertTrue("Término sin nombre en español", term.spanishTerm.isNotBlank())
+            assertTrue("Término sin equivalencia técnica: ${term.spanishTerm}", term.englishTerm.isNotBlank())
+            assertTrue("Término sin categoría: ${term.spanishTerm}", term.category.isNotBlank())
+            assertTrue("Término sin nota técnica: ${term.spanishTerm}", term.note.isNotBlank())
+            assertTrue("Término sin explicación 'con peras y manzanas': ${term.spanishTerm}", term.plainExplanation.isNotBlank())
+        }
+    }
+
+    @Test
+    fun deterministicVerseAndWordAnalyzersProduceCompleteSpanishExplanations() {
+        val dataDir = resolveAssetsDataDir()
+
+        // 1. Greek NT: John 1:1 (Colwell / anarthrous predicate noun / imperfect / prepositions)
+        val jhn = readBookCorpus(dataDir, "nt_jhn")
+        val jhnCh1 = jhn.chapters.first { it.c == "1" }
+        val jhn1_1 = jhnCh1.vs.first { it.v == "1" }
+        val jhnWords = CcatParser.buildVerseWordDataList(
+            book = jhn,
+            chapterKey = "1",
+            verse = jhn1_1,
+            tbesgAll = null,
+            occurrenceIndex = emptyMap(),
+            ntGlossMap = null
+        )
+        val jhnReport = GreekSyntaxAnalyzer.analyzeVerseSyntax(jhnWords)
+        assertFalse(jhnReport.isHebrew)
+        assertTrue(jhnReport.sentenceSkeleton.isNotBlank())
+        assertTrue(jhnReport.plainOverview.isNotBlank())
+        assertEquals(jhnWords.size, jhnReport.wordMap.size)
+        assertTrue(jhnReport.items.isNotEmpty())
+        assertTrue(jhnReport.detectedRuleIds.isNotEmpty())
+
+        val firstGreekDetail = GreekSyntaxAnalyzer.buildWordSyntaxDetail(jhnWords.first(), jhnWords, null)
+        assertTrue(firstGreekDetail.plainHereExplanation.isNotBlank())
+
+        // 2. Hebrew OT: Genesis 1:1 (VSO, Qatal/binyan, construct, direct object marker את, inseparable prefixes)
+        val hebGen = readGzipBookCorpus(File(dataDir, "hebrew_books/lxx_gen.json.gz"))
+        val hebCh1 = hebGen.chapters.first { it.c == "1" }
+        val heb1_1 = hebCh1.vs.first { it.v == "1" }
+        val hebWords = CcatParser.buildVerseWordDataList(
+            book = hebGen,
+            chapterKey = "1",
+            verse = heb1_1,
+            tbesgAll = null,
+            occurrenceIndex = emptyMap(),
+            ntGlossMap = null
+        )
+        val hebReport = GreekSyntaxAnalyzer.analyzeVerseSyntax(hebWords)
+        assertTrue(hebReport.isHebrew)
+        assertTrue(hebReport.sentenceSkeleton.isNotBlank())
+        assertTrue(hebReport.plainOverview.isNotBlank())
+        assertEquals(hebWords.size, hebReport.wordMap.size)
+        assertTrue(hebReport.items.isNotEmpty())
+        assertTrue(hebReport.detectedRuleIds.any { it.startsWith("hebreo_") })
+
+        val firstHebDetail = GreekSyntaxAnalyzer.buildWordSyntaxDetail(hebWords.first(), hebWords, null)
+        assertTrue(firstHebDetail.plainHereExplanation.isNotBlank())
     }
 
     @Test

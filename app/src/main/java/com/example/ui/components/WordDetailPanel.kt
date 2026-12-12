@@ -30,19 +30,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -68,8 +64,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.R
 import com.example.data.BibleBookMeta
-import com.example.data.ConcordanceVerseRef
-import com.example.data.DataProvenance
 import com.example.data.GrammarRuleEntry
 import com.example.data.LemmaConcordanceEntry
 import com.example.data.OpenStrongsStatus
@@ -91,40 +85,20 @@ fun WordDetailBottomSheet(
     word: WordData,
     verseRefDisplay: String,
     activeBookName: String,
-    catalogMap: Map<String, BibleBookMeta>,
     wordMorphDetail: WordMorphDetail?,
     wordSyntaxDetail: WordSyntaxDetail?,
     recommendedRules: List<GrammarRuleEntry>,
     lemmaConcordance: LemmaConcordanceEntry?,
     wordConcordance: WordConcordanceReport? = null,
     loadingConcordance: Boolean = false,
-    resolvedTflsjKey: String?,
-    resolvedTflsjText: String?,
-    autoTranslateStepBible: Boolean,
-    translatedTbesgKey: String?,
-    translatedTbesgGloss: String?,
-    translatedTbesgEntry: String?,
-    translatedTbesgProvenance: DataProvenance,
-    translatedTbesgFailed: Boolean,
-    translatedTflsjKey: String?,
-    translatedTflsjText: String?,
-    translatedTflsjProvenance: DataProvenance,
-    translatedTflsjFailed: Boolean,
-    onToggleAutoTranslate: () -> Unit,
     openStrongsStatus: OpenStrongsStatus,
     resolvedOpenStrongsKey: String?,
     resolvedOpenStrongsEntry: StrongDictionaryEntry?,
-    translatedOpenStrongsText: String?,
-    translatedOpenStrongsProvenance: DataProvenance,
-    translatedOpenStrongsDoneKey: String?,
     onRetryOpenStrongs: () -> Unit,
     onClose: () -> Unit,
     onJumpToRef: (String) -> Unit,
     onJumpToPassage: (String, String, String) -> Unit = { _, _, _ -> },
-    onOpenGrammarRule: (String) -> Unit,
-    onOpenCourseModule: (Int) -> Unit,
-    onOpenLemmaInBook: (String, String) -> Unit,
-    onSaveManualTranslation: (sourceId: String, entryId: String, sourceVersion: String, originalText: String, correctedText: String) -> Unit
+    onOpenGrammarRule: (String) -> Unit
 ) {
     BackHandler(onBack = onClose)
 
@@ -158,40 +132,20 @@ fun WordDetailBottomSheet(
                     word = word,
                     verseRefDisplay = verseRefDisplay,
                     activeBookName = activeBookName,
-                    catalogMap = catalogMap,
                     wordMorphDetail = wordMorphDetail,
                     wordSyntaxDetail = wordSyntaxDetail,
                     recommendedRules = recommendedRules,
                     lemmaConcordance = lemmaConcordance,
                     wordConcordance = wordConcordance,
                     loadingConcordance = loadingConcordance,
-                    resolvedTflsjKey = resolvedTflsjKey,
-                    resolvedTflsjText = resolvedTflsjText,
-                    autoTranslateStepBible = autoTranslateStepBible,
-                    translatedTbesgKey = translatedTbesgKey,
-                    translatedTbesgGloss = translatedTbesgGloss,
-                    translatedTbesgEntry = translatedTbesgEntry,
-                    translatedTbesgProvenance = translatedTbesgProvenance,
-                    translatedTbesgFailed = translatedTbesgFailed,
-                    translatedTflsjKey = translatedTflsjKey,
-                    translatedTflsjText = translatedTflsjText,
-                    translatedTflsjProvenance = translatedTflsjProvenance,
-                    translatedTflsjFailed = translatedTflsjFailed,
-                    onToggleAutoTranslate = onToggleAutoTranslate,
                     openStrongsStatus = openStrongsStatus,
                     resolvedOpenStrongsKey = resolvedOpenStrongsKey,
                     resolvedOpenStrongsEntry = resolvedOpenStrongsEntry,
-                    translatedOpenStrongsText = translatedOpenStrongsText,
-                    translatedOpenStrongsProvenance = translatedOpenStrongsProvenance,
-                    translatedOpenStrongsDoneKey = translatedOpenStrongsDoneKey,
                     onRetryOpenStrongs = onRetryOpenStrongs,
                     onClose = onClose,
                     onJumpToRef = onJumpToRef,
                     onJumpToPassage = onJumpToPassage,
-                    onOpenGrammarRule = onOpenGrammarRule,
-                    onOpenCourseModule = onOpenCourseModule,
-                    onOpenLemmaInBook = onOpenLemmaInBook,
-                    onSaveManualTranslation = onSaveManualTranslation
+                    onOpenGrammarRule = onOpenGrammarRule
                 )
             }
         }
@@ -203,40 +157,20 @@ fun WordDetailSidebar(
     word: WordData?,
     verseRefDisplay: String,
     activeBookName: String,
-    catalogMap: Map<String, BibleBookMeta>,
     wordMorphDetail: WordMorphDetail?,
     wordSyntaxDetail: WordSyntaxDetail?,
     recommendedRules: List<GrammarRuleEntry>,
     lemmaConcordance: LemmaConcordanceEntry?,
     wordConcordance: WordConcordanceReport? = null,
     loadingConcordance: Boolean = false,
-    resolvedTflsjKey: String?,
-    resolvedTflsjText: String?,
-    autoTranslateStepBible: Boolean,
-    translatedTbesgKey: String?,
-    translatedTbesgGloss: String?,
-    translatedTbesgEntry: String?,
-    translatedTbesgProvenance: DataProvenance,
-    translatedTbesgFailed: Boolean,
-    translatedTflsjKey: String?,
-    translatedTflsjText: String?,
-    translatedTflsjProvenance: DataProvenance,
-    translatedTflsjFailed: Boolean,
-    onToggleAutoTranslate: () -> Unit,
     openStrongsStatus: OpenStrongsStatus,
     resolvedOpenStrongsKey: String?,
     resolvedOpenStrongsEntry: StrongDictionaryEntry?,
-    translatedOpenStrongsText: String?,
-    translatedOpenStrongsProvenance: DataProvenance,
-    translatedOpenStrongsDoneKey: String?,
     onRetryOpenStrongs: () -> Unit,
     onClose: () -> Unit,
     onJumpToRef: (String) -> Unit,
     onJumpToPassage: (String, String, String) -> Unit = { _, _, _ -> },
     onOpenGrammarRule: (String) -> Unit,
-    onOpenCourseModule: (Int) -> Unit,
-    onOpenLemmaInBook: (String, String) -> Unit,
-    onSaveManualTranslation: (sourceId: String, entryId: String, sourceVersion: String, originalText: String, correctedText: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     ScholarCard(modifier = modifier) {
@@ -255,7 +189,7 @@ fun WordDetailSidebar(
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "Aquí verás: (A) glosa, diccionario Strong y concordancia en los 66 libros, (B) análisis morfológico griego o hebreo, (C) análisis sintáctico y (D) explicación pedagógica directa.",
+                text = "Aquí verás qué hace la palabra en este versículo con lenguaje sencillo, la definición del Diccionario Strong en español, análisis morfológico, concordancia completa y reglas gramaticales aplicables.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -265,53 +199,25 @@ fun WordDetailSidebar(
                     word = word,
                     verseRefDisplay = verseRefDisplay,
                     activeBookName = activeBookName,
-                    catalogMap = catalogMap,
                     wordMorphDetail = wordMorphDetail,
                     wordSyntaxDetail = wordSyntaxDetail,
                     recommendedRules = recommendedRules,
                     lemmaConcordance = lemmaConcordance,
                     wordConcordance = wordConcordance,
                     loadingConcordance = loadingConcordance,
-                    resolvedTflsjKey = resolvedTflsjKey,
-                    resolvedTflsjText = resolvedTflsjText,
-                    autoTranslateStepBible = autoTranslateStepBible,
-                    translatedTbesgKey = translatedTbesgKey,
-                    translatedTbesgGloss = translatedTbesgGloss,
-                    translatedTbesgEntry = translatedTbesgEntry,
-                    translatedTbesgProvenance = translatedTbesgProvenance,
-                    translatedTbesgFailed = translatedTbesgFailed,
-                    translatedTflsjKey = translatedTflsjKey,
-                    translatedTflsjText = translatedTflsjText,
-                    translatedTflsjProvenance = translatedTflsjProvenance,
-                    translatedTflsjFailed = translatedTflsjFailed,
-                    onToggleAutoTranslate = onToggleAutoTranslate,
                     openStrongsStatus = openStrongsStatus,
                     resolvedOpenStrongsKey = resolvedOpenStrongsKey,
                     resolvedOpenStrongsEntry = resolvedOpenStrongsEntry,
-                    translatedOpenStrongsText = translatedOpenStrongsText,
-                    translatedOpenStrongsProvenance = translatedOpenStrongsProvenance,
-                    translatedOpenStrongsDoneKey = translatedOpenStrongsDoneKey,
                     onRetryOpenStrongs = onRetryOpenStrongs,
                     onClose = onClose,
                     onJumpToRef = onJumpToRef,
                     onJumpToPassage = onJumpToPassage,
-                    onOpenGrammarRule = onOpenGrammarRule,
-                    onOpenCourseModule = onOpenCourseModule,
-                    onOpenLemmaInBook = onOpenLemmaInBook,
-                    onSaveManualTranslation = onSaveManualTranslation
+                    onOpenGrammarRule = onOpenGrammarRule
                 )
             }
         }
     }
 }
-
-private data class PendingManualEdit(
-    val sourceId: String,
-    val entryId: String,
-    val sourceVersion: String,
-    val originalText: String,
-    val currentSpanish: String
-)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -319,62 +225,22 @@ fun WordDetailContent(
     word: WordData,
     verseRefDisplay: String,
     activeBookName: String,
-    catalogMap: Map<String, BibleBookMeta>,
     wordMorphDetail: WordMorphDetail?,
     wordSyntaxDetail: WordSyntaxDetail?,
     recommendedRules: List<GrammarRuleEntry>,
     lemmaConcordance: LemmaConcordanceEntry?,
     wordConcordance: WordConcordanceReport? = null,
     loadingConcordance: Boolean = false,
-    resolvedTflsjKey: String?,
-    resolvedTflsjText: String?,
-    autoTranslateStepBible: Boolean,
-    translatedTbesgKey: String?,
-    translatedTbesgGloss: String?,
-    translatedTbesgEntry: String?,
-    translatedTbesgProvenance: DataProvenance,
-    translatedTbesgFailed: Boolean,
-    translatedTflsjKey: String?,
-    translatedTflsjText: String?,
-    translatedTflsjProvenance: DataProvenance,
-    translatedTflsjFailed: Boolean,
-    onToggleAutoTranslate: () -> Unit,
     openStrongsStatus: OpenStrongsStatus,
     resolvedOpenStrongsKey: String?,
     resolvedOpenStrongsEntry: StrongDictionaryEntry?,
-    translatedOpenStrongsText: String?,
-    translatedOpenStrongsProvenance: DataProvenance,
-    translatedOpenStrongsDoneKey: String?,
     onRetryOpenStrongs: () -> Unit,
     onClose: () -> Unit,
     onJumpToRef: (String) -> Unit,
     onJumpToPassage: (String, String, String) -> Unit = { _, _, _ -> },
-    onOpenGrammarRule: (String) -> Unit,
-    onOpenCourseModule: (Int) -> Unit,
-    onOpenLemmaInBook: (String, String) -> Unit,
-    onSaveManualTranslation: (sourceId: String, entryId: String, sourceVersion: String, originalText: String, correctedText: String) -> Unit
+    onOpenGrammarRule: (String) -> Unit
 ) {
     val guide = remember(word.id, word.morphCode) { CcatParser.buildPedagogicalGuide(word) }
-    val rawTflsjText = if (resolvedTflsjKey == word.id && resolvedTflsjText != null) {
-        resolvedTflsjText
-    } else {
-        word.lexiconTFLSJ.entry
-    }
-    val displayTbesgGloss = if (autoTranslateStepBible && translatedTbesgKey == word.id && !translatedTbesgGloss.isNullOrBlank()) {
-        translatedTbesgGloss
-    } else {
-        word.lexiconTBESG.briefEnglishGloss
-    }
-    val displayTbesgEntry = if (autoTranslateStepBible && translatedTbesgKey == word.id && !translatedTbesgEntry.isNullOrBlank()) {
-        translatedTbesgEntry
-    } else {
-        word.lexiconTBESG.entry
-    }
-    val tflsjDisplayText = if (autoTranslateStepBible && translatedTflsjKey == word.id && !translatedTflsjText.isNullOrBlank()) {
-        translatedTflsjText
-    } else {
-        rawTflsjText
-    }
 
     var expandLexicon by remember(word.id) { mutableStateOf(true) }
     var expandMorph by remember(word.id) { mutableStateOf(true) }
@@ -382,8 +248,6 @@ fun WordDetailContent(
     var expandPedagogy by remember(word.id) { mutableStateOf(true) }
     var expandOccurrences by remember(word.id) { mutableStateOf(false) }
     var expandVariants by remember(word.id) { mutableStateOf(false) }
-    var showTegmcEn by remember(word.id) { mutableStateOf(false) }
-    var pendingEdit by remember { mutableStateOf<PendingManualEdit?>(null) }
     var showFullConcordanceModal by remember(word.id) { mutableStateOf(false) }
     var concTestamentFilter by remember(word.id) { mutableStateOf("ALL") }
     var concSelectedBookId by remember(word.id) { mutableStateOf<String?>(null) }
@@ -469,13 +333,39 @@ fun WordDetailContent(
             }
         }
 
+        // Prominent plain-Spanish callout: ¿Qué hace esta palabra aquí? (con peras y manzanas)
+        val plainHere = wordSyntaxDetail?.plainHereExplanation?.takeIf { it.isNotBlank() }
+        if (plainHere != null) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.secondaryContainer, FlatBoxShape)
+                    .border(1.dp, MaterialTheme.colorScheme.secondary, FlatBoxShape)
+                    .padding(10.dp)
+                    .testTag("word_plain_here_box"),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = "¿Qué hace esta palabra aquí? (con peras y manzanas)",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+                Text(
+                    text = plainHere,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+            }
+        }
+
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
         // A. INFORMACIÓN LÉXICA (Diccionario Strong ES integrado + Concordancia 66 libros)
         val strongHeadlineEntry = if (resolvedOpenStrongsKey == word.id) resolvedOpenStrongsEntry else null
         val lexiconSubtitle = word.glossEs.takeIf { it.isNotBlank() && it != "sin dato" }
             ?: strongHeadlineEntry?.toConciseSpanishGloss()?.takeIf { it.isNotBlank() }
-            ?: displayTbesgGloss
+            ?: word.transliteration
         FlatAccordionSection(
             title = "A. Información léxica",
             subtitle = lexiconSubtitle,
@@ -888,8 +778,10 @@ fun WordDetailContent(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                // TEGMC Official Grammatical Code Note
-                if (wordMorphDetail?.tegmcSummaryEs != null || wordMorphDetail?.tegmcDescriptionEs != null) {
+                // Código morfológico ampliado (siempre en español)
+                val tegmcSummaryEs = wordMorphDetail?.tegmcSummaryEs
+                val tegmcDescEs = wordMorphDetail?.tegmcDescriptionEs
+                if (!tegmcSummaryEs.isNullOrBlank() || !tegmcDescEs.isNullOrBlank()) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -898,27 +790,13 @@ fun WordDetailContent(
                             .padding(8.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "STEPBible TEGMC (CC BY 4.0)",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                            if (!wordMorphDetail.tegmcDescriptionEn.isNullOrBlank()) {
-                                TextButton(
-                                    onClick = { showTegmcEn = !showTegmcEn },
-                                    modifier = Modifier.heightIn(min = 32.dp)
-                                ) {
-                                    Text(if (showTegmcEn) "Ver ES" else "Ver EN", style = MaterialTheme.typography.labelSmall)
-                                }
-                            }
-                        }
-                        wordMorphDetail.tegmcSummaryEs?.let {
+                        Text(
+                            text = "Descripción morfológica ampliada (ES)",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        tegmcSummaryEs?.let {
                             Text(
                                 text = it,
                                 style = MaterialTheme.typography.bodySmall,
@@ -926,12 +804,7 @@ fun WordDetailContent(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         }
-                        val descText = if (showTegmcEn) {
-                            wordMorphDetail.tegmcDescriptionEn
-                        } else {
-                            wordMorphDetail.tegmcDescriptionEs ?: wordMorphDetail.tegmcDescriptionEn
-                        }
-                        descText?.let {
+                        tegmcDescEs?.let {
                             Text(
                                 text = it,
                                 style = MaterialTheme.typography.bodySmall,
@@ -1069,71 +942,75 @@ fun WordDetailContent(
                         color = MaterialTheme.colorScheme.primary
                     )
                     recommendedRules.forEach { rule ->
-                        Row(
+                        Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .heightIn(min = 44.dp)
                                 .background(MaterialTheme.colorScheme.surfaceVariant, FlatBoxShape)
                                 .border(1.dp, MaterialTheme.colorScheme.outline, FlatBoxShape)
                                 .clickable { onOpenGrammarRule(rule.id) }
                                 .padding(horizontal = 10.dp, vertical = 8.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
                                 Text(
                                     text = rule.title,
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.weight(1f)
                                 )
                                 Text(
-                                    text = rule.simpleSummary,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    text = "Ver regla →",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                             }
                             Text(
-                                text = "Aprender",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
+                                text = rule.simpleSummary,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                            if (rule.plainExplanation.isNotBlank()) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f), FlatBoxShape)
+                                        .padding(7.dp),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                                ) {
+                                    Text(
+                                        text = "Con peras y manzanas:",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                                    )
+                                    Text(
+                                        text = rule.plainExplanation,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                                    )
+                                }
+                            }
                         }
                     }
                 }
 
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    val primaryRuleId = recommendedRules.firstOrNull()?.id
-                    if (primaryRuleId != null) {
-                        OutlinedButton(
-                            onClick = { onOpenGrammarRule(primaryRuleId) },
-                            shape = FlatBoxShape,
-                            modifier = Modifier
-                                .heightIn(min = 44.dp)
-                                .testTag("inspector_learn_rule_button")
-                        ) {
-                            Text("Aprender esta regla")
-                        }
-                    }
-                    if (word.corpusSource != "HEB") {
-                        TextButton(
-                            onClick = { onOpenCourseModule(guide.recommendedModule) },
-                            modifier = Modifier
-                                .heightIn(min = 44.dp)
-                                .testTag("inspector_learn_module_button")
-                        ) {
-                            Text("Abrir lección completa (Módulo ${guide.recommendedModule})")
-                            Spacer(modifier = Modifier.size(4.dp))
-                            Icon(
-                                painter = painterResource(R.drawable.ic_call_made),
-                                contentDescription = null,
-                                modifier = Modifier.size(14.dp)
-                            )
-                        }
+                val primaryRuleId = recommendedRules.firstOrNull()?.id
+                if (primaryRuleId != null) {
+                    OutlinedButton(
+                        onClick = { onOpenGrammarRule(primaryRuleId) },
+                        shape = FlatBoxShape,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 44.dp)
+                            .testTag("inspector_learn_rule_button")
+                    ) {
+                        Text("Abrir regla completa en la biblioteca")
                     }
                 }
             }
@@ -1251,54 +1128,6 @@ fun WordDetailContent(
                 }
             }
         }
-    }
-
-    pendingEdit?.let { edit ->
-        var draftText by remember(edit) { mutableStateOf(edit.currentSpanish) }
-        AlertDialog(
-            onDismissRequest = { pendingEdit = null },
-            title = { Text("Corregir traducción (${edit.sourceId})") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = "Original (EN): ${edit.originalText.take(220)}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    OutlinedTextField(
-                        value = draftText,
-                        onValueChange = { draftText = it },
-                        label = { Text("Traducción revisada (ES)") },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 100.dp)
-                    )
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        if (draftText.isNotBlank()) {
-                            onSaveManualTranslation(
-                                edit.sourceId,
-                                edit.entryId,
-                                edit.sourceVersion,
-                                edit.originalText,
-                                draftText
-                            )
-                            pendingEdit = null
-                        }
-                    }
-                ) {
-                    Text("Guardar")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingEdit = null }) {
-                    Text("Cancelar")
-                }
-            }
-        )
     }
 
     val modalReport = wordConcordance?.takeIf { it.wordId == word.id }

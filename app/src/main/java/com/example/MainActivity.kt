@@ -256,6 +256,7 @@ private fun SeptuagintaAppShell(
                                     translatedGlossMap = uiState.translatedGlossMap,
                                     autoTranslateStepBible = uiState.autoTranslateStepBible,
                                     verseSyntaxReport = uiState.activeVerseSyntaxReport,
+                                    grammarRules = uiState.grammarRules,
                                     onSelectBook = { viewModel.selectBook(it) },
                                     onSelectWord = { word, ref ->
                                         viewModel.selectWord(word, ref, openSheet = !isExpanded)
@@ -266,7 +267,6 @@ private fun SeptuagintaAppShell(
                                     onNavigate = { ch, vs -> viewModel.navigateInBook(ch, vs) },
                                     onOpenGrammarLibrary = { viewModel.openGrammarLibrary(0) },
                                     onOpenGrammarRule = { viewModel.openGrammarRule(it) },
-                                    onOpenCourseModule = { viewModel.openGrammarCourseModule(it) },
                                     onCreateNoteForVerse = { bId, ref -> viewModel.openNewNoteForVerse(bId, ref) },
                                     onJumpToPassage = { b, c, v -> viewModel.jumpToBookVerse(b, c, v) }
                                 )
@@ -315,42 +315,20 @@ private fun SeptuagintaAppShell(
                             word = uiState.selectedWord,
                             verseRefDisplay = uiState.selectedVerseRef,
                             activeBookName = activeBookName,
-                            catalogMap = catalogMap,
                             wordMorphDetail = uiState.activeWordMorphDetail,
                             wordSyntaxDetail = uiState.activeWordSyntaxDetail,
                             recommendedRules = uiState.activeWordRecommendedRules,
                             lemmaConcordance = uiState.activeWordLemmaConcordance,
                             wordConcordance = uiState.activeWordConcordance,
                             loadingConcordance = uiState.loadingConcordance,
-                            resolvedTflsjKey = uiState.resolvedTflsjKey,
-                            resolvedTflsjText = uiState.resolvedTflsjText,
-                            autoTranslateStepBible = uiState.autoTranslateStepBible,
-                            translatedTbesgKey = uiState.translatedTbesgKey,
-                            translatedTbesgGloss = uiState.translatedTbesgGloss,
-                            translatedTbesgEntry = uiState.translatedTbesgEntry,
-                            translatedTbesgProvenance = uiState.translatedTbesgProvenance,
-                            translatedTbesgFailed = uiState.translatedTbesgFailed,
-                            translatedTflsjKey = uiState.translatedTflsjKey,
-                            translatedTflsjText = uiState.translatedTflsjText,
-                            translatedTflsjProvenance = uiState.translatedTflsjProvenance,
-                            translatedTflsjFailed = uiState.translatedTflsjFailed,
-                            onToggleAutoTranslate = { viewModel.toggleAutoTranslateStepBible() },
                             openStrongsStatus = uiState.openStrongsStatus,
                             resolvedOpenStrongsKey = uiState.resolvedOpenStrongsKey,
                             resolvedOpenStrongsEntry = uiState.resolvedOpenStrongsEntry,
-                            translatedOpenStrongsText = uiState.translatedOpenStrongsText,
-                            translatedOpenStrongsProvenance = uiState.translatedOpenStrongsProvenance,
-                            translatedOpenStrongsDoneKey = uiState.translatedOpenStrongsDoneKey,
                             onRetryOpenStrongs = { viewModel.syncOpenStrongsInBackground() },
                             onClose = { viewModel.clearSelectedWord() },
                             onJumpToRef = { viewModel.jumpFromRefString(it) },
                             onJumpToPassage = { b, c, v -> viewModel.jumpToBookVerse(b, c, v) },
                             onOpenGrammarRule = { viewModel.openGrammarRule(it) },
-                            onOpenCourseModule = { viewModel.openGrammarCourseModule(it) },
-                            onOpenLemmaInBook = { bId, lemma -> viewModel.openLemmaInBookSearch(bId, lemma) },
-                            onSaveManualTranslation = { src, eId, ver, orig, corr ->
-                                viewModel.saveManualTranslationCorrection(src, eId, ver, orig, corr)
-                            },
                             modifier = Modifier
                                 .width(400.dp)
                                 .fillMaxHeight()
@@ -366,61 +344,29 @@ private fun SeptuagintaAppShell(
                 word = uiState.selectedWord,
                 verseRefDisplay = uiState.selectedVerseRef,
                 activeBookName = activeBookName,
-                catalogMap = catalogMap,
                 wordMorphDetail = uiState.activeWordMorphDetail,
                 wordSyntaxDetail = uiState.activeWordSyntaxDetail,
                 recommendedRules = uiState.activeWordRecommendedRules,
                 lemmaConcordance = uiState.activeWordLemmaConcordance,
                 wordConcordance = uiState.activeWordConcordance,
                 loadingConcordance = uiState.loadingConcordance,
-                resolvedTflsjKey = uiState.resolvedTflsjKey,
-                resolvedTflsjText = uiState.resolvedTflsjText,
-                autoTranslateStepBible = uiState.autoTranslateStepBible,
-                translatedTbesgKey = uiState.translatedTbesgKey,
-                translatedTbesgGloss = uiState.translatedTbesgGloss,
-                translatedTbesgEntry = uiState.translatedTbesgEntry,
-                translatedTbesgProvenance = uiState.translatedTbesgProvenance,
-                translatedTbesgFailed = uiState.translatedTbesgFailed,
-                translatedTflsjKey = uiState.translatedTflsjKey,
-                translatedTflsjText = uiState.translatedTflsjText,
-                translatedTflsjProvenance = uiState.translatedTflsjProvenance,
-                translatedTflsjFailed = uiState.translatedTflsjFailed,
-                onToggleAutoTranslate = { viewModel.toggleAutoTranslateStepBible() },
                 openStrongsStatus = uiState.openStrongsStatus,
                 resolvedOpenStrongsKey = uiState.resolvedOpenStrongsKey,
                 resolvedOpenStrongsEntry = uiState.resolvedOpenStrongsEntry,
-                translatedOpenStrongsText = uiState.translatedOpenStrongsText,
-                translatedOpenStrongsProvenance = uiState.translatedOpenStrongsProvenance,
-                translatedOpenStrongsDoneKey = uiState.translatedOpenStrongsDoneKey,
                 onRetryOpenStrongs = { viewModel.syncOpenStrongsInBackground() },
                 onClose = { viewModel.dismissInspectorSheet() },
                 onJumpToRef = { viewModel.jumpFromRefString(it) },
                 onJumpToPassage = { b, c, v -> viewModel.jumpToBookVerse(b, c, v) },
-                onOpenGrammarRule = { viewModel.openGrammarRule(it) },
-                onOpenCourseModule = { viewModel.openGrammarCourseModule(it) },
-                onOpenLemmaInBook = { bId, lemma -> viewModel.openLemmaInBookSearch(bId, lemma) },
-                onSaveManualTranslation = { src, eId, ver, orig, corr ->
-                    viewModel.saveManualTranslationCorrection(src, eId, ver, orig, corr)
-                }
+                onOpenGrammarRule = { viewModel.openGrammarRule(it) }
             )
         }
 
         if (uiState.showGrammarSheet) {
             GrammarLibrarySheet(
                 rules = uiState.grammarRules,
-                courseModules = uiState.courseModules,
                 initialTab = uiState.grammarSheetTab,
                 initialRuleId = uiState.selectedGrammarRuleId,
-                initialModuleNumber = uiState.selectedCourseModule,
-                qaReport = uiState.translationQaReport,
-                translationRecords = uiState.translationRecords,
-                onGetRevisions = { src, eId -> viewModel.getTranslationRevisions(src, eId) },
-                onSaveManualCorrection = { src, eId, ver, orig, corr ->
-                    viewModel.saveManualTranslationCorrection(src, eId, ver, orig, corr)
-                },
-                onRestoreRevision = { viewModel.restoreTranslationRevision(it) },
-                onRefreshQa = { viewModel.refreshTranslationQa() },
-                onJumpToPassage = { b, c, v -> viewModel.jumpToBookVerse(b, c, v) },
+                onJumpToPassage = { b, c, v, otEd -> viewModel.jumpToBookVerse(b, c, v, otEd) },
                 onDismiss = { viewModel.dismissGrammarLibrary() }
             )
         }

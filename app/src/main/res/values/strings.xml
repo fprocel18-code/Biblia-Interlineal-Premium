@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Septuaginta LXX</string>
-    <string name="app_subtitle">CCAT/CATSS lxxmorph (39 libros AT) · STEPBible TAGNT (27 NT) · TBESG y TFLSJ · Numeración TVTMS</string>
+    <string name="app_subtitle">AT Hebreo y Septuaginta LXX (39 libros) · NT Griego (27 libros) · Diccionario Strong en español · Análisis gramatical integrado</string>
     <string name="nav_home">Inicio</string>
     <string name="nav_interlinear">Interlineal</string>
     <string name="nav_manuscript">Manuscrito</string>
