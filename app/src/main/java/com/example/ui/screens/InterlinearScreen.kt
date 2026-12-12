@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.example.R
 import com.example.data.BibleBookMeta
+import com.example.data.BibleVerseTranslation
 import com.example.data.BookCorpus
 import com.example.data.GrammarRuleEntry
 import com.example.data.NtTextFilterMode
@@ -109,6 +110,9 @@ fun InterlinearScreen(
     autoTranslateStepBible: Boolean,
     verseSyntaxReport: VerseSyntaxReport?,
     grammarRules: List<GrammarRuleEntry> = emptyList(),
+    activeVerseTranslations: List<BibleVerseTranslation> = emptyList(),
+    loadingTranslations: Boolean = false,
+    batch1VerseTranslations: Map<String, List<BibleVerseTranslation>> = emptyMap(),
     onSelectBook: (String) -> Unit,
     onSelectWord: (WordData, String) -> Unit,
     onModeChange: (InterlinearMode) -> Unit,
@@ -129,6 +133,7 @@ fun InterlinearScreen(
     var testamentFilter by remember { mutableStateOf(TestamentFilter.ALL) }
     val expandedNotes = remember { mutableStateMapOf(1 to true) }
     var showVerseSyntaxHelper by remember { mutableStateOf(true) }
+    var showBibleTranslations by remember { mutableStateOf(true) }
     var showBookDialog by remember { mutableStateOf(false) }
     var showChapterDialog by remember { mutableStateOf(false) }
     var showVerseDialog by remember { mutableStateOf(false) }
@@ -704,6 +709,15 @@ fun InterlinearScreen(
                                 )
                             }
 
+                            val batchTranslations = batch1VerseTranslations[verse.verseSpanish.toString()].orEmpty()
+                            BibleTranslationsComparisonSection(
+                                verseRefLabel = "Génesis 1:${verse.verseSpanish}",
+                                translations = batchTranslations,
+                                loading = batchTranslations.isEmpty(),
+                                expanded = showBibleTranslations,
+                                onToggleExpanded = { showBibleTranslations = !showBibleTranslations }
+                            )
+
                             val batchSyntaxReport = remember(verse.words) {
                                 GreekSyntaxAnalyzer.analyzeVerseSyntax(verse.words)
                             }
@@ -932,6 +946,14 @@ fun InterlinearScreen(
                                 }
                             }
 
+                            BibleTranslationsComparisonSection(
+                                verseRefLabel = verseDisplayRef,
+                                translations = activeVerseTranslations,
+                                loading = loadingTranslations,
+                                expanded = showBibleTranslations,
+                                onToggleExpanded = { showBibleTranslations = !showBibleTranslations }
+                            )
+
                             val corpusWordsById = remember(corpusWords) { corpusWords.associateBy { it.id } }
                             if (verseSyntaxReport != null) {
                                 VerseConstructionAnalyzerPanel(
@@ -964,6 +986,167 @@ fun InterlinearScreen(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BibleTranslationsComparisonSection(
+    verseRefLabel: String,
+    translations: List<BibleVerseTranslation>,
+    loading: Boolean,
+    expanded: Boolean,
+    onToggleExpanded: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceVariant, ControlShape)
+            .border(1.dp, MaterialTheme.colorScheme.outline, ControlShape)
+            .padding(10.dp)
+            .testTag("bible_translations_section")
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 44.dp)
+                .clickable(onClick = onToggleExpanded)
+                .testTag("toggle_bible_translations"),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_menu_book),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(16.dp)
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Comparación en versiones bíblicas (${translations.size.takeIf { it > 0 } ?: 5})",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    if (verseRefLabel.isNotBlank()) {
+                        Text(
+                            text = verseRefLabel,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+            Icon(
+                painter = painterResource(if (expanded) R.drawable.ic_expand_less else R.drawable.ic_expand_more),
+                contentDescription = if (expanded) "Ocultar traducciones bíblicas" else "Mostrar traducciones bíblicas",
+                modifier = Modifier.size(18.dp)
+            )
+        }
+
+        if (expanded) {
+            Column(
+                modifier = Modifier.padding(top = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                if (loading && translations.isEmpty()) {
+                    Text(
+                        text = "Cargando traducciones de las versiones bíblicas…",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(vertical = 4.dp)
+                    )
+                } else if (translations.isEmpty()) {
+                    Text(
+                        text = "No hay versiones bíblicas disponibles para este pasaje.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(vertical = 4.dp)
+                    )
+                } else {
+                    translations.forEach { item ->
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(MaterialTheme.colorScheme.surface, ControlShape)
+                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, ControlShape)
+                                .padding(10.dp)
+                                .testTag("bible_translation_${item.version.id}"),
+                            verticalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(
+                                    modifier = Modifier.weight(1f),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .background(MaterialTheme.colorScheme.primaryContainer, ControlShape)
+                                            .border(0.8.dp, MaterialTheme.colorScheme.primary, ControlShape)
+                                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                                    ) {
+                                        Text(
+                                            text = item.version.abbreviation,
+                                            fontFamily = JetBrainsMonoFamily,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                                        )
+                                    }
+                                    Text(
+                                        text = item.version.title,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                                if (!item.verseRangeNote.isNullOrBlank()) {
+                                    Box(
+                                        modifier = Modifier
+                                            .background(MaterialTheme.colorScheme.secondaryContainer, ControlShape)
+                                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                                    ) {
+                                        Text(
+                                            text = item.verseRangeNote,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                                        )
+                                    }
+                                }
+                            }
+
+                            if (!item.text.isNullOrBlank()) {
+                                Text(
+                                    text = item.text,
+                                    style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 21.sp),
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            } else {
+                                Text(
+                                    text = "Sin texto equivalente para este versículo en esta versión.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontStyle = FontStyle.Italic,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                     }
                 }

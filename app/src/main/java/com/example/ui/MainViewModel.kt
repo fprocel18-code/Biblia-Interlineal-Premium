@@ -7,6 +7,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.data.AppTab
 import com.example.data.BatchData
 import com.example.data.BibleBookMeta
+import com.example.data.BibleTranslationsRepository
+import com.example.data.BibleVerseTranslation
 import com.example.data.BookCorpus
 import com.example.data.CompactVerse
 import com.example.data.CorpusRepository
@@ -127,7 +129,11 @@ data class MainUiState(
     // Quick Note Draft from Interlinear & Lemma Search Jump
     val draftNoteBookId: String? = null,
     val draftNoteVerseRef: String? = null,
-    val pendingBookSearchQuery: String? = null
+    val pendingBookSearchQuery: String? = null,
+    // Spanish Bible Translations Comparison
+    val loadingTranslations: Boolean = false,
+    val activeVerseTranslations: List<BibleVerseTranslation> = emptyList(),
+    val batch1VerseTranslations: Map<String, List<BibleVerseTranslation>> = emptyMap()
 )
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
@@ -136,6 +142,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val translator = StepBibleTranslator(application.applicationContext)
     private val grammarRepo = GreekGrammarRepository(application.applicationContext)
     private val translationStore = GrammarTranslationStore(application.applicationContext)
+    private val translationsRepository = BibleTranslationsRepository(application.applicationContext)
     val studyNotesRepository = StudyNotesRepository(application.applicationContext)
 
     private val _uiState = MutableStateFlow(MainUiState())
@@ -147,6 +154,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private var lemmaLoadJob: Job? = null
     private var samplesLoadJob: Job? = null
     private var concordanceJob: Job? = null
+    private var translationsJob: Job? = null
     private var cachedBookOccurrences: Pair<String, Map<String, BookLemmaOccurrence>>? = null
     @Volatile
     private var cachedMaculaBook: Pair<String, Map<String, List<MaculaWordAnnotation>>>? = null
@@ -215,6 +223,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     resolveOpenStrongs(it)
                     resolveWordConcordance(it)
                 }
+                loadBatch1Translations()
             } catch (e: Exception) {
                 _uiState.update {
                     it.copy(corpusError = e.message ?: "Error al cargar los índices del corpus.")
@@ -432,6 +441,45 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     .filter { it.glossNeedsTranslation }
                     .map { it.glossEs }
                 translateSearchGlosses(glossesToTranslate)
+            }
+            loadActiveVerseTranslations(book.id, chObj.c, vsObj.v)
+        }
+    }
+
+    private fun loadBatch1Translations() {
+        viewModelScope.launch {
+            val map = runCatching {
+                translationsRepository.getChapterVersesTranslations(
+                    bookId = "lxx_gen",
+                    chapterKey = "1",
+                    verseKeys = listOf("1", "2", "3", "4", "5")
+                )
+            }.getOrDefault(emptyMap())
+            if (map.isNotEmpty()) {
+                _uiState.update { it.copy(batch1VerseTranslations = map) }
+            }
+        }
+    }
+
+    private fun loadActiveVerseTranslations(bookId: String, chapterKey: String, verseKey: String) {
+        translationsJob?.cancel()
+        translationsJob = viewModelScope.launch {
+            _uiState.update { it.copy(loadingTranslations = true) }
+            val list = runCatching {
+                translationsRepository.getVerseTranslations(bookId, chapterKey, verseKey)
+            }.getOrDefault(emptyList())
+            _uiState.update { state ->
+                if (state.activeBookId == bookId &&
+                    state.activeChapterKey == chapterKey &&
+                    state.activeVerseKey == verseKey
+                ) {
+                    state.copy(
+                        activeVerseTranslations = list,
+                        loadingTranslations = false
+                    )
+                } else {
+                    state
+                }
             }
         }
     }

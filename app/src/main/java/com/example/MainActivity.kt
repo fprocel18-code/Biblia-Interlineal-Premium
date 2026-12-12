@@ -257,6 +257,9 @@ private fun SeptuagintaAppShell(
                                     autoTranslateStepBible = uiState.autoTranslateStepBible,
                                     verseSyntaxReport = uiState.activeVerseSyntaxReport,
                                     grammarRules = uiState.grammarRules,
+                                    activeVerseTranslations = uiState.activeVerseTranslations,
+                                    loadingTranslations = uiState.loadingTranslations,
+                                    batch1VerseTranslations = uiState.batch1VerseTranslations,
                                     onSelectBook = { viewModel.selectBook(it) },
                                     onSelectWord = { word, ref ->
                                         viewModel.selectWord(word, ref, openSheet = !isExpanded)
