@@ -1032,7 +1032,7 @@ private fun BibleTranslationsComparisonSection(
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Comparación en versiones bíblicas (${translations.size.takeIf { it > 0 } ?: 5})",
+                        text = "Comparación en versiones bíblicas (${translations.size.takeIf { it > 0 } ?: 7})",
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface

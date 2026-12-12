@@ -12,13 +12,21 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.BufferedReader
+import java.io.InputStream
 import java.io.InputStreamReader
+
+enum class BibleAssetFormat {
+    USFM_SPAN,
+    TNM_2019,
+    TNM_1987
+}
 
 data class BibleVersionMeta(
     val id: String,
     val abbreviation: String,
     val title: String,
-    val assetPath: String
+    val assetPath: String,
+    val format: BibleAssetFormat = BibleAssetFormat.USFM_SPAN
 )
 
 data class BibleVerseTranslation(
@@ -27,45 +35,14 @@ data class BibleVerseTranslation(
     val verseRangeNote: String? = null
 )
 
-private data class ParsedVerseSpan(
+internal data class ParsedVerseSpan(
     val text: String,
     val rangeNote: String?
 )
 
 class BibleTranslationsRepository(private val context: Context) {
 
-    val versions: List<BibleVersionMeta> = listOf(
-        BibleVersionMeta(
-            id = "RVR1960",
-            abbreviation = "RVR1960",
-            title = "Biblia Reina Valera 1960",
-            assetPath = "data/RVR1960_vid_149.json"
-        ),
-        BibleVersionMeta(
-            id = "NVI",
-            abbreviation = "NVI",
-            title = "Nueva Versión Internacional",
-            assetPath = "data/NVI_vid_1637.json"
-        ),
-        BibleVersionMeta(
-            id = "RVA2015",
-            abbreviation = "RVA2015",
-            title = "Reina Valera Actualizada",
-            assetPath = "data/RVA2015_vid_1782.json"
-        ),
-        BibleVersionMeta(
-            id = "DHHS94",
-            abbreviation = "DHHS94",
-            title = "Dios Habla Hoy Estándar",
-            assetPath = "data/DHHS94_vid_1846.json"
-        ),
-        BibleVersionMeta(
-            id = "TLA",
-            abbreviation = "TLA",
-            title = "Traducción en Lenguaje Actual",
-            assetPath = "data/TLA_vid_176.json"
-        )
-    )
+    val versions: List<BibleVersionMeta> = DEFAULT_VERSIONS
 
     // Cache by USFM book code (e.g. "GEN") -> versionId -> chapterKey -> verseKey -> ParsedVerseSpan
     private val bookTranslationsCache =
@@ -132,7 +109,7 @@ class BibleTranslationsRepository(private val context: Context) {
                 coroutineScope {
                     versions.map { version ->
                         async {
-                            version.id to streamExtractBook(version.assetPath, usfmBook)
+                            version.id to streamExtractBook(version, usfmBook)
                         }
                     }.awaitAll().toMap()
                 }
@@ -146,11 +123,84 @@ class BibleTranslationsRepository(private val context: Context) {
     }
 
     private fun streamExtractBook(
-        assetPath: String,
+        version: BibleVersionMeta,
         targetUsfm: String
     ): Map<String, Map<String, ParsedVerseSpan>> {
-        val chaptersOut = HashMap<String, Map<String, ParsedVerseSpan>>()
-        context.assets.open(assetPath).use { stream ->
+        return context.assets.open(version.assetPath).use { stream ->
+            streamExtractBookFromStream(stream, version.format, targetUsfm)
+        }
+    }
+
+    private fun normalizeVerseKey(verseKey: String): String? {
+        if (verseKey == "Título") return null
+        if (verseKey.all { it.isDigit() }) return null
+        // For rare sub-verse markers like "4b", map only single letter a/b if <=1 letter?
+        // Note: LXX-only additions (e.g. 1 Kings 12:24a..z) should NOT alias to verse 24.
+        return null
+    }
+
+    companion object {
+        private val MULTI_SPACE_REGEX = Regex("\\s+")
+        private val LEADING_NUMBER_REGEX = Regex("^(\\d+)\\s+(.*)$", RegexOption.DOT_MATCHES_ALL)
+
+        val DEFAULT_VERSIONS: List<BibleVersionMeta> = listOf(
+            BibleVersionMeta(
+                id = "TNM2019",
+                abbreviation = "TNM 2019",
+                title = "Traducción del Nuevo Mundo (2019)",
+                assetPath = "data/TNM 2019.json",
+                format = BibleAssetFormat.TNM_2019
+            ),
+            BibleVersionMeta(
+                id = "TNM1987",
+                abbreviation = "TNM 1987",
+                title = "Traducción del Nuevo Mundo (1987)",
+                assetPath = "data/TNM 1987.json",
+                format = BibleAssetFormat.TNM_1987
+            ),
+            BibleVersionMeta(
+                id = "RVR1960",
+                abbreviation = "RVR1960",
+                title = "Biblia Reina Valera 1960",
+                assetPath = "data/RVR1960_vid_149.json",
+                format = BibleAssetFormat.USFM_SPAN
+            ),
+            BibleVersionMeta(
+                id = "NVI",
+                abbreviation = "NVI",
+                title = "Nueva Versión Internacional",
+                assetPath = "data/NVI_vid_1637.json",
+                format = BibleAssetFormat.USFM_SPAN
+            ),
+            BibleVersionMeta(
+                id = "RVA2015",
+                abbreviation = "RVA2015",
+                title = "Reina Valera Actualizada",
+                assetPath = "data/RVA2015_vid_1782.json",
+                format = BibleAssetFormat.USFM_SPAN
+            ),
+            BibleVersionMeta(
+                id = "DHHS94",
+                abbreviation = "DHHS94",
+                title = "Dios Habla Hoy Estándar",
+                assetPath = "data/DHHS94_vid_1846.json",
+                format = BibleAssetFormat.USFM_SPAN
+            ),
+            BibleVersionMeta(
+                id = "TLA",
+                abbreviation = "TLA",
+                title = "Traducción en Lenguaje Actual",
+                assetPath = "data/TLA_vid_176.json",
+                format = BibleAssetFormat.USFM_SPAN
+            )
+        )
+
+        internal fun streamExtractBookFromStream(
+            stream: InputStream,
+            format: BibleAssetFormat,
+            targetUsfm: String
+        ): Map<String, Map<String, ParsedVerseSpan>> {
+            val chaptersOut = HashMap<String, MutableMap<String, ParsedVerseSpan>>()
             JsonReader(BufferedReader(InputStreamReader(stream, Charsets.UTF_8), 16384)).use { reader ->
                 reader.beginObject()
                 while (reader.hasNext()) {
@@ -158,7 +208,7 @@ class BibleTranslationsRepository(private val context: Context) {
                     if (key == "books") {
                         reader.beginArray()
                         while (reader.hasNext()) {
-                            val found = readBookIfMatches(reader, targetUsfm, chaptersOut)
+                            val found = readBookIfMatchesStatic(reader, format, targetUsfm, chaptersOut)
                             if (found) {
                                 // Drain remaining array entries quickly without parsing
                                 while (reader.hasNext()) {
@@ -174,171 +224,388 @@ class BibleTranslationsRepository(private val context: Context) {
                 }
                 reader.endObject()
             }
+            return chaptersOut
         }
-        return chaptersOut
-    }
 
-    private fun readBookIfMatches(
-        reader: JsonReader,
-        targetUsfm: String,
-        chaptersOut: MutableMap<String, Map<String, ParsedVerseSpan>>
-    ): Boolean {
-        var matched = false
-        reader.beginObject()
-        while (reader.hasNext()) {
-            val field = reader.nextName()
-            when {
-                field == "usfm" -> {
-                    val usfm = if (reader.peek() == JsonToken.STRING) reader.nextString() else {
-                        reader.skipValue()
-                        ""
-                    }
-                    matched = usfm.equals(targetUsfm, ignoreCase = true)
-                }
-                field == "chapters" && matched -> {
-                    reader.beginArray()
-                    while (reader.hasNext()) {
-                        readChapter(reader, chaptersOut)
-                    }
-                    reader.endArray()
-                }
-                else -> reader.skipValue()
-            }
-        }
-        reader.endObject()
-        return matched
-    }
-
-    private fun readChapter(
-        reader: JsonReader,
-        chaptersOut: MutableMap<String, Map<String, ParsedVerseSpan>>
-    ) {
-        var chapterKey = ""
-        val verseMap = HashMap<String, ParsedVerseSpan>()
-        reader.beginObject()
-        while (reader.hasNext()) {
-            val field = reader.nextName()
-            when (field) {
-                "usfm" -> {
-                    val chUsfm = if (reader.peek() == JsonToken.STRING) reader.nextString() else {
-                        reader.skipValue()
-                        ""
-                    }
-                    chapterKey = chUsfm.substringAfter('.', "")
-                }
-                "items" -> {
-                    var seenFirstVerse = false
-                    reader.beginArray()
-                    while (reader.hasNext()) {
-                        readChapterItem(reader, seenFirstVerse, verseMap)?.let { isVerse ->
-                            if (isVerse) seenFirstVerse = true
-                        }
-                    }
-                    reader.endArray()
-                }
-                else -> reader.skipValue()
-            }
-        }
-        reader.endObject()
-        if (chapterKey.isNotEmpty() && verseMap.isNotEmpty()) {
-            chaptersOut[chapterKey] = verseMap
-        }
-    }
-
-    /**
-     * Returns true if the item was a "verse" item, false/null otherwise.
-     */
-    private fun readChapterItem(
-        reader: JsonReader,
-        seenFirstVerse: Boolean,
-        verseMap: MutableMap<String, ParsedVerseSpan>
-    ): Boolean? {
-        var itemType = ""
-        val verseNumbers = ArrayList<Int>(2)
-        val lines = ArrayList<String>(4)
-
-        reader.beginObject()
-        while (reader.hasNext()) {
-            when (reader.nextName()) {
-                "type" -> {
-                    itemType = if (reader.peek() == JsonToken.STRING) reader.nextString() else {
-                        reader.skipValue()
-                        ""
-                    }
-                }
-                "verse_numbers" -> {
-                    reader.beginArray()
-                    while (reader.hasNext()) {
-                        if (reader.peek() == JsonToken.NUMBER) {
-                            verseNumbers.add(reader.nextInt())
-                        } else {
+        private fun readBookIfMatchesStatic(
+            reader: JsonReader,
+            format: BibleAssetFormat,
+            targetUsfm: String,
+            chaptersOut: MutableMap<String, MutableMap<String, ParsedVerseSpan>>
+        ): Boolean {
+            var matched = false
+            reader.beginObject()
+            while (reader.hasNext()) {
+                val field = reader.nextName()
+                when {
+                    field == "usfm" -> {
+                        val usfm = if (reader.peek() == JsonToken.STRING) reader.nextString() else {
                             reader.skipValue()
+                            ""
                         }
+                        matched = usfm.equals(targetUsfm, ignoreCase = true)
                     }
-                    reader.endArray()
-                }
-                "lines" -> {
-                    reader.beginArray()
-                    while (reader.hasNext()) {
-                        if (reader.peek() == JsonToken.STRING) {
-                            val line = reader.nextString().trim()
-                            if (line.isNotEmpty()) lines.add(line)
-                        } else {
+                    field == "name" -> {
+                        val bookName = if (reader.peek() == JsonToken.STRING) reader.nextString() else {
                             reader.skipValue()
+                            ""
+                        }
+                        val mappedUsfm = BOOK_NAME_TO_USFM[bookName.trim().lowercase()]
+                        matched = mappedUsfm != null && mappedUsfm.equals(targetUsfm, ignoreCase = true)
+                    }
+                    field == "chapters" && matched -> {
+                        when (format) {
+                            BibleAssetFormat.USFM_SPAN -> {
+                                reader.beginArray()
+                                while (reader.hasNext()) {
+                                    readChapterStatic(reader, chaptersOut)
+                                }
+                                reader.endArray()
+                            }
+                            BibleAssetFormat.TNM_2019,
+                            BibleAssetFormat.TNM_1987 -> {
+                                readTnmChapters(reader, format, chaptersOut)
+                            }
                         }
                     }
-                    reader.endArray()
+                    else -> reader.skipValue()
                 }
-                else -> reader.skipValue()
             }
-        }
-        reader.endObject()
-
-        if (lines.isEmpty()) return itemType == "verse"
-        val joined = lines.joinToString(" ").replace(MULTI_SPACE_REGEX, " ").trim()
-        if (joined.isEmpty()) return itemType == "verse"
-
-        if (itemType == "label" && !seenFirstVerse) {
-            val prev = verseMap["Título"]
-            val combined = if (prev == null) joined else "${prev.text} $joined"
-            verseMap["Título"] = ParsedVerseSpan(text = combined, rangeNote = null)
-            return false
+            reader.endObject()
+            return matched
         }
 
-        if (itemType == "verse" && verseNumbers.isNotEmpty()) {
-            val rangeNote = if (verseNumbers.size > 1) {
-                "vv. ${verseNumbers.first()}–${verseNumbers.last()}"
-            } else {
-                null
+        private fun readTnmChapters(
+            reader: JsonReader,
+            format: BibleAssetFormat,
+            chaptersOut: MutableMap<String, MutableMap<String, ParsedVerseSpan>>
+        ) {
+            reader.beginArray()
+            while (reader.hasNext()) {
+                var jsonChapterNum = 0
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    when (reader.nextName()) {
+                        "chapter" -> {
+                            jsonChapterNum = when (reader.peek()) {
+                                JsonToken.NUMBER -> reader.nextInt()
+                                JsonToken.STRING -> reader.nextString().toIntOrNull() ?: 0
+                                else -> {
+                                    reader.skipValue()
+                                    0
+                                }
+                            }
+                        }
+                        "verses" -> {
+                            readTnmVerses(reader, format, jsonChapterNum, chaptersOut)
+                        }
+                        else -> reader.skipValue()
+                    }
+                }
+                reader.endObject()
             }
-            for (vNum in verseNumbers) {
-                val key = vNum.toString()
-                val existing = verseMap[key]
-                verseMap[key] = if (existing == null) {
-                    ParsedVerseSpan(text = joined, rangeNote = rangeNote)
+            reader.endArray()
+        }
+
+        private fun readTnmVerses(
+            reader: JsonReader,
+            format: BibleAssetFormat,
+            jsonChapterNum: Int,
+            chaptersOut: MutableMap<String, MutableMap<String, ParsedVerseSpan>>
+        ) {
+            var activeChapterNum = if (jsonChapterNum > 0) jsonChapterNum else 1
+            var activeVerseMap: MutableMap<String, ParsedVerseSpan>? = null
+            var skipActiveChapter = false
+
+            reader.beginArray()
+            while (reader.hasNext()) {
+                var verseNum = 0
+                var rawText = ""
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    when (reader.nextName()) {
+                        "verse" -> {
+                            verseNum = when (reader.peek()) {
+                                JsonToken.NUMBER -> reader.nextInt()
+                                JsonToken.STRING -> reader.nextString().toIntOrNull() ?: 0
+                                else -> {
+                                    reader.skipValue()
+                                    0
+                                }
+                            }
+                        }
+                        "text" -> {
+                            rawText = if (reader.peek() == JsonToken.STRING) reader.nextString() else {
+                                reader.skipValue()
+                                ""
+                            }
+                        }
+                        else -> reader.skipValue()
+                    }
+                }
+                reader.endObject()
+
+                if (verseNum <= 0) continue
+                var cleanedText = rawText.replace(MULTI_SPACE_REGEX, " ").trim()
+                if (cleanedText.isEmpty()) continue
+
+                if (format == BibleAssetFormat.TNM_1987) {
+                    if (verseNum == 1) {
+                        val match = LEADING_NUMBER_REGEX.matchEntire(cleanedText)
+                        val chapterFromText = match?.groupValues?.get(1)?.toIntOrNull()
+                        if (chapterFromText != null && chapterFromText > 0) {
+                            activeChapterNum = chapterFromText
+                            cleanedText = match.groupValues[2].trim()
+                        }
+                        val chKey = activeChapterNum.toString()
+                        if (chaptersOut.containsKey(chKey)) {
+                            skipActiveChapter = true
+                            activeVerseMap = null
+                        } else {
+                            skipActiveChapter = false
+                            activeVerseMap = chaptersOut.getOrPut(chKey) { HashMap() }
+                        }
+                    } else {
+                        val match = LEADING_NUMBER_REGEX.matchEntire(cleanedText)
+                        if (match != null && match.groupValues[1].toIntOrNull() == verseNum) {
+                            cleanedText = match.groupValues[2].trim()
+                        }
+                        if (activeVerseMap == null && !skipActiveChapter) {
+                            val chKey = activeChapterNum.toString()
+                            if (chaptersOut.containsKey(chKey)) {
+                                skipActiveChapter = true
+                            } else {
+                                activeVerseMap = chaptersOut.getOrPut(chKey) { HashMap() }
+                            }
+                        }
+                    }
+                    if (skipActiveChapter || cleanedText.isEmpty()) continue
+                    val vKey = verseNum.toString()
+                    val map = activeVerseMap ?: continue
+                    val existing = map[vKey]
+                    map[vKey] = if (existing == null) {
+                        ParsedVerseSpan(text = cleanedText, rangeNote = null)
+                    } else {
+                        ParsedVerseSpan(text = "${existing.text} $cleanedText", rangeNote = existing.rangeNote)
+                    }
                 } else {
-                    ParsedVerseSpan(
-                        text = "${existing.text} $joined",
-                        rangeNote = existing.rangeNote ?: rangeNote
-                    )
+                    // TNM_2019
+                    if (jsonChapterNum <= 0) continue
+                    if (verseNum == 1) {
+                        val match = LEADING_NUMBER_REGEX.matchEntire(cleanedText)
+                        if (match != null && match.groupValues[1].toIntOrNull() == jsonChapterNum) {
+                            cleanedText = match.groupValues[2].trim()
+                        }
+                    } else if (cleanedText.startsWith("$jsonChapterNum $verseNum ")) {
+                        cleanedText = cleanedText.removePrefix("$jsonChapterNum $verseNum ").trim()
+                    }
+                    if (cleanedText.isEmpty()) continue
+                    val map = activeVerseMap ?: chaptersOut.getOrPut(jsonChapterNum.toString()) { HashMap() }.also {
+                        activeVerseMap = it
+                    }
+                    val vKey = verseNum.toString()
+                    val existing = map[vKey]
+                    map[vKey] = if (existing == null) {
+                        ParsedVerseSpan(text = cleanedText, rangeNote = null)
+                    } else {
+                        ParsedVerseSpan(text = "${existing.text} $cleanedText", rangeNote = existing.rangeNote)
+                    }
                 }
             }
-            return true
+            reader.endArray()
         }
 
-        return itemType == "verse"
-    }
+        private fun readChapterStatic(
+            reader: JsonReader,
+            chaptersOut: MutableMap<String, MutableMap<String, ParsedVerseSpan>>
+        ) {
+            var chapterKey = ""
+            val verseMap = HashMap<String, ParsedVerseSpan>()
+            reader.beginObject()
+            while (reader.hasNext()) {
+                val field = reader.nextName()
+                when (field) {
+                    "usfm" -> {
+                        val chUsfm = if (reader.peek() == JsonToken.STRING) reader.nextString() else {
+                            reader.skipValue()
+                            ""
+                        }
+                        chapterKey = chUsfm.substringAfter('.', "")
+                    }
+                    "items" -> {
+                        var seenFirstVerse = false
+                        reader.beginArray()
+                        while (reader.hasNext()) {
+                            readChapterItemStatic(reader, seenFirstVerse, verseMap)?.let { isVerse ->
+                                if (isVerse) seenFirstVerse = true
+                            }
+                        }
+                        reader.endArray()
+                    }
+                    else -> reader.skipValue()
+                }
+            }
+            reader.endObject()
+            if (chapterKey.isNotEmpty() && verseMap.isNotEmpty()) {
+                chaptersOut[chapterKey] = verseMap
+            }
+        }
 
-    private fun normalizeVerseKey(verseKey: String): String? {
-        if (verseKey == "Título") return null
-        if (verseKey.all { it.isDigit() }) return null
-        // For rare sub-verse markers like "4b", map only single letter a/b if <=1 letter?
-        // Note: LXX-only additions (e.g. 1 Kings 12:24a..z) should NOT alias to verse 24.
-        return null
-    }
+        /**
+         * Returns true if the item was a "verse" item, false/null otherwise.
+         */
+        private fun readChapterItemStatic(
+            reader: JsonReader,
+            seenFirstVerse: Boolean,
+            verseMap: MutableMap<String, ParsedVerseSpan>
+        ): Boolean? {
+            var itemType = ""
+            val verseNumbers = ArrayList<Int>(2)
+            val lines = ArrayList<String>(4)
 
-    companion object {
-        private val MULTI_SPACE_REGEX = Regex("\\s+")
+            reader.beginObject()
+            while (reader.hasNext()) {
+                when (reader.nextName()) {
+                    "type" -> {
+                        itemType = if (reader.peek() == JsonToken.STRING) reader.nextString() else {
+                            reader.skipValue()
+                            ""
+                        }
+                    }
+                    "verse_numbers" -> {
+                        reader.beginArray()
+                        while (reader.hasNext()) {
+                            if (reader.peek() == JsonToken.NUMBER) {
+                                verseNumbers.add(reader.nextInt())
+                            } else {
+                                reader.skipValue()
+                            }
+                        }
+                        reader.endArray()
+                    }
+                    "lines" -> {
+                        reader.beginArray()
+                        while (reader.hasNext()) {
+                            if (reader.peek() == JsonToken.STRING) {
+                                val line = reader.nextString().trim()
+                                if (line.isNotEmpty()) lines.add(line)
+                            } else {
+                                reader.skipValue()
+                            }
+                        }
+                        reader.endArray()
+                    }
+                    else -> reader.skipValue()
+                }
+            }
+            reader.endObject()
+
+            if (lines.isEmpty()) return itemType == "verse"
+            val joined = lines.joinToString(" ").replace(MULTI_SPACE_REGEX, " ").trim()
+            if (joined.isEmpty()) return itemType == "verse"
+
+            if (itemType == "label" && !seenFirstVerse) {
+                val prev = verseMap["Título"]
+                val combined = if (prev == null) joined else "${prev.text} $joined"
+                verseMap["Título"] = ParsedVerseSpan(text = combined, rangeNote = null)
+                return false
+            }
+
+            if (itemType == "verse" && verseNumbers.isNotEmpty()) {
+                val rangeNote = if (verseNumbers.size > 1) {
+                    "vv. ${verseNumbers.first()}–${verseNumbers.last()}"
+                } else {
+                    null
+                }
+                for (vNum in verseNumbers) {
+                    val key = vNum.toString()
+                    val existing = verseMap[key]
+                    verseMap[key] = if (existing == null) {
+                        ParsedVerseSpan(text = joined, rangeNote = rangeNote)
+                    } else {
+                        ParsedVerseSpan(
+                            text = "${existing.text} $joined",
+                            rangeNote = existing.rangeNote ?: rangeNote
+                        )
+                    }
+                }
+                return true
+            }
+
+            return itemType == "verse"
+        }
+
+        val BOOK_NAME_TO_USFM: Map<String, String> = mapOf(
+            "génesis" to "GEN",
+            "éxodo" to "EXO",
+            "levítico" to "LEV",
+            "números" to "NUM",
+            "deuteronomio" to "DEU",
+            "josué" to "JOS",
+            "jueces" to "JDG",
+            "rut" to "RUT",
+            "1 samuel" to "1SA",
+            "2 samuel" to "2SA",
+            "1 reyes" to "1KI",
+            "2 reyes" to "2KI",
+            "1 crónicas" to "1CH",
+            "2 crónicas" to "2CH",
+            "esdras" to "EZR",
+            "nehemías" to "NEH",
+            "ester" to "EST",
+            "job" to "JOB",
+            "salmos" to "PSA",
+            "proverbios" to "PRO",
+            "eclesiastés" to "ECC",
+            "cantares" to "SNG",
+            "cantar de los cantares" to "SNG",
+            "el cantar de los cantares" to "SNG",
+            "isaías" to "ISA",
+            "jeremías" to "JER",
+            "lamentaciones" to "LAM",
+            "ezequiel" to "EZK",
+            "daniel" to "DAN",
+            "oseas" to "HOS",
+            "joel" to "JOL",
+            "amós" to "AMO",
+            "abdías" to "OBA",
+            "jonás" to "JON",
+            "miqueas" to "MIC",
+            "nahúm" to "NAM",
+            "habacuc" to "HAB",
+            "sofonías" to "ZEP",
+            "ageo" to "HAG",
+            "zacarías" to "ZEC",
+            "malaquías" to "MAL",
+            "mateo" to "MAT",
+            "marcos" to "MRK",
+            "lucas" to "LUK",
+            "juan" to "JHN",
+            "hechos" to "ACT",
+            "romanos" to "ROM",
+            "1 corintios" to "1CO",
+            "2 corintios" to "2CO",
+            "gálatas" to "GAL",
+            "efesios" to "EPH",
+            "filipenses" to "PHP",
+            "colosenses" to "COL",
+            "1 tesalonicenses" to "1TH",
+            "2 tesalonicenses" to "2TH",
+            "1 timoteo" to "1TI",
+            "2 timoteo" to "2TI",
+            "tito" to "TIT",
+            "filemón" to "PHM",
+            "hebreos" to "HEB",
+            "santiago" to "JAS",
+            "1 pedro" to "1PE",
+            "2 pedro" to "2PE",
+            "1 juan" to "1JN",
+            "2 juan" to "2JN",
+            "3 juan" to "3JN",
+            "judas" to "JUD",
+            "apocalipsis" to "REV",
+            "revelación" to "REV"
+        )
 
         val BOOK_ID_TO_USFM: Map<String, String> = mapOf(
             "lxx_gen" to "GEN",
