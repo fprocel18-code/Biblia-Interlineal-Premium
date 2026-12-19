@@ -112,6 +112,7 @@ fun InterlinearScreen(
     grammarRules: List<GrammarRuleEntry> = emptyList(),
     activeVerseTranslations: List<BibleVerseTranslation> = emptyList(),
     loadingTranslations: Boolean = false,
+    batch1TranslationsLoading: Boolean = false,
     batch1VerseTranslations: Map<String, List<BibleVerseTranslation>> = emptyMap(),
     onSelectBook: (String) -> Unit,
     onSelectWord: (WordData, String) -> Unit,
@@ -533,7 +534,7 @@ fun InterlinearScreen(
                         }
 
                         if (activeBookMeta != null) {
-                            val nf = remember { NumberFormat.getIntegerInstance(Locale("es", "ES")) }
+                            val nf = remember { NumberFormat.getIntegerInstance(Locale.forLanguageTag("es-ES")) }
                             Text(
                                 text = "${activeBookMeta.nameEs} (${activeBookMeta.nameGreek}): ${activeBookMeta.chaptersCount} caps. · ${activeBookMeta.versesCount} vers. · ${nf.format(activeBookMeta.wordsCount)} palabras",
                                 style = MaterialTheme.typography.bodySmall,
@@ -615,7 +616,7 @@ fun InterlinearScreen(
         // Mode 1: Batch 1 (Gn 1:1-5)
         if (mode == InterlinearMode.BATCH1) {
             if (batchVerses.isEmpty()) {
-                item(key = "batch1_loading") {
+                item(key = "batch1_loading", contentType = "loading") {
                     ScholarCard {
                         Text(
                             text = "Cargando Tanda 1 (Gn 1:1–5)…",
@@ -625,7 +626,7 @@ fun InterlinearScreen(
                     }
                 }
             } else {
-                items(batchVerses, key = { it.verseGreek }) { verse ->
+                items(batchVerses, key = { it.verseGreek }, contentType = { "batch_verse" }) { verse ->
                     val notesOpen = expandedNotes[verse.verseGreek] == true
                     ScholarCard {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -713,7 +714,7 @@ fun InterlinearScreen(
                             BibleTranslationsComparisonSection(
                                 verseRefLabel = "Génesis 1:${verse.verseSpanish}",
                                 translations = batchTranslations,
-                                loading = batchTranslations.isEmpty(),
+                                loading = batch1TranslationsLoading && batchTranslations.isEmpty(),
                                 expanded = showBibleTranslations,
                                 onToggleExpanded = { showBibleTranslations = !showBibleTranslations }
                             )
@@ -1653,7 +1654,7 @@ private fun FastNumberPickerDialog(
                     .fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                items(rows.size, key = { "picker_row_$it" }) { rowIdx ->
+                items(rows.size, key = { "picker_row_$it" }, contentType = { "picker_row" }) { rowIdx ->
                     val rowItems = rows[rowIdx]
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -1766,14 +1767,22 @@ private fun WordInterlinearTile(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(3.dp)
             ) {
-                CompositionLocalProvider(
-                    LocalLayoutDirection provides if (isHebrewWord) LayoutDirection.Rtl else LayoutDirection.Ltr
-                ) {
+                if (isHebrewWord) {
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                        Text(
+                            text = word.greekForm,
+                            fontFamily = NotoSerifHebrewFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 22.sp,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                } else {
                     Text(
                         text = word.greekForm,
-                        fontFamily = if (isHebrewWord) NotoSerifHebrewFamily else GentiumPlusFamily,
+                        fontFamily = GentiumPlusFamily,
                         fontWeight = FontWeight.Bold,
-                        fontSize = if (isHebrewWord) 22.sp else 20.sp,
+                        fontSize = 20.sp,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
@@ -1813,8 +1822,18 @@ private fun WordInterlinearTile(
                 )
             }
             if (showGloss) {
+                val glossKey = if (word.glossNeedsTranslation && autoTranslateStepBible) {
+                    translatedGlossMap[word.glossEs.trim()]
+                } else null
+                val glossText = remember(word.id, word.glossEs, word.glossNeedsTranslation, autoTranslateStepBible, glossKey) {
+                    if (!autoTranslateStepBible || !word.glossNeedsTranslation || glossKey.isNullOrBlank()) {
+                        word.glossEs
+                    } else {
+                        glossKey.substringBefore('/').trim().ifEmpty { glossKey }
+                    }
+                }
                 Text(
-                    text = resolveWordTileGloss(word, translatedGlossMap, autoTranslateStepBible),
+                    text = glossText,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurface

@@ -1,6 +1,7 @@
 package com.example.ui
 
 import android.app.Application
+import android.content.ComponentCallbacks2
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -132,11 +133,17 @@ data class MainUiState(
     val pendingBookSearchQuery: String? = null,
     // Spanish Bible Translations Comparison
     val loadingTranslations: Boolean = false,
+    val batch1TranslationsLoading: Boolean = false,
     val activeVerseTranslations: List<BibleVerseTranslation> = emptyList(),
     val batch1VerseTranslations: Map<String, List<BibleVerseTranslation>> = emptyMap()
 )
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
+    private companion object {
+        val GENESIS_REF_REGEX = Regex("Gn\\s+(\\d+):(\\d+)")
+        val REF_PARSE_REGEX = Regex("(Prolog|\\d+):([0-9]+[a-z]?)(?:\\s*\\(|$)")
+    }
+
     private val repository = CorpusRepository(application.applicationContext)
     private val openStrongsRepo = OpenStrongsRepository(application.applicationContext)
     private val translator = StepBibleTranslator(application.applicationContext)
@@ -153,13 +160,70 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private var verseBuildJob: Job? = null
     private var lemmaLoadJob: Job? = null
     private var samplesLoadJob: Job? = null
+    private var wordAnalysisJob: Job? = null
+    private var tegmcJob: Job? = null
+    private var openStrongsJob: Job? = null
     private var concordanceJob: Job? = null
     private var translationsJob: Job? = null
+    private var batch1TranslationsJob: Job? = null
+    @Volatile
+    private var batch1TranslationsLoaded: Boolean = false
+    @Volatile
     private var cachedBookOccurrences: Pair<String, Map<String, BookLemmaOccurrence>>? = null
     @Volatile
     private var cachedMaculaBook: Pair<String, Map<String, List<MaculaWordAnnotation>>>? = null
     @Volatile
     private var activeMaculaVerseMap: Map<String, MaculaWordAnnotation> = emptyMap()
+    @Volatile
+    private var lemmaByStrongs: Map<String, LemmaConcordanceEntry> = emptyMap()
+    @Volatile
+    private var lemmaByExact: Map<String, LemmaConcordanceEntry> = emptyMap()
+    @Volatile
+    private var lemmaByStripped: Map<String, LemmaConcordanceEntry> = emptyMap()
+    private var indexedLemmaSource: List<LemmaConcordanceEntry>? = null
+
+    @Suppress("DEPRECATION")
+    fun onTrimMemory(level: Int) {
+        repository.trimMemory(level)
+        translationsRepository.trimMemory(level)
+        openStrongsRepo.trimMemory(level)
+        grammarRepo.trimMemory(level)
+        translator.trimMemory(level)
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW ||
+            level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND
+        ) {
+            cachedBookOccurrences = null
+            cachedMaculaBook = null
+        }
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL ||
+            level >= ComponentCallbacks2.TRIM_MEMORY_MODERATE
+        ) {
+            indexedLemmaSource = null
+            lemmaByStrongs = emptyMap()
+            lemmaByExact = emptyMap()
+            lemmaByStripped = emptyMap()
+        }
+    }
+
+    private fun buildLemmaLookupMaps(index: List<LemmaConcordanceEntry>) {
+        if (indexedLemmaSource === index && lemmaByExact.isNotEmpty()) return
+        val byStrongs = HashMap<String, LemmaConcordanceEntry>(index.size)
+        val byExact = HashMap<String, LemmaConcordanceEntry>(index.size)
+        val byStripped = HashMap<String, LemmaConcordanceEntry>(index.size)
+        for (entry in index) {
+            if (entry.s.isNotBlank()) {
+                val key = entry.s.uppercase()
+                if (!byStrongs.containsKey(key)) byStrongs[key] = entry
+            }
+            if (!byExact.containsKey(entry.l)) byExact[entry.l] = entry
+            val stripped = CcatParser.stripGreekDiacritics(entry.l)
+            if (!byStripped.containsKey(stripped)) byStripped[stripped] = entry
+        }
+        lemmaByStrongs = byStrongs
+        lemmaByExact = byExact
+        lemmaByStripped = byStripped
+        indexedLemmaSource = index
+    }
 
     init {
         loadInitialDataStaged()
@@ -223,7 +287,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     resolveOpenStrongs(it)
                     resolveWordConcordance(it)
                 }
-                loadBatch1Translations()
+                if (_uiState.value.activeTab == AppTab.INTERLINEAR) {
+                    ensureBatch1TranslationsLoaded()
+                }
             } catch (e: Exception) {
                 _uiState.update {
                     it.copy(corpusError = e.message ?: "Error al cargar los índices del corpus.")
@@ -245,6 +311,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         lemmaLoadJob = viewModelScope.launch {
             if (_uiState.value.lemmaIndex == null) {
                 runCatching { repository.loadLemmaIndex() }.onSuccess { idx ->
+                    withContext(Dispatchers.Default) { buildLemmaLookupMaps(idx) }
                     _uiState.update { it.copy(lemmaIndex = idx) }
                 }
             }
@@ -264,7 +331,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 val random20 = repository.loadInitialRandom20()
                 withContext(Dispatchers.Default) {
                     random20.map { s ->
-                        val m = Regex("Gn\\s+(\\d+):(\\d+)").find(s.refGreek)
+                        val m = GENESIS_REF_REGEX.find(s.refGreek)
                         SampleMeta(
                             bookId = "lxx_gen",
                             chapterKey = m?.groupValues?.getOrNull(1) ?: "1",
@@ -365,6 +432,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setOtEdition(edition: OtTextEdition) {
         val prev = _uiState.value.otTextEdition
+        if (prev == edition) return
         val shouldSwitchOutOfBatch = edition == OtTextEdition.HEBREW
         _uiState.update {
             it.copy(
@@ -446,8 +514,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private fun ensureBatch1TranslationsLoaded() {
+        if (batch1TranslationsLoaded || batch1TranslationsJob?.isActive == true) return
+        loadBatch1Translations()
+    }
+
     private fun loadBatch1Translations() {
-        viewModelScope.launch {
+        batch1TranslationsJob?.cancel()
+        batch1TranslationsJob = viewModelScope.launch {
+            _uiState.update { it.copy(batch1TranslationsLoading = true) }
             val map = runCatching {
                 translationsRepository.getChapterVersesTranslations(
                     bookId = "lxx_gen",
@@ -455,8 +530,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     verseKeys = listOf("1", "2", "3", "4", "5")
                 )
             }.getOrDefault(emptyMap())
-            if (map.isNotEmpty()) {
-                _uiState.update { it.copy(batch1VerseTranslations = map) }
+            batch1TranslationsLoaded = true
+            _uiState.update {
+                it.copy(
+                    batch1VerseTranslations = if (map.isNotEmpty()) map else it.batch1VerseTranslations,
+                    batch1TranslationsLoading = false
+                )
             }
         }
     }
@@ -489,7 +568,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setActiveTab(tab: AppTab) {
         _uiState.update { it.copy(activeTab = tab) }
         when (tab) {
-            AppTab.INTERLINEAR -> ensureActiveBookLoaded()
+            AppTab.INTERLINEAR -> {
+                ensureActiveBookLoaded()
+                if (_uiState.value.interlinearMode == InterlinearMode.BATCH1) {
+                    ensureBatch1TranslationsLoaded()
+                }
+            }
             AppTab.SEARCH -> ensureSearchIndexLoaded()
             else -> {}
         }
@@ -499,6 +583,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(interlinearMode = mode) }
         if (mode == InterlinearMode.CORPUS) {
             ensureActiveBookLoaded()
+        } else {
+            ensureBatch1TranslationsLoaded()
         }
     }
 
@@ -626,10 +712,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
             rebuildCurrentCorpusWords()
         }
+        if (targetMode == InterlinearMode.BATCH1) {
+            ensureBatch1TranslationsLoaded()
+        }
     }
 
     fun jumpFromRefString(refString: String) {
-        val match = Regex("(Prolog|\\d+):([0-9]+[a-z]?)(?:\\s*\\(|$)").find(refString) ?: return
+        val match = REF_PARSE_REGEX.find(refString) ?: return
         val chapterKey = match.groupValues[1]
         val verseKey = match.groupValues[2]
         val prefix = refString.substringBefore(match.value).trim().lowercase()
@@ -642,7 +731,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             prefix == "rom" || prefix == "ro" -> "nt_rom"
             prefix == "mt" -> "nt_mat"
             prefix == "hch" -> "nt_act"
-            prefix == "ap" -> "nt_rev"
+            prefix == "ap" || prefix == "rev" || prefix.startsWith("revelaci") -> "nt_rev"
             prefix == "sal" -> "lxx_ps"
             else -> _uiState.value.catalog.firstOrNull {
                 it.nameEs.lowercase() == prefix || it.nameEs.lowercase().startsWith(prefix)
@@ -671,34 +760,55 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun selectWord(word: WordData, verseRef: String, openSheet: Boolean = true) {
-        val sameWord = _uiState.value.selectedWord?.id == word.id
         val stateNow = _uiState.value
+        val sameWord = stateNow.selectedWord?.id == word.id
         val verseWords = stateNow.activeCorpusWords.ifEmpty {
             stateNow.batch1?.verses?.firstOrNull { v ->
                 v.words.any { it.id == word.id }
             }?.words ?: emptyList()
         }
         val macula = activeMaculaVerseMap[word.id]
-        val initialMorphDetail = GreekSyntaxAnalyzer.buildWordMorphDetail(word, tegmc = null)
-        val syntaxDetail = GreekSyntaxAnalyzer.buildWordSyntaxDetail(word, verseWords, macula)
-        val recIds = grammarRepo.recommendRulesForWord(word, verseWords)
-        val rulesById = stateNow.grammarRules.associateBy { it.id }
-        val recRules = recIds.mapNotNull { rulesById[it] }
-        val lemmaHit = findLemmaConcordance(word, stateNow.lemmaIndex)
+        val lemmaIndexSnap = stateNow.lemmaIndex
+        val rulesFallback = stateNow.grammarRules
 
         _uiState.update {
             it.copy(
                 selectedWord = word,
                 selectedVerseRef = verseRef,
                 showInspectorSheet = openSheet,
-                activeWordMorphDetail = initialMorphDetail,
-                activeWordSyntaxDetail = syntaxDetail,
-                activeWordRecommendedRules = recRules,
-                activeWordLemmaConcordance = lemmaHit,
+                activeWordMorphDetail = if (sameWord) it.activeWordMorphDetail else null,
+                activeWordSyntaxDetail = if (sameWord) it.activeWordSyntaxDetail else null,
+                activeWordRecommendedRules = if (sameWord) it.activeWordRecommendedRules else emptyList(),
+                activeWordLemmaConcordance = if (sameWord) it.activeWordLemmaConcordance else null,
                 activeWordConcordance = if (sameWord) it.activeWordConcordance else null,
                 loadingConcordance = !sameWord || it.activeWordConcordance == null,
                 translatedOpenStrongsDoneKey = if (sameWord) it.translatedOpenStrongsDoneKey else null
             )
+        }
+
+        wordAnalysisJob?.cancel()
+        wordAnalysisJob = viewModelScope.launch(Dispatchers.Default) {
+            val initialMorphDetail = GreekSyntaxAnalyzer.buildWordMorphDetail(word, tegmc = null)
+            val syntaxDetail = GreekSyntaxAnalyzer.buildWordSyntaxDetail(word, verseWords, macula)
+            val recIds = grammarRepo.recommendRulesForWord(word, verseWords)
+            val cachedById = grammarRepo.getCachedRulesById()
+            val recRules = if (cachedById.isNotEmpty()) {
+                recIds.mapNotNull { cachedById[it] }
+            } else {
+                val fallbackMap = rulesFallback.associateBy { it.id }
+                recIds.mapNotNull { fallbackMap[it] }
+            }
+            val lemmaHit = findLemmaConcordance(word, lemmaIndexSnap)
+            _uiState.update { current ->
+                if (current.selectedWord?.id == word.id) {
+                    current.copy(
+                        activeWordMorphDetail = current.activeWordMorphDetail ?: initialMorphDetail,
+                        activeWordSyntaxDetail = syntaxDetail,
+                        activeWordRecommendedRules = recRules,
+                        activeWordLemmaConcordance = lemmaHit ?: current.activeWordLemmaConcordance
+                    )
+                } else current
+            }
         }
         resolveTegmcAndLemmaConcordance(word)
         resolveOpenStrongs(word)
@@ -731,21 +841,27 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         index: List<LemmaConcordanceEntry>?
     ): LemmaConcordanceEntry? {
         if (index.isNullOrEmpty()) return null
+        if (indexedLemmaSource !== index || lemmaByExact.isEmpty()) {
+            buildLemmaLookupMaps(index)
+        }
         val cleanStrong = word.strongsId.takeIf { it.isNotBlank() && it != "sin dato" }
         if (cleanStrong != null) {
-            index.firstOrNull { it.s.equals(cleanStrong, ignoreCase = true) }?.let { return it }
+            lemmaByStrongs[cleanStrong.uppercase()]?.let { return it }
         }
+        lemmaByExact[word.lemma]?.let { return it }
         val stripped = CcatParser.stripGreekDiacritics(word.lemma)
-        return index.firstOrNull { it.l == word.lemma }
-            ?: index.firstOrNull { CcatParser.stripGreekDiacritics(it.l) == stripped }
+        return lemmaByStripped[stripped]
     }
 
     private fun resolveTegmcAndLemmaConcordance(word: WordData) {
         val targetWordId = word.id
-        viewModelScope.launch {
+        tegmcJob?.cancel()
+        tegmcJob = viewModelScope.launch {
             val isHebrew = word.corpusSource == "HEB"
             val tegmc = if (isHebrew) null else grammarRepo.lookupTegmc(word.morphCode)
-            var morphDetail = GreekSyntaxAnalyzer.buildWordMorphDetail(word, tegmc)
+            var morphDetail = withContext(Dispatchers.Default) {
+                GreekSyntaxAnalyzer.buildWordMorphDetail(word, tegmc)
+            }
             if (tegmc != null && tegmc.d.isNotBlank() && _uiState.value.autoTranslateStepBible) {
                 val rec = translator.translateSourcedEntry(
                     store = translationStore,
@@ -762,10 +878,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             if (lemmaIndex == null && lemmaLoadJob?.isActive != true) {
                 lemmaIndex = runCatching { repository.loadLemmaIndex() }.getOrNull()
                 if (lemmaIndex != null) {
+                    withContext(Dispatchers.Default) { buildLemmaLookupMaps(lemmaIndex) }
                     _uiState.update { it.copy(lemmaIndex = lemmaIndex) }
                 }
             }
-            val lemmaHit = findLemmaConcordance(word, lemmaIndex)
+            val lemmaHit = withContext(Dispatchers.Default) {
+                findLemmaConcordance(word, lemmaIndex)
+            }
             _uiState.update { state ->
                 if (state.selectedWord?.id == targetWordId) {
                     state.copy(
@@ -862,7 +981,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val targetWordId = word.id
         val strongId = word.strongsId
         val isHebrew = word.corpusSource == "HEB"
-        viewModelScope.launch {
+        openStrongsJob?.cancel()
+        openStrongsJob = viewModelScope.launch {
             if (!_uiState.value.openStrongsStatus.isReady) {
                 openStrongsRepo.ensureLoaded().onSuccess { status ->
                     _uiState.update { it.copy(openStrongsStatus = status) }

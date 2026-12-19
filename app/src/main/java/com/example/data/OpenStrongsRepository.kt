@@ -1,5 +1,6 @@
 package com.example.data
 
+import android.content.ComponentCallbacks2
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
@@ -65,8 +66,25 @@ class OpenStrongsRepository(context: Context) {
 
     private val appContext = context.applicationContext
     private val dbHelper = StrongsDbHelper(appContext)
-    private val entryCache = LruCache<String, StrongDictionaryEntry>(512)
+    private val entryCache = LruCache<String, StrongDictionaryEntry>(256)
+    private val searchCache = LruCache<String, List<StrongDictionaryEntry>>(32)
     private val syncMutex = Mutex()
+
+    @Suppress("DEPRECATION")
+    fun trimMemory(level: Int) {
+        when {
+            level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL ||
+                level >= ComponentCallbacks2.TRIM_MEMORY_MODERATE -> {
+                synchronized(entryCache) { entryCache.evictAll() }
+                synchronized(searchCache) { searchCache.evictAll() }
+            }
+            level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW ||
+                level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND -> {
+                synchronized(entryCache) { entryCache.trimToSize(64) }
+                synchronized(searchCache) { searchCache.evictAll() }
+            }
+        }
+    }
 
     fun getStatus(): OpenStrongsStatus {
         val (gr, heb) = dbHelper.getCounts()
@@ -107,6 +125,7 @@ class OpenStrongsRepository(context: Context) {
                     error("No se pudieron indexar los diccionarios Strong integrados.")
                 }
                 synchronized(entryCache) { entryCache.evictAll() }
+                synchronized(searchCache) { searchCache.evictAll() }
                 OpenStrongsStatus(
                     isReady = true,
                     isDownloading = false,
@@ -167,12 +186,16 @@ class OpenStrongsRepository(context: Context) {
         withContext(Dispatchers.IO) {
             val q = query.trim()
             if (q.length < 2) return@withContext emptyList()
-            val exactCandidates = if (Regex("^[GHgh]?\\d+[A-Za-z]?$").matches(q)) {
+            val cacheKey = "${q.lowercase()}|$limit"
+            synchronized(searchCache) { searchCache.get(cacheKey) }?.let { return@withContext it }
+            val exactCandidates = if (EXACT_CANDIDATE_REGEX.matches(q)) {
                 buildLookupCandidates(q)
             } else {
                 emptyList()
             }
-            dbHelper.search(q, exactCandidates, limit)
+            val result = dbHelper.search(q, exactCandidates, limit)
+            synchronized(searchCache) { searchCache.put(cacheKey, result) }
+            result
         }
 
     private fun indexBundledDictionaryAsset(assetPath: String, testament: String) {
@@ -199,7 +222,7 @@ class OpenStrongsRepository(context: Context) {
 
     private fun buildLookupCandidates(raw: String): List<String> {
         val upper = raw.trim().uppercase()
-        val m = Regex("^([GH])?0*(\\d+)([A-Z])?$").find(upper) ?: return listOf(upper)
+        val m = CANDIDATE_PARSE_REGEX.find(upper) ?: return listOf(upper)
         val prefix = m.groupValues[1]
         val num = m.groupValues[2].toIntOrNull() ?: return listOf(upper)
         val suffix = m.groupValues[3]
@@ -219,6 +242,11 @@ class OpenStrongsRepository(context: Context) {
 
     private class StrongsDbHelper(context: Context) :
         SQLiteOpenHelper(context, "openscriptures_strongs.db", null, DATABASE_VERSION) {
+
+        override fun onConfigure(db: SQLiteDatabase) {
+            super.onConfigure(db)
+            db.enableWriteAheadLogging()
+        }
 
         override fun onCreate(db: SQLiteDatabase) {
             db.execSQL(
@@ -266,12 +294,12 @@ class OpenStrongsRepository(context: Context) {
             if (entries.isEmpty()) return
             val db = writableDatabase
             db.beginTransaction()
+            val stmt = db.compileStatement(
+                "INSERT OR REPLACE INTO strongs " +
+                    "(code, testament, lemma, translit, pronunciation, part_of_speech, derivation, strongs_def, kjv_def) " +
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+            )
             try {
-                val stmt = db.compileStatement(
-                    "INSERT OR REPLACE INTO strongs " +
-                        "(code, testament, lemma, translit, pronunciation, part_of_speech, derivation, strongs_def, kjv_def) " +
-                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
-                )
                 for (e in entries) {
                     stmt.clearBindings()
                     stmt.bindString(1, e.code)
@@ -287,6 +315,7 @@ class OpenStrongsRepository(context: Context) {
                 }
                 db.setTransactionSuccessful()
             } finally {
+                stmt.close()
                 db.endTransaction()
             }
         }
@@ -392,8 +421,13 @@ class OpenStrongsRepository(context: Context) {
         private const val GREEK_ASSET_PATH = "data/diccionario_griego_strong.json"
         private const val HEBREW_ASSET_PATH = "data/diccionario_hebreo_strong.json"
 
+        private val EXACT_CANDIDATE_REGEX = Regex("^[GHgh]?\\d+[A-Za-z]?$")
+        private val CANDIDATE_PARSE_REGEX = Regex("^([GH])?0*(\\d+)([A-Z])?$")
+        private val NORMALIZE_CODE_REGEX = Regex("^([GHgh])?0*(\\d+)([A-Za-z])?$")
+        private val MULTI_SPACE_REGEX = Regex("\\s+")
+
         fun normalizeCode(raw: String, defaultPrefix: String = "G"): String? {
-            val m = Regex("^([GHgh])?0*(\\d+)([A-Za-z])?$").find(raw.trim()) ?: return null
+            val m = NORMALIZE_CODE_REGEX.find(raw.trim()) ?: return null
             val prefix = m.groupValues[1].uppercase().ifEmpty { defaultPrefix }
             val num = m.groupValues[2].toIntOrNull() ?: return null
             val suffix = m.groupValues[3].uppercase()
@@ -475,7 +509,7 @@ class OpenStrongsRepository(context: Context) {
         }
 
         private fun cleanField(text: String): String {
-            return text.replace(Regex("\\s+"), " ").trim()
+            return MULTI_SPACE_REGEX.replace(text, " ").trim()
         }
 
         private fun JsonReader.nextStringOrEmpty(): String {

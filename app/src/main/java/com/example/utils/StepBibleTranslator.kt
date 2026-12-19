@@ -1,5 +1,6 @@
 package com.example.utils
 
+import android.content.ComponentCallbacks2
 import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
@@ -23,9 +24,23 @@ import java.security.MessageDigest
 class StepBibleTranslator(context: Context) {
 
     private val appContext = context.applicationContext
-    private val ramCache = LruCache<String, String>(600)
+    private val ramCache = LruCache<String, String>(300)
     private val cacheDb = TranslationCacheDb(appContext)
-    private val requestSemaphore = Semaphore(4)
+    private val requestSemaphore = Semaphore(3)
+
+    @Suppress("DEPRECATION")
+    fun trimMemory(level: Int) {
+        when {
+            level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL ||
+                level >= ComponentCallbacks2.TRIM_MEMORY_MODERATE -> {
+                synchronized(ramCache) { ramCache.evictAll() }
+            }
+            level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW ||
+                level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND -> {
+                synchronized(ramCache) { ramCache.trimToSize(100) }
+            }
+        }
+    }
 
     suspend fun translateEnToEs(raw: String): String? = withContext(Dispatchers.IO) {
         val trimmed = raw.trim()
@@ -225,6 +240,11 @@ class StepBibleTranslator(context: Context) {
 
     private class TranslationCacheDb(context: Context) :
         SQLiteOpenHelper(context, "stepbible_es_cache.db", null, 1) {
+
+        override fun onConfigure(db: SQLiteDatabase) {
+            super.onConfigure(db)
+            db.enableWriteAheadLogging()
+        }
 
         override fun onCreate(db: SQLiteDatabase) {
             db.execSQL(

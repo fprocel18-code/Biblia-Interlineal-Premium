@@ -427,7 +427,7 @@ fun WordDetailContent(
                         }
                         resolvedOpenStrongsKey == word.id && resolvedOpenStrongsEntry != null -> {
                             val entry = resolvedOpenStrongsEntry
-                            val spanishBody = entry.toFormattedSpanishText()
+                            val spanishBody = remember(entry.code) { entry.toFormattedSpanishText() }
                             Text(
                                 text = "Definición Strong oficial (español · sin conexión)",
                                 style = MaterialTheme.typography.labelSmall,
@@ -540,11 +540,13 @@ fun WordDetailContent(
                                 }
                             }
 
-                            val booksForFilter = activeReport.bookCounts.filter { (meta, _) ->
-                                when (concTestamentFilter) {
-                                    "OT" -> meta.testament != "NT"
-                                    "NT" -> meta.testament == "NT"
-                                    else -> true
+                            val booksForFilter = remember(activeReport, concTestamentFilter) {
+                                activeReport.bookCounts.filter { (meta, _) ->
+                                    when (concTestamentFilter) {
+                                        "OT" -> meta.testament != "NT"
+                                        "NT" -> meta.testament == "NT"
+                                        else -> true
+                                    }
                                 }
                             }
 
@@ -631,17 +633,19 @@ fun WordDetailContent(
                                 }
                             }
 
-                            val filteredRefs = activeReport.references.filter { ref ->
-                                val passTestament = when (concTestamentFilter) {
-                                    "OT" -> ref.testament != "NT"
-                                    "NT" -> ref.testament == "NT"
-                                    else -> true
+                            val filteredRefs = remember(activeReport, concTestamentFilter, concSelectedBookId) {
+                                activeReport.references.filter { ref ->
+                                    val passTestament = when (concTestamentFilter) {
+                                        "OT" -> ref.testament != "NT"
+                                        "NT" -> ref.testament == "NT"
+                                        else -> true
+                                    }
+                                    val passBook = concSelectedBookId == null || ref.bookId == concSelectedBookId
+                                    passTestament && passBook
                                 }
-                                val passBook = concSelectedBookId == null || ref.bookId == concSelectedBookId
-                                passTestament && passBook
                             }
 
-                            val previewRefs = filteredRefs.take(24)
+                            val previewRefs = remember(filteredRefs) { filteredRefs.take(24) }
                             if (previewRefs.isNotEmpty()) {
                                 Text(
                                     text = "Citas bíblicas (${filteredRefs.size}): toca cualquiera para abrir el versículo",
@@ -1328,7 +1332,8 @@ private fun FullConcordanceDialog(
                 ) {
                     items(
                         items = filteredRefs,
-                        key = { "${it.bookId}:${it.chapterKey}:${it.verseKey}" }
+                        key = { "${it.bookId}:${it.chapterKey}:${it.verseKey}" },
+                        contentType = { "concordance_ref" }
                     ) { ref ->
                         Row(
                             modifier = Modifier

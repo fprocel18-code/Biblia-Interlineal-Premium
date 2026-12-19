@@ -185,6 +185,11 @@ class GrammarTranslationStore(context: Context) {
     private class GrammarTranslationDbHelper(context: Context) :
         SQLiteOpenHelper(context, "grammar_translations.db", null, 1) {
 
+        override fun onConfigure(db: SQLiteDatabase) {
+            super.onConfigure(db)
+            db.enableWriteAheadLogging()
+        }
+
         override fun onCreate(db: SQLiteDatabase) {
             db.execSQL(
                 "CREATE TABLE IF NOT EXISTS grammar_translations (" +

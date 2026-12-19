@@ -17,9 +17,21 @@ data class HebrewMorphParsed(
 object HebrewMorphParser {
 
     private val DIACRITIC_HEB_REGEX = Regex("[\\u0591-\\u05C7]")
+    private val HEB_NOUN_MORPH_REGEX = Regex("^N-[mfc][spd][cd]?(?:\\s*\\|.*)?$")
+    private val HEB_ADJ_MORPH_REGEX = Regex("^Adj-[mfc][spd][cd]?(?:\\s*\\|.*)?$")
+    private val HEB_PGN_SUFFIX_REGEX = Regex("^([123])?([mfc])([spd])(.*)$")
 
     fun stripHebrewMarks(input: String): String {
         if (input.isEmpty()) return ""
+        var hasMarks = false
+        for (i in input.indices) {
+            val ch = input[i]
+            if (ch in '\u0591'..'\u05C7') {
+                hasMarks = true
+                break
+            }
+        }
+        if (!hasMarks) return input.trim()
         return DIACRITIC_HEB_REGEX.replace(Normalizer.normalize(input, Normalizer.Form.NFC), "").trim()
     }
 
@@ -39,9 +51,9 @@ object HebrewMorphParser {
                 )) ||
             (m.startsWith("N-") && (
                 m.startsWith("N-proper") ||
-                    Regex("^N-[mfc][spd][cd]?(?:\\s*\\|.*)?$").matches(m)
+                    HEB_NOUN_MORPH_REGEX.matches(m)
                 )) ||
-            Regex("^Adj-[mfc][spd][cd]?(?:\\s*\\|.*)?$").matches(m) ||
+            HEB_ADJ_MORPH_REGEX.matches(m) ||
             (m.contains("|") && !m.contains("M/P"))
     }
 
@@ -274,7 +286,7 @@ object HebrewMorphParser {
 
     private fun decodePgnOrSuffix(raw: String): String {
         val clean = raw.replace(", Pn", " (nun enérgica)").trim()
-        val m = Regex("^([123])?([mfc])([spd])(.*)$").find(clean) ?: return clean
+        val m = HEB_PGN_SUFFIX_REGEX.find(clean) ?: return clean
         val person = when (m.groupValues[1]) {
             "1" -> "1.ª persona "
             "2" -> "2.ª persona "
@@ -468,19 +480,42 @@ object HebrewMorphParser {
             )
         }
         val roleTags = LinkedHashMap<String, String>(words.size)
-        val verbs = words.filter { it.morphCode.startsWith("V-") }
-        val wayyiqtols = verbs.filter { "-CsI-" in it.morphCode }
-        val qatals = verbs.filter { "-P-" in it.morphCode }
-        val yiqtols = verbs.filter { "-I-" in it.morphCode }
-        val weqatals = verbs.filter { "-CjP-" in it.morphCode }
-        val constructs = words.filter { parse(it.morphCode).state?.contains("constructo") == true }
-        val dirObjMarkers = words.filter { it.morphCode.startsWith("DirObjM") }
-        val insepPreps = words.filter { it.morphCode.startsWith("Prep-") || it.morphCode.startsWith("Cj-w") || it.morphCode == "Art" }
-        val suffixWords = words.filter { !parse(it.morphCode).suffixPronoun.isNullOrBlank() }
-
+        val parsedByWordId = HashMap<String, HebrewMorphParsed>(words.size * 2)
+        val verbs = ArrayList<WordData>()
+        val wayyiqtols = ArrayList<WordData>()
+        val qatals = ArrayList<WordData>()
+        val yiqtols = ArrayList<WordData>()
+        val weqatals = ArrayList<WordData>()
+        val constructs = ArrayList<WordData>()
+        val dirObjMarkers = ArrayList<WordData>()
+        val insepPreps = ArrayList<WordData>()
+        val suffixWords = ArrayList<WordData>()
         val wordMap = ArrayList<VerseWordRoleItem>(words.size)
+
+        var prevWord: WordData? = null
+        var firstAbsoluteNoun: WordData? = null
         for (w in words) {
-            val tag = conciseHebrewRoleTag(w, words)
+            val m = w.morphCode
+            val parsed = parse(m)
+            parsedByWordId[w.id] = parsed
+
+            if (m.startsWith("V-")) {
+                verbs.add(w)
+                if ("-CsI-" in m) wayyiqtols.add(w)
+                if ("-P-" in m) qatals.add(w)
+                if ("-I-" in m) yiqtols.add(w)
+                if ("-CjP-" in m) weqatals.add(w)
+            }
+            if (parsed.state?.contains("constructo") == true) {
+                constructs.add(w)
+            } else if (firstAbsoluteNoun == null && m.startsWith("N-")) {
+                firstAbsoluteNoun = w
+            }
+            if (m.startsWith("DirObjM")) dirObjMarkers.add(w)
+            if (m.startsWith("Prep-") || m.startsWith("Cj-w") || m == "Art") insepPreps.add(w)
+            if (!parsed.suffixPronoun.isNullOrBlank()) suffixWords.add(w)
+
+            val tag = conciseHebrewRoleTag(w, parsed, prevWord)
             roleTags[w.id] = tag
             wordMap.add(
                 VerseWordRoleItem(
@@ -491,11 +526,12 @@ object HebrewMorphParser {
                     isHebrew = true
                 )
             )
+            prevWord = w
         }
 
         val sentenceSkeleton = buildString {
             val firstVerb = verbs.firstOrNull()
-            val firstNoun = words.firstOrNull { it.morphCode.startsWith("N-") && parse(it.morphCode).state != "estado constructo («de…»)" }
+            val firstNoun = firstAbsoluteNoun
             if (firstVerb != null) {
                 val pattern = if (firstVerb.position <= 3) "Orden VSO (Verbo primero)" else "Elemento adelantado + Verbo"
                 append("$pattern → Verbo núcleo: ${firstVerb.greekForm} (${firstVerb.glossEs})")
@@ -549,7 +585,7 @@ object HebrewMorphParser {
                     SyntaxExplanationItem(
                         title = "Narrativa Wayyiqtol (VSO: Verbo primero)",
                         categoryTag = "Conjugaciones hebreas",
-                        description = "«${v.greekForm}» (${v.transliteration} · «${v.glossEs}») es un ${parse(v.morphCode).summaryEs}. En narrativa hebrea va antes del sujeto.",
+                        description = "«${v.greekForm}» (${v.transliteration} · «${v.glossEs}») es un ${(parsedByWordId[v.id] ?: parse(v.morphCode)).summaryEs}. En narrativa hebrea va antes del sujeto.",
                         plainTip = "Es la forma clásica para contar historias paso a paso: «y dijo…», «y creó…», poniendo primero la acción y luego quién la hace.",
                         greekSnippet = v.greekForm,
                         isConfirmedSource = true,
@@ -559,7 +595,7 @@ object HebrewMorphParser {
             }
             verbs.isNotEmpty() -> {
                 val v = verbs.first()
-                val p = parse(v.morphCode)
+                val p = parsedByWordId[v.id] ?: parse(v.morphCode)
                 val tip = when {
                     qatals.isNotEmpty() -> "La conjugación Qatal coloca marcas de persona al final y presenta el hecho como completo o ya sucedido."
                     yiqtols.isNotEmpty() -> "La conjugación Yiqtol lleva prefijo delante y expresa acción futura, habitual o modal."
@@ -635,7 +671,7 @@ object HebrewMorphParser {
                 SyntaxExplanationItem(
                     title = "Prefijos inseparables (וְ, הַ, בְּ, לְ, כְּ, מִ)",
                     categoryTag = "Morfología hebrea",
-                    description = "«${pr.greekForm}» (${pr.transliteration} · «${pr.glossEs}») corresponde a ${parse(pr.morphCode).posLabel}.",
+                    description = "«${pr.greekForm}» (${pr.transliteration} · «${pr.glossEs}») corresponde a ${(parsedByWordId[pr.id] ?: parse(pr.morphCode)).posLabel}.",
                     plainTip = "En hebreo palabras cortas como «y», «el», «en», «para» o «como» se pegan a la derecha del sustantivo sin dejar espacio.",
                     greekSnippet = pr.greekForm,
                     isConfirmedSource = true,
@@ -646,7 +682,7 @@ object HebrewMorphParser {
 
         if (suffixWords.isNotEmpty()) {
             val sw = suffixWords.first()
-            val suf = parse(sw.morphCode).suffixPronoun ?: ""
+            val suf = (parsedByWordId[sw.id] ?: parse(sw.morphCode)).suffixPronoun ?: ""
             items.add(
                 SyntaxExplanationItem(
                     title = "Sufijos pronominales posesivos / de objeto",
@@ -675,10 +711,8 @@ object HebrewMorphParser {
         )
     }
 
-    private fun conciseHebrewRoleTag(word: WordData, words: List<WordData>): String {
+    private fun conciseHebrewRoleTag(word: WordData, parsed: HebrewMorphParsed, prev: WordData?): String {
         val m = word.morphCode
-        val parsed = parse(m)
-        val prev = words.lastOrNull { it.position < word.position }
         return when {
             m.startsWith("DirObjM") -> "Señal obj. dir. (אֵת)"
             m.startsWith("Prep-") -> "Prefijo prep."

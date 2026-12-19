@@ -76,8 +76,12 @@ class StudyNotesRepository(context: Context) {
             )
             writeMutex.withLock {
                 dbHelper.upsertNote(note)
-                notesFlow.value = dbHelper.getAllNotes()
-                initialized = true
+                if (initialized) {
+                    notesFlow.value = sortNotesDesc(listOf(note) + notesFlow.value)
+                } else {
+                    notesFlow.value = dbHelper.getAllNotes()
+                    initialized = true
+                }
             }
         }
     }
@@ -99,7 +103,11 @@ class StudyNotesRepository(context: Context) {
             }
             val now = System.currentTimeMillis()
             writeMutex.withLock {
-                val existing = dbHelper.getNoteById(noteId)
+                val existing = if (initialized) {
+                    notesFlow.value.firstOrNull { it.id == noteId } ?: dbHelper.getNoteById(noteId)
+                } else {
+                    dbHelper.getNoteById(noteId)
+                }
                 val updated = StudyNote(
                     id = noteId,
                     title = cleanTitle,
@@ -111,8 +119,13 @@ class StudyNotesRepository(context: Context) {
                     updatedAtMillis = now
                 )
                 dbHelper.upsertNote(updated)
-                notesFlow.value = dbHelper.getAllNotes()
-                initialized = true
+                if (initialized) {
+                    val replaced = notesFlow.value.filterNot { it.id == noteId } + updated
+                    notesFlow.value = sortNotesDesc(replaced)
+                } else {
+                    notesFlow.value = dbHelper.getAllNotes()
+                    initialized = true
+                }
             }
         }
     }
@@ -122,8 +135,12 @@ class StudyNotesRepository(context: Context) {
             require(noteId.isNotBlank()) { "ID de nota no válido." }
             writeMutex.withLock {
                 dbHelper.deleteById(noteId)
-                notesFlow.value = dbHelper.getAllNotes()
-                initialized = true
+                if (initialized) {
+                    notesFlow.value = notesFlow.value.filterNot { it.id == noteId }
+                } else {
+                    notesFlow.value = dbHelper.getAllNotes()
+                    initialized = true
+                }
             }
         }
     }
@@ -170,6 +187,13 @@ class StudyNotesRepository(context: Context) {
         private val prettyGson: Gson = GsonBuilder().setPrettyPrinting().create()
         private val tagListType = object : TypeToken<List<String>>() {}.type
         private val noteListType = object : TypeToken<List<StudyNote>>() {}.type
+
+        private fun sortNotesDesc(notes: List<StudyNote>): List<StudyNote> {
+            return notes.sortedWith(
+                compareByDescending<StudyNote> { it.updatedAtMillis }
+                    .thenByDescending { it.createdAtMillis }
+            )
+        }
 
         fun normalizeTags(tags: List<String>): List<String> {
             return tags.map { it.trim().take(40) }
@@ -240,6 +264,11 @@ class StudyNotesRepository(context: Context) {
 
     private class StudyNotesDbHelper(context: Context) :
         SQLiteOpenHelper(context, "study_notes.db", null, 1) {
+
+        override fun onConfigure(db: SQLiteDatabase) {
+            super.onConfigure(db)
+            db.enableWriteAheadLogging()
+        }
 
         override fun onCreate(db: SQLiteDatabase) {
             db.execSQL(

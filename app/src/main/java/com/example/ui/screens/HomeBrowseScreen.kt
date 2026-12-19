@@ -122,7 +122,7 @@ fun HomeBrowseScreen(
                 contentPadding = PaddingValues(top = 6.dp, bottom = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                item(key = "home_search_bar") {
+                item(key = "home_search_bar", contentType = "search_bar") {
                     FastSearchField(
                         value = filterQuery,
                         onValueChange = { filterQuery = it },
@@ -133,7 +133,7 @@ fun HomeBrowseScreen(
                 }
 
                 if (lxxRows.isNotEmpty()) {
-                    item(key = "header_lxx") {
+                    item(key = "header_lxx", contentType = "section_header") {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(
                                 text = "ESCRITURAS HEBREOARAMEAS",
@@ -180,7 +180,7 @@ fun HomeBrowseScreen(
                             }
                         }
                     }
-                    items(lxxRows.size, key = { "lxx_row_$it" }) { rowIdx ->
+                    items(lxxRows.size, key = { "lxx_row_$it" }, contentType = { "book_row" }) { rowIdx ->
                         BookTileRow(
                             rowBooks = lxxRows[rowIdx],
                             columns = columns,
@@ -194,7 +194,7 @@ fun HomeBrowseScreen(
                 }
 
                 if (ntRows.isNotEmpty()) {
-                    item(key = "header_nt") {
+                    item(key = "header_nt", contentType = "section_header") {
                         Text(
                             text = "ESCRITURAS GRIEGAS CRISTIANAS",
                             style = MaterialTheme.typography.titleSmall,
@@ -204,7 +204,7 @@ fun HomeBrowseScreen(
                             modifier = Modifier.padding(top = 10.dp, bottom = 4.dp)
                         )
                     }
-                    items(ntRows.size, key = { "nt_row_$it" }) { rowIdx ->
+                    items(ntRows.size, key = { "nt_row_$it" }, contentType = { "book_row" }) { rowIdx ->
                         BookTileRow(
                             rowBooks = ntRows[rowIdx],
                             columns = columns,
@@ -218,7 +218,7 @@ fun HomeBrowseScreen(
                 }
 
                 if (lxxRows.isEmpty() && ntRows.isEmpty()) {
-                    item(key = "home_empty") {
+                    item(key = "home_empty", contentType = "empty") {
                         Text(
                             text = "No se encontraron libros para «$filterQuery».",
                             style = MaterialTheme.typography.bodyMedium,
@@ -503,7 +503,7 @@ private fun NumberTileGrid(
         contentPadding = PaddingValues(bottom = 20.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        items(rows.size, key = { "${tagPrefix}_row_$it" }) { rowIdx ->
+        items(rows.size, key = { "${tagPrefix}_row_$it" }, contentType = { "number_row" }) { rowIdx ->
             val rowItems = rows[rowIdx]
             Row(
                 modifier = Modifier.fillMaxWidth(),

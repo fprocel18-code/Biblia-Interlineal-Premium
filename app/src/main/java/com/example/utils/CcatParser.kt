@@ -340,7 +340,7 @@ object CcatParser {
             return decodeTagntMorph(trimmed, preferHgibOrder = preferHgibOrder)
         }
 
-        val parts = trimmed.split(Regex("\\s+"))
+        val parts = trimmed.split(WHITESPACE_REGEX)
         val type = parts.getOrElse(0) { "" }
         val parse = parts.getOrElse(1) { "" }
 
@@ -421,6 +421,9 @@ object CcatParser {
     }
 
     private val DIACRITIC_REGEX = Regex("[\\u0300-\\u036f]")
+    private val WHITESPACE_REGEX = Regex("\\s+")
+    private val TRAILING_ALPHA_REGEX = Regex("[A-Za-z]+$")
+    private val NEWLINE_REGEX = Regex("\\r?\\n")
 
     fun stripGreekDiacritics(input: String): String {
         if (input.isEmpty()) return ""
@@ -697,7 +700,7 @@ object CcatParser {
             }
             ?: "sin dato"
 
-        val cleanStrongs = strongsId.replace(Regex("[A-Za-z]+$"), "")
+        val cleanStrongs = strongsId.replace(TRAILING_ALPHA_REGEX, "")
         val tbesgEntry = if (!isHebrew) {
             tbesgAll?.byStrongs?.get(strongsId)
                 ?: tbesgAll?.byStrongs?.get(cleanStrongs)
@@ -902,7 +905,7 @@ object CcatParser {
     private val REF_REGEX_2 = Regex("^[A-Za-z0-9]")
 
     fun parseUploadedMlxxPreview(text: String, maxVerses: Int = 25): List<ParsedMlxxVersePreview> {
-        val lines = text.split(Regex("\\r?\\n"))
+        val lines = text.split(NEWLINE_REGEX)
         val verses = mutableListOf<ParsedMlxxVersePreview>()
         var currentRef: String? = null
         val currentWords = mutableListOf<ParsedMlxxWordPreview>()
@@ -928,7 +931,7 @@ object CcatParser {
             } else if (currentRef != null) {
                 val formBeta = raw.take(25).trim()
                 val morph = if (raw.length > 25) raw.substring(25, minOf(36, raw.length)).trim() else ""
-                val rest = if (raw.length > 36) raw.substring(36).trim().split(Regex("\\s+")) else emptyList()
+                val rest = if (raw.length > 36) raw.substring(36).trim().split(WHITESPACE_REGEX) else emptyList()
                 val rootBeta = rest.getOrElse(0) { "" }
                 val prefBeta = rest.drop(1).joinToString(" ")
                 val formUni = betaCodeToPolytonicUnicode(formBeta)

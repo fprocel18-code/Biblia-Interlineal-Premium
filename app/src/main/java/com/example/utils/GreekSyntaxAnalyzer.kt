@@ -68,6 +68,19 @@ data class VerseSyntaxReport(
 
 object GreekSyntaxAnalyzer {
 
+    private val COPULATIVE_LEMMAS = setOf("ειμι", "γιγνομαι", "γινομαι")
+    private val PROHIB_NEG_LEMMAS = setOf("μη", "μηδε", "μητε")
+    private val POSTPOSITIVE_FULL = setOf("δε", "γαρ", "ουν", "μεν", "τε")
+    private val POSTPOSITIVE_SHORT = setOf("δε", "γαρ", "ουν", "μεν")
+    private val PURPOSE_CONJ_LEMMAS = setOf("ινα", "οπως", "ωστε")
+    private val NEG_OR_RHET_LEMMAS = setOf("ου", "ουκ", "ουχ", "ουχι", "μη", "μητι")
+    private val OU_LEMMAS = setOf("ου", "ουκ", "ουχ")
+    private val OU_ALL_LEMMAS = setOf("ου", "ουκ", "ουχ", "ουχι")
+    private val ME_RHET_LEMMAS = setOf("μη", "μητι")
+    private val COND_LEMMAS = setOf("ει", "εαν")
+    private val RET_Q_LEMMAS = setOf("ουχι", "μητι")
+    private val NU_MOVABLE_FORMS = setOf("εστιν", "ειπεν")
+
     private fun stripG(raw: String): String =
         CcatParser.stripGreekDiacritics(raw)
             .replace('ς', 'σ')
@@ -212,7 +225,7 @@ object GreekSyntaxAnalyzer {
                 (it.morphAnalysisEs.contains("preposición", ignoreCase = true) || it.morphCode == "PREP")
         }
         val hasCopulative = verseWords.any {
-            stripG(it.lemma) in setOf("ειμι", "γιγνομαι", "γινομαι")
+            stripG(it.lemma) in COPULATIVE_LEMMAS
         }
         val verbInClause = verseWords.firstOrNull {
             it.morphAnalysisEs.contains("verbo", ignoreCase = true) &&
@@ -299,9 +312,9 @@ object GreekSyntaxAnalyzer {
                 val meBefore = verseWords.lastOrNull {
                     it.position < word.position &&
                         word.position - it.position <= 3 &&
-                        stripG(it.lemma) in setOf("μη", "μηδε", "μητε")
+                        stripG(it.lemma) in PROHIB_NEG_LEMMAS
                 }
-                role = if (cleanLemma in setOf("ειμι", "γιγνομαι", "γινομαι")) {
+                role = if (cleanLemma in COPULATIVE_LEMMAS) {
                     "Verbo copulativo / existencial (núcleo de predicación)"
                 } else {
                     "Verbo finito (núcleo predicativo)"
@@ -405,13 +418,13 @@ object GreekSyntaxAnalyzer {
                 val nextTarget = nextWord?.let { "«${it.greekForm}» (${it.glossEs})" } ?: "la palabra siguiente"
                 plainHere.append("Dirige a $nextTarget como un «señalizador de relación» («en», «hacia», «por medio de», «de»), según el caso que lleve detrás.")
             }
-            "partícula" in analysis || cleanLemma in setOf("δε", "γαρ", "ουν", "μεν", "τε") -> {
+            "partícula" in analysis || cleanLemma in POSTPOSITIVE_FULL -> {
                 role = "Marcador discursivo / conector pospositivo"
                 explanation.append("Enlaza esta cláusula con la anterior expresando transición, explicación o contraste; por regla pospositiva no abre la oración.")
                 plainHere.append("Es un conector que en español traducimos al principio de la frase («pero», «porque», «por tanto»), aunque en griego siempre se mete después de la primera palabra.")
             }
             "conjunción" in analysis || word.morphCode == "CONJ" -> {
-                role = if (cleanLemma in setOf("ινα", "οπως", "ωστε")) {
+                role = if (cleanLemma in PURPOSE_CONJ_LEMMAS) {
                     "Conjunción final / consecutiva"
                 } else {
                     "Conjunción coordinante o subordinante"
@@ -428,12 +441,12 @@ object GreekSyntaxAnalyzer {
                 )
             }
             "adverbio" in analysis || word.morphCode == "ADV" -> {
-                role = if (cleanLemma in setOf("ου", "ουκ", "ουχ", "ουχι", "μη", "μητι")) "Partícula de negación o pregunta orientada" else "Modificador adverbial"
+                role = if (cleanLemma in NEG_OR_RHET_LEMMAS) "Partícula de negación o pregunta orientada" else "Modificador adverbial"
                 explanation.append("Matiza la acción verbal o el alcance de toda la cláusula.")
                 plainHere.append(
                     when {
-                        cleanLemma in setOf("ου", "ουκ", "ουχ", "ουχι") -> "Niega un hecho concreto («no»); en preguntas espera que la respuesta sea «sí»."
-                        cleanLemma in setOf("μη", "μητι") -> "Niega órdenes, deseos o posibilidades («no»); en preguntas espera que la respuesta sea «no»."
+                        cleanLemma in OU_ALL_LEMMAS -> "Niega un hecho concreto («no»); en preguntas espera que la respuesta sea «sí»."
+                        cleanLemma in ME_RHET_LEMMAS -> "Niega órdenes, deseos o posibilidades («no»); en preguntas espera que la respuesta sea «no»."
                         else -> "Ajusta cómo, cuándo o dónde ocurre la acción (${word.glossEs}) sin cambiar nunca de terminación."
                     }
                 )
@@ -479,16 +492,31 @@ object GreekSyntaxAnalyzer {
             )
         }
 
+        val strippedLemmas = Array(words.size) { idx -> stripG(words[idx].lemma) }
+        val lowerAnalyses = Array(words.size) { idx -> words[idx].morphAnalysisEs.lowercase() }
+        val strippedById = HashMap<String, String>(words.size * 2)
+        for (i in words.indices) strippedById[words[i].id] = strippedLemmas[i]
+
         var hasMacula = false
         val wordMap = ArrayList<VerseWordRoleItem>(words.size)
-        for (w in words) {
+        val verbs = ArrayList<WordData>()
+        val participles = ArrayList<WordData>()
+        val infinitives = ArrayList<WordData>()
+        val preps = ArrayList<WordData>()
+        val postpositives = ArrayList<WordData>()
+        val nominatives = ArrayList<WordData>()
+        val accusatives = ArrayList<WordData>()
+
+        for (i in words.indices) {
+            val w = words[i]
+            val a = lowerAnalyses[i]
+            val sl = strippedLemmas[i]
             val m = maculaMap[w.id]
-            val det = buildWordSyntaxDetail(w, words, m)
             val conciseTag = if (m != null && m.roleSpanish.isNotBlank()) {
                 hasMacula = true
                 m.roleSpanish.substringBefore(" (MACULA)")
             } else {
-                conciseGreekRoleTag(w, words)
+                conciseGreekRoleTag(w, a, sl, words)
             }
             roleTags[w.id] = conciseTag
             wordMap.add(
@@ -500,27 +528,16 @@ object GreekSyntaxAnalyzer {
                     isHebrew = false
                 )
             )
-        }
-
-        val verbs = words.filter {
-            it.morphAnalysisEs.contains("verbo", ignoreCase = true) &&
-                !it.morphAnalysisEs.contains("participio", ignoreCase = true) &&
-                !it.morphAnalysisEs.contains("infinitivo", ignoreCase = true)
-        }
-        val participles = words.filter { it.morphAnalysisEs.contains("participio", ignoreCase = true) }
-        val infinitives = words.filter { it.morphAnalysisEs.contains("infinitivo", ignoreCase = true) }
-        val preps = words.filter { it.morphAnalysisEs.contains("preposición", ignoreCase = true) || it.morphCode == "PREP" }
-        val postpositives = words.filter { stripG(it.lemma) in setOf("δε", "γαρ", "ουν", "μεν") }
-
-        val nominatives = words.filter {
-            it.morphAnalysisEs.contains("nominativo", ignoreCase = true) &&
-                !it.morphAnalysisEs.contains("artículo", ignoreCase = true) &&
-                !it.morphAnalysisEs.contains("participio", ignoreCase = true)
-        }
-        val accusatives = words.filter {
-            it.morphAnalysisEs.contains("acusativo", ignoreCase = true) &&
-                !it.morphAnalysisEs.contains("artículo", ignoreCase = true) &&
-                !it.morphAnalysisEs.contains("participio", ignoreCase = true)
+            val isPart = "participio" in a
+            val isInf = "infinitivo" in a
+            val isArt = "artículo" in a
+            if ("verbo" in a && !isPart && !isInf) verbs.add(w)
+            if (isPart) participles.add(w)
+            if (isInf) infinitives.add(w)
+            if ("preposición" in a || w.morphCode == "PREP") preps.add(w)
+            if (sl in POSTPOSITIVE_SHORT) postpositives.add(w)
+            if ("nominativo" in a && !isArt && !isPart) nominatives.add(w)
+            if ("acusativo" in a && !isArt && !isPart) accusatives.add(w)
         }
 
         // a) Esqueleto de la oración
@@ -576,7 +593,7 @@ object GreekSyntaxAnalyzer {
         // c) Construcciones detectadas (deterministas)
         // 1. Predicado anartro preverbal / patrón de Colwell
         val copulativeVerb = words.firstOrNull {
-            stripG(it.lemma) in setOf("ειμι", "γιγνομαι", "γινομαι")
+            strippedById[it.id] in COPULATIVE_LEMMAS
         }
         val anarthrousPreverbalNom = if (copulativeVerb != null) {
             words.firstOrNull { w ->
@@ -634,7 +651,7 @@ object GreekSyntaxAnalyzer {
                 w0.morphAnalysisEs.contains("singular", ignoreCase = true) &&
                 w1.morphAnalysisEs.contains("singular", ignoreCase = true) &&
                 !w1.morphAnalysisEs.contains("propio", ignoreCase = true) &&
-                stripG(w2.lemma) == "και" &&
+                strippedLemmas[i + 2] == "και" &&
                 w3.morphAnalysisEs.contains("singular", ignoreCase = true) &&
                 !w3.morphAnalysisEs.contains("artículo", ignoreCase = true) &&
                 !w3.morphAnalysisEs.contains("propio", ignoreCase = true) &&
@@ -696,10 +713,10 @@ object GreekSyntaxAnalyzer {
 
         // 4. Construcción perifrástica (εἰμί + participio)
         val periphrasticPart = participles.firstOrNull { p ->
-            words.any { v -> abs(v.position - p.position) <= 3 && stripG(v.lemma) == "ειμι" }
+            words.any { v -> abs(v.position - p.position) <= 3 && strippedById[v.id] == "ειμι" }
         }
         if (periphrasticPart != null) {
-            val eimiW = words.first { v -> abs(v.position - periphrasticPart.position) <= 3 && stripG(v.lemma) == "ειμι" }
+            val eimiW = words.first { v -> abs(v.position - periphrasticPart.position) <= 3 && strippedById[v.id] == "ειμι" }
             val snippet = listOf(eimiW, periphrasticPart).sortedBy { it.position }.joinToString(" ") { it.greekForm }
             items.add(
                 SyntaxExplanationItem(
@@ -719,10 +736,10 @@ object GreekSyntaxAnalyzer {
         val prohibVerb = verbs.firstOrNull { v ->
             val vLower = v.morphAnalysisEs.lowercase()
             ("imperativo" in vLower || ("subjuntivo" in vLower && "aoristo" in vLower)) &&
-                words.any { n -> n.position < v.position && v.position - n.position <= 3 && stripG(n.lemma) in setOf("μη", "μηδε", "μητε") }
+                words.any { n -> n.position < v.position && v.position - n.position <= 3 && strippedById[n.id] in PROHIB_NEG_LEMMAS }
         }
         if (prohibVerb != null) {
-            val negW = words.last { n -> n.position < prohibVerb.position && prohibVerb.position - n.position <= 3 && stripG(n.lemma) in setOf("μη", "μηδε", "μητε") }
+            val negW = words.last { n -> n.position < prohibVerb.position && prohibVerb.position - n.position <= 3 && strippedById[n.id] in PROHIB_NEG_LEMMAS }
             val isImpPres = "imperativo" in prohibVerb.morphAnalysisEs.lowercase() && "presente" in prohibVerb.morphAnalysisEs.lowercase()
             items.add(
                 SyntaxExplanationItem(
@@ -746,11 +763,11 @@ object GreekSyntaxAnalyzer {
         }
 
         // 6. Cláusulas de propósito y resultado (ἵνα, ὅπως, ὥστε)
-        val purposeConj = words.firstOrNull { stripG(it.lemma) in setOf("ινα", "οπως", "ωστε") }
+        val purposeConj = words.firstOrNull { strippedById[it.id] in PURPOSE_CONJ_LEMMAS }
         if (purposeConj != null) {
             val nextSlice = words.filter { it.position >= purposeConj.position && it.position <= purposeConj.position + 3 }
                 .joinToString(" ") { it.greekForm }
-            val isResult = stripG(purposeConj.lemma) == "ωστε"
+            val isResult = strippedById[purposeConj.id] == "ωστε"
             items.add(
                 SyntaxExplanationItem(
                     title = if (isResult) "Cláusula de resultado (ὥστε)" else "Cláusula de propósito / contenido (${purposeConj.greekForm})",
@@ -793,9 +810,9 @@ object GreekSyntaxAnalyzer {
         }
 
         // 8. Oraciones condicionales (εἰ / ἐάν)
-        val condWord = words.firstOrNull { stripG(it.lemma) in setOf("ει", "εαν") }
+        val condWord = words.firstOrNull { strippedById[it.id] in COND_LEMMAS }
         if (condWord != null) {
-            val isEan = stripG(condWord.lemma) == "εαν"
+            val isEan = strippedById[condWord.id] == "εαν"
             val snippet = words.filter { it.position in condWord.position..(condWord.position + 2) }.joinToString(" ") { it.greekForm }
             items.add(
                 SyntaxExplanationItem(
@@ -813,9 +830,9 @@ object GreekSyntaxAnalyzer {
 
         // 9. Negaciones οὐ / μή / οὐ μή y preguntas retóricas
         val hasOuMe = words.windowed(2).any { pair ->
-            stripG(pair[0].lemma) in setOf("ου", "ουκ", "ουχ") && stripG(pair[1].lemma) == "μη"
+            strippedById[pair[0].id] in OU_LEMMAS && strippedById[pair[1].id] == "μη"
         }
-        val retQuestionWord = words.firstOrNull { stripG(it.lemma) in setOf("ουχι", "μητι") }
+        val retQuestionWord = words.firstOrNull { strippedById[it.id] in RET_Q_LEMMAS }
         if (hasOuMe) {
             items.add(
                 SyntaxExplanationItem(
@@ -830,7 +847,7 @@ object GreekSyntaxAnalyzer {
                 )
             )
         } else if (retQuestionWord != null) {
-            val expectsYes = stripG(retQuestionWord.lemma) == "ουχι"
+            val expectsYes = strippedById[retQuestionWord.id] == "ουχι"
             items.add(
                 SyntaxExplanationItem(
                     title = "Pregunta retórica orientada (${retQuestionWord.greekForm})",
@@ -961,7 +978,7 @@ object GreekSyntaxAnalyzer {
         // 14. Elisión, crasis o nu movible
         val phoneticWord = words.firstOrNull { w ->
             val cf = stripG(w.greekForm)
-            'ʼ' in w.greekForm || '\'' in w.greekForm || cf.startsWith("καγω") || cf in setOf("εστιν", "ειπεν")
+            'ʼ' in w.greekForm || '\'' in w.greekForm || cf.startsWith("καγω") || cf in NU_MOVABLE_FORMS
         }
         if (phoneticWord != null) {
             items.add(
@@ -1000,17 +1017,21 @@ object GreekSyntaxAnalyzer {
         }
     }
 
-    private fun conciseGreekRoleTag(word: WordData, words: List<WordData>): String {
-        val a = word.morphAnalysisEs.lowercase()
+    private fun conciseGreekRoleTag(
+        word: WordData,
+        a: String,
+        strippedLemma: String,
+        words: List<WordData>
+    ): String {
         val hasArt = hasArticleBefore(word, words)
         return when {
             "artículo" in a -> "Artículo"
             "participio" in a -> if (hasArt) "Participio (el que…)" else "Participio circ."
             "infinitivo" in a -> "Infinitivo"
-            "verbo" in a -> if (stripG(word.lemma) in setOf("ειμι", "γιγνομαι", "γινομαι")) "Verbo copulativo" else "Verbo núcleo"
+            "verbo" in a -> if (strippedLemma in COPULATIVE_LEMMAS) "Verbo copulativo" else "Verbo núcleo"
             "preposición" in a || word.morphCode == "PREP" -> "Preposición"
             "conjunción" in a || word.morphCode == "CONJ" -> "Conector"
-            "partícula" in a || stripG(word.lemma) in setOf("δε", "γαρ", "ουν", "μεν") -> "Partícula"
+            "partícula" in a || strippedLemma in POSTPOSITIVE_SHORT -> "Partícula"
             "adverbio" in a || word.morphCode == "ADV" -> "Adverbio / neg."
             "nominativo" in a -> if (hasArt) "Sujeto (nom.)" else "Nom. anartro"
             "acusativo" in a -> "Obj. directo (acus.)"

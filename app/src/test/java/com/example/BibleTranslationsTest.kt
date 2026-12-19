@@ -98,10 +98,38 @@ class BibleTranslationsTest {
         }
         assertTrue(jhn["1"]?.get("1")?.text?.startsWith("En [el] principio la Palabra era") == true)
 
-        // Missing book in TNM 1987 (Apocalipsis) returns empty gracefully
+        // Revelación 1:1–20 embedded at the end of Juan in TNM 1987.json must be recovered for REV
         val rev = tnm1987File.inputStream().use {
             BibleTranslationsRepository.streamExtractBookFromStream(it, BibleAssetFormat.TNM_1987, "REV")
         }
-        assertNull(rev["1"]?.get("1"))
+        assertTrue(rev["1"]?.get("1")?.text?.startsWith("Una revelación por Jesucristo") == true)
+        assertTrue(rev["1"]?.get("8")?.text?.contains("Alfa y la Omega") == true)
+        assertFalse(rev["1"]?.get("20")?.text.isNullOrBlank())
+
+        // Explicit "Revelación" book entry also resolves to REV
+        val syntheticRevJson = """
+            {
+              "books": [
+                {
+                  "name": "Revelación",
+                  "abbreviation": "Rev",
+                  "chapters": [
+                    {
+                      "chapter": 1,
+                      "verses": [
+                        {"verse": 1, "text": "1 Una revelación por Jesucristo"},
+                        {"verse": 2, "text": "2 que dio testimonio"}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+        """.trimIndent()
+        val explicitRev = syntheticRevJson.byteInputStream().use {
+            BibleTranslationsRepository.streamExtractBookFromStream(it, BibleAssetFormat.TNM_1987, "REV")
+        }
+        assertEquals("Una revelación por Jesucristo", explicitRev["1"]?.get("1")?.text)
+        assertEquals("que dio testimonio", explicitRev["1"]?.get("2")?.text)
     }
 }

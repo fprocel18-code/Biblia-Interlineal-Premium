@@ -70,6 +70,7 @@ import com.example.utils.HebrewMorphParser
 import java.text.NumberFormat
 import java.util.Locale
 
+private val TRAILING_ALPHA_REGEX = Regex("[A-Za-z]+$")
 private enum class SearchScope { GLOBAL, BOOK, STRONG }
 private enum class GlobalCorpusLang { GREEK, HEBREW }
 private enum class BookSearchMode { LEMMA, FORM, MORPH }
@@ -173,7 +174,7 @@ fun SearchScreen(
                     val matchStrongs = entry.s.isNotEmpty() && entry.s.uppercase().contains(qUpper)
                     if (matchLemma || matchStrongs) {
                         val normS = com.example.data.OpenStrongsRepository.normalizeCode(entry.s)
-                        val cleanS = entry.s.replace(Regex("[A-Za-z]+$"), "")
+                        val cleanS = entry.s.replace(TRAILING_ALPHA_REGEX, "")
                         val strongEs = greekStrongGlosses[entry.s]
                             ?: normS?.let { greekStrongGlosses[it] }
                         val tEntry = tbesgAll?.byStrongs?.get(entry.s) ?: tbesgAll?.byStrongs?.get(cleanS)
@@ -276,7 +277,7 @@ fun SearchScreen(
                                         ?: greekLemmaToStrongs[w.l]
                                         ?: ""
                                 } else ""
-                            val cleanS = strongs.replace(Regex("[A-Za-z]+$"), "")
+                            val cleanS = strongs.replace(TRAILING_ALPHA_REGEX, "")
                             val tb = if (!isHebrewBook && strongs.isNotEmpty()) {
                                 tbesgAll?.byStrongs?.get(strongs) ?: tbesgAll?.byStrongs?.get(cleanS)
                             } else null
@@ -385,7 +386,7 @@ fun SearchScreen(
         )
     }
 
-    val nf = remember { NumberFormat.getIntegerInstance(Locale("es", "ES")) }
+    val nf = remember { NumberFormat.getIntegerInstance(Locale.forLanguageTag("es-ES")) }
     val pillShape = remember { RoundedCornerShape(6.dp) }
 
     LazyColumn(
@@ -594,7 +595,7 @@ fun SearchScreen(
                             modifier = Modifier.padding(horizontal = 4.dp)
                         )
                     }
-                    items(hebrewGlobalResults, key = { "heb_${it.entry.s}_${it.entry.c}" }) { hit ->
+                    items(hebrewGlobalResults, key = { "heb_${it.entry.s}_${it.entry.c}" }, contentType = { "heb_global_hit" }) { hit ->
                         val entry = hit.entry
                         ScholarCard {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -776,7 +777,7 @@ fun SearchScreen(
                             modifier = Modifier.padding(horizontal = 4.dp)
                         )
                     }
-                    items(globalResults, key = { "${it.entry.l}-${it.entry.s}" }) { hit ->
+                    items(globalResults, key = { "${it.entry.l}-${it.entry.s}" }, contentType = { "grk_global_hit" }) { hit ->
                         ScholarCard {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Row(
@@ -938,7 +939,7 @@ fun SearchScreen(
                             modifier = Modifier.padding(horizontal = 4.dp)
                         )
                     }
-                    items(bookResults, key = { "${it.chapterKey}:${it.verseKey}" }) { hit ->
+                    items(bookResults, key = { "${it.chapterKey}:${it.verseKey}" }, contentType = { "book_hit" }) { hit ->
                         ScholarCard {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Row(
@@ -1101,7 +1102,7 @@ fun SearchScreen(
                             modifier = Modifier.padding(horizontal = 4.dp)
                         )
                     }
-                    itemsIndexed(openStrongsResults, key = { idx, entry -> "open_${idx}_${entry.code}" }) { _, entry ->
+                    itemsIndexed(openStrongsResults, key = { idx, entry -> "open_${idx}_${entry.code}" }, contentType = { _, _ -> "strong_hit" }) { _, entry ->
                         val isHebEntry = entry.code.startsWith("H", ignoreCase = true)
                         val displayText = entry.toFormattedSpanishText()
                         ScholarCard {

@@ -86,40 +86,51 @@ fun GrammarLibrarySheet(
         listOf("Todos") + rules.map { it.category }.filter { it.isNotBlank() }.distinct()
     }
 
-    val filteredRules = remember(rules, selectedCategory, searchQuery) {
-        val q = searchQuery.trim().lowercase()
-        rules.filter { r ->
-            val matchesCat = selectedCategory == "Todos" || r.category == selectedCategory
-            val matchesQ = q.isEmpty() ||
-                r.title.lowercase().contains(q) ||
-                r.simpleSummary.lowercase().contains(q) ||
-                r.plainExplanation.lowercase().contains(q) ||
-                r.detailedExplanation.lowercase().contains(q) ||
-                r.subCategory.lowercase().contains(q) ||
-                r.concreteExamples.any {
-                    it.greek.lowercase().contains(q) ||
-                        it.literal.lowercase().contains(q) ||
-                        it.explanation.lowercase().contains(q)
+    val ruleSearchIndex = remember(rules) {
+        rules.map { r ->
+            r to buildString {
+                append(r.title.lowercase()).append(' ')
+                append(r.simpleSummary.lowercase()).append(' ')
+                append(r.plainExplanation.lowercase()).append(' ')
+                append(r.detailedExplanation.lowercase()).append(' ')
+                append(r.subCategory.lowercase())
+                for (ex in r.concreteExamples) {
+                    append(' ').append(ex.greek.lowercase())
+                    append(' ').append(ex.literal.lowercase())
+                    append(' ').append(ex.explanation.lowercase())
                 }
-            matchesCat && matchesQ
+            }
+        }
+    }
+
+    val filteredRules = remember(ruleSearchIndex, selectedCategory, searchQuery) {
+        val q = searchQuery.trim().lowercase()
+        ruleSearchIndex.mapNotNull { (r, hay) ->
+            val matchesCat = selectedCategory == "Todos" || r.category == selectedCategory
+            if (matchesCat && (q.isEmpty() || hay.contains(q))) r else null
         }
     }
 
     val allGlossaryTerms = remember { GrammaticalGlossary.TERMINOLOGY_ENTRIES }
+    val glossarySearchIndex = remember(allGlossaryTerms) {
+        allGlossaryTerms.map { term ->
+            term to buildString {
+                append(term.spanishTerm.lowercase()).append(' ')
+                append(term.englishTerm.lowercase()).append(' ')
+                append(term.category.lowercase()).append(' ')
+                append(term.note.lowercase()).append(' ')
+                append(term.plainExplanation.lowercase())
+            }
+        }
+    }
     val glossaryCategories = remember(allGlossaryTerms) {
         listOf("Todos") + allGlossaryTerms.map { it.category }.filter { it.isNotBlank() }.distinct()
     }
-    val filteredGlossary = remember(allGlossaryTerms, selectedGlossaryCategory, glossarySearchQuery) {
+    val filteredGlossary = remember(glossarySearchIndex, selectedGlossaryCategory, glossarySearchQuery) {
         val q = glossarySearchQuery.trim().lowercase()
-        allGlossaryTerms.filter { term ->
+        glossarySearchIndex.mapNotNull { (term, hay) ->
             val matchesCat = selectedGlossaryCategory == "Todos" || term.category == selectedGlossaryCategory
-            val matchesQ = q.isEmpty() ||
-                term.spanishTerm.lowercase().contains(q) ||
-                term.englishTerm.lowercase().contains(q) ||
-                term.category.lowercase().contains(q) ||
-                term.note.lowercase().contains(q) ||
-                term.plainExplanation.lowercase().contains(q)
-            matchesCat && matchesQ
+            if (matchesCat && (q.isEmpty() || hay.contains(q))) term else null
         }
     }
 
@@ -246,7 +257,7 @@ fun GrammarLibrarySheet(
                                 }
                             }
                         } else {
-                            items(filteredRules, key = { it.id }) { rule ->
+                            items(filteredRules, key = { it.id }, contentType = { "grammar_rule" }) { rule ->
                                 val isExpanded = expandedRuleId == rule.id
                                 ScholarCard(contentPadding = PaddingValues(12.dp)) {
                                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -544,7 +555,7 @@ fun GrammarLibrarySheet(
                                 }
                             }
                         } else {
-                            items(filteredGlossary, key = { "${it.category}::${it.spanishTerm}" }) { term ->
+                            items(filteredGlossary, key = { "${it.category}::${it.spanishTerm}" }, contentType = { "glossary_term" }) { term ->
                                 ScholarCard(contentPadding = PaddingValues(12.dp)) {
                                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                         Row(

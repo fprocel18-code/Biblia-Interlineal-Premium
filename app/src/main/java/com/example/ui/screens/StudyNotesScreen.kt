@@ -339,8 +339,17 @@ fun StudyNotesScreen(
                                     selected = selectedTagFilter == null,
                                     onClick = { selectedTagFilter = null }
                                 )
+                                val tagCounts = remember(notesList) {
+                                    val counts = HashMap<String, Int>(allTags.size * 2)
+                                    for (n in notesList) {
+                                        for (t in n.tags) {
+                                            counts[t] = (counts[t] ?: 0) + 1
+                                        }
+                                    }
+                                    counts
+                                }
                                 allTags.forEach { tag ->
-                                    val count = notesList.count { it.tags.contains(tag) }
+                                    val count = tagCounts[tag] ?: 0
                                     FilterChipCustom(
                                         label = "#$tag ($count)",
                                         selected = selectedTagFilter == tag,
@@ -382,7 +391,7 @@ fun StudyNotesScreen(
                     }
                 }
             } else {
-                items(filteredNotes, key = { it.id }) { note ->
+                items(filteredNotes, key = { it.id }, contentType = { "note_card" }) { note ->
                     ScholarCard {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Row(
@@ -471,9 +480,11 @@ fun StudyNotesScreen(
                                 }
                             }
 
-                            val refMatch = if (note.bookId.isNotBlank() && note.verseRef.isNotBlank()) {
-                                VERSE_REF_REGEX.find(note.verseRef)
-                            } else null
+                            val refMatch = remember(note.bookId, note.verseRef) {
+                                if (note.bookId.isNotBlank() && note.verseRef.isNotBlank()) {
+                                    VERSE_REF_REGEX.find(note.verseRef)
+                                } else null
+                            }
                             if (refMatch != null) {
                                 TextButton(
                                     onClick = {

@@ -1,5 +1,6 @@
 package com.example.data
 
+import android.content.ComponentCallbacks2
 import android.content.Context
 import android.util.LruCache
 import com.google.gson.stream.JsonReader
@@ -9,8 +10,11 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import java.io.BufferedInputStream
 import java.io.BufferedReader
 import java.io.InputStream
 import java.io.InputStreamReader
@@ -45,9 +49,26 @@ class BibleTranslationsRepository(private val context: Context) {
     val versions: List<BibleVersionMeta> = DEFAULT_VERSIONS
 
     // Cache by USFM book code (e.g. "GEN") -> versionId -> chapterKey -> verseKey -> ParsedVerseSpan
+    // Kept at 2 books to reduce heap footprint on 4 GB ARMv7 devices.
     private val bookTranslationsCache =
-        LruCache<String, Map<String, Map<String, Map<String, ParsedVerseSpan>>>>(3)
+        LruCache<String, Map<String, Map<String, Map<String, ParsedVerseSpan>>>>(2)
     private val loadMutex = Mutex()
+    // Bound parallel streaming of 7 multi-MB JSON assets to reduce GC spikes & I/O contention.
+    private val streamSemaphore = Semaphore(2)
+
+    @Suppress("DEPRECATION")
+    fun trimMemory(level: Int) {
+        when {
+            level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL ||
+                level >= ComponentCallbacks2.TRIM_MEMORY_MODERATE -> {
+                synchronized(bookTranslationsCache) { bookTranslationsCache.evictAll() }
+            }
+            level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW ||
+                level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND -> {
+                synchronized(bookTranslationsCache) { bookTranslationsCache.trimToSize(1) }
+            }
+        }
+    }
 
     suspend fun getVerseTranslations(
         bookId: String,
@@ -109,7 +130,9 @@ class BibleTranslationsRepository(private val context: Context) {
                 coroutineScope {
                     versions.map { version ->
                         async {
-                            version.id to streamExtractBook(version, usfmBook)
+                            streamSemaphore.withPermit {
+                                version.id to streamExtractBook(version, usfmBook)
+                            }
                         }
                     }.awaitAll().toMap()
                 }
@@ -127,7 +150,7 @@ class BibleTranslationsRepository(private val context: Context) {
         targetUsfm: String
     ): Map<String, Map<String, ParsedVerseSpan>> {
         return context.assets.open(version.assetPath).use { stream ->
-            streamExtractBookFromStream(stream, version.format, targetUsfm)
+            streamExtractBookFromStream(BufferedInputStream(stream, 32768), version.format, targetUsfm)
         }
     }
 
@@ -201,6 +224,11 @@ class BibleTranslationsRepository(private val context: Context) {
             targetUsfm: String
         ): Map<String, Map<String, ParsedVerseSpan>> {
             val chaptersOut = HashMap<String, MutableMap<String, ParsedVerseSpan>>()
+            val fallbackRevOut = if (format == BibleAssetFormat.TNM_1987 && targetUsfm.equals("REV", ignoreCase = true)) {
+                HashMap<String, MutableMap<String, ParsedVerseSpan>>()
+            } else {
+                null
+            }
             JsonReader(BufferedReader(InputStreamReader(stream, Charsets.UTF_8), 16384)).use { reader ->
                 reader.beginObject()
                 while (reader.hasNext()) {
@@ -208,7 +236,13 @@ class BibleTranslationsRepository(private val context: Context) {
                     if (key == "books") {
                         reader.beginArray()
                         while (reader.hasNext()) {
-                            val found = readBookIfMatchesStatic(reader, format, targetUsfm, chaptersOut)
+                            val found = readBookIfMatchesStatic(
+                                reader = reader,
+                                format = format,
+                                targetUsfm = targetUsfm,
+                                chaptersOut = chaptersOut,
+                                fallbackRevOut = fallbackRevOut
+                            )
                             if (found) {
                                 // Drain remaining array entries quickly without parsing
                                 while (reader.hasNext()) {
@@ -224,16 +258,18 @@ class BibleTranslationsRepository(private val context: Context) {
                 }
                 reader.endObject()
             }
-            return chaptersOut
+            return if (chaptersOut.isNotEmpty()) chaptersOut else (fallbackRevOut ?: chaptersOut)
         }
 
         private fun readBookIfMatchesStatic(
             reader: JsonReader,
             format: BibleAssetFormat,
             targetUsfm: String,
-            chaptersOut: MutableMap<String, MutableMap<String, ParsedVerseSpan>>
+            chaptersOut: MutableMap<String, MutableMap<String, ParsedVerseSpan>>,
+            fallbackRevOut: MutableMap<String, MutableMap<String, ParsedVerseSpan>>? = null
         ): Boolean {
             var matched = false
+            var isTnm1987JohnForRevFallback = false
             reader.beginObject()
             while (reader.hasNext()) {
                 val field = reader.nextName()
@@ -250,8 +286,23 @@ class BibleTranslationsRepository(private val context: Context) {
                             reader.skipValue()
                             ""
                         }
-                        val mappedUsfm = BOOK_NAME_TO_USFM[bookName.trim().lowercase()]
+                        val normalizedName = bookName.trim().lowercase()
+                        val mappedUsfm = BOOK_NAME_TO_USFM[normalizedName]
                         matched = mappedUsfm != null && mappedUsfm.equals(targetUsfm, ignoreCase = true)
+                        if (!matched && fallbackRevOut != null && mappedUsfm == "JHN") {
+                            isTnm1987JohnForRevFallback = true
+                        }
+                    }
+                    field == "abbreviation" && !matched -> {
+                        val abbr = if (reader.peek() == JsonToken.STRING) reader.nextString() else {
+                            reader.skipValue()
+                            ""
+                        }
+                        val normalizedAbbr = abbr.trim().lowercase().trimEnd('.')
+                        val mappedUsfm = BOOK_ABBR_TO_USFM[normalizedAbbr]
+                        if (mappedUsfm != null && mappedUsfm.equals(targetUsfm, ignoreCase = true)) {
+                            matched = true
+                        }
                     }
                     field == "chapters" && matched -> {
                         when (format) {
@@ -268,11 +319,103 @@ class BibleTranslationsRepository(private val context: Context) {
                             }
                         }
                     }
+                    field == "chapters" && isTnm1987JohnForRevFallback && fallbackRevOut != null -> {
+                        readTnm1987TrailingRevChapters(reader, fallbackRevOut)
+                    }
                     else -> reader.skipValue()
                 }
             }
             reader.endObject()
             return matched
+        }
+
+        private fun readTnm1987TrailingRevChapters(
+            reader: JsonReader,
+            revOut: MutableMap<String, MutableMap<String, ParsedVerseSpan>>
+        ) {
+            var seenFirstChapter1 = false
+            var capturingTrailingRev = false
+            var activeChapterNum = 1
+
+            reader.beginArray()
+            while (reader.hasNext()) {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    when (reader.nextName()) {
+                        "verses" -> {
+                            reader.beginArray()
+                            while (reader.hasNext()) {
+                                var verseNum = 0
+                                var rawText = ""
+                                reader.beginObject()
+                                while (reader.hasNext()) {
+                                    when (reader.nextName()) {
+                                        "verse" -> {
+                                            verseNum = when (reader.peek()) {
+                                                JsonToken.NUMBER -> reader.nextInt()
+                                                JsonToken.STRING -> reader.nextString().toIntOrNull() ?: 0
+                                                else -> {
+                                                    reader.skipValue()
+                                                    0
+                                                }
+                                            }
+                                        }
+                                        "text" -> {
+                                            rawText = if (reader.peek() == JsonToken.STRING) reader.nextString() else {
+                                                reader.skipValue()
+                                                ""
+                                            }
+                                        }
+                                        else -> reader.skipValue()
+                                    }
+                                }
+                                reader.endObject()
+
+                                if (verseNum <= 0) continue
+                                var cleanedText = rawText.replace(MULTI_SPACE_REGEX, " ").trim()
+                                if (cleanedText.isEmpty()) continue
+
+                                if (verseNum == 1) {
+                                    val match = LEADING_NUMBER_REGEX.matchEntire(cleanedText)
+                                    val chFromText = match?.groupValues?.get(1)?.toIntOrNull()
+                                    if (chFromText == 1) {
+                                        if (!seenFirstChapter1) {
+                                            seenFirstChapter1 = true
+                                        } else {
+                                            capturingTrailingRev = true
+                                            activeChapterNum = 1
+                                            cleanedText = match.groupValues[2].trim()
+                                        }
+                                    } else if (capturingTrailingRev && chFromText != null && chFromText > 1) {
+                                        activeChapterNum = chFromText
+                                        cleanedText = match.groupValues[2].trim()
+                                    }
+                                } else if (capturingTrailingRev) {
+                                    val match = LEADING_NUMBER_REGEX.matchEntire(cleanedText)
+                                    if (match != null && match.groupValues[1].toIntOrNull() == verseNum) {
+                                        cleanedText = match.groupValues[2].trim()
+                                    }
+                                }
+
+                                if (capturingTrailingRev && cleanedText.isNotEmpty()) {
+                                    val verseMap = revOut.getOrPut(activeChapterNum.toString()) { HashMap() }
+                                    val vKey = verseNum.toString()
+                                    val existing = verseMap[vKey]
+                                    verseMap[vKey] = if (existing == null) {
+                                        ParsedVerseSpan(text = cleanedText, rangeNote = null)
+                                    } else {
+                                        ParsedVerseSpan(text = "${existing.text} $cleanedText", rangeNote = existing.rangeNote)
+                                    }
+                                }
+                            }
+                            reader.endArray()
+                        }
+                        else -> reader.skipValue()
+                    }
+                }
+                reader.endObject()
+            }
+            reader.endArray()
         }
 
         private fun readTnmChapters(
@@ -575,6 +718,7 @@ class BibleTranslationsRepository(private val context: Context) {
             "habacuc" to "HAB",
             "sofonías" to "ZEP",
             "ageo" to "HAG",
+            "hageo" to "HAG",
             "zacarías" to "ZEC",
             "malaquías" to "MAL",
             "mateo" to "MAT",
@@ -604,7 +748,18 @@ class BibleTranslationsRepository(private val context: Context) {
             "3 juan" to "3JN",
             "judas" to "JUD",
             "apocalipsis" to "REV",
-            "revelación" to "REV"
+            "revelación" to "REV",
+            "revelacion" to "REV",
+            "revelación (apocalipsis)" to "REV",
+            "apocalipsis (revelación)" to "REV",
+            "revelación o apocalipsis" to "REV"
+        )
+
+        val BOOK_ABBR_TO_USFM: Map<String, String> = mapOf(
+            "ap" to "REV",
+            "apo" to "REV",
+            "apoc" to "REV",
+            "rev" to "REV"
         )
 
         val BOOK_ID_TO_USFM: Map<String, String> = mapOf(

@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -53,7 +54,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.data.AppTab
 import com.example.ui.InterlinearMode
 import com.example.ui.MainUiState
@@ -71,20 +71,26 @@ import com.example.ui.theme.SeptuagintaTheme
 private val ThemeButtonShape = RoundedCornerShape(6.dp)
 
 class MainActivity : ComponentActivity() {
+    private val mainViewModel: MainViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            val viewModel: MainViewModel = viewModel()
-            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            val uiState by mainViewModel.uiState.collectAsStateWithLifecycle()
 
             SeptuagintaTheme(darkTheme = uiState.darkMode) {
                 SeptuagintaAppShell(
                     uiState = uiState,
-                    viewModel = viewModel
+                    viewModel = mainViewModel
                 )
             }
         }
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        mainViewModel.onTrimMemory(level)
     }
 }
 
@@ -259,6 +265,7 @@ private fun SeptuagintaAppShell(
                                     grammarRules = uiState.grammarRules,
                                     activeVerseTranslations = uiState.activeVerseTranslations,
                                     loadingTranslations = uiState.loadingTranslations,
+                                    batch1TranslationsLoading = uiState.batch1TranslationsLoading,
                                     batch1VerseTranslations = uiState.batch1VerseTranslations,
                                     onSelectBook = { viewModel.selectBook(it) },
                                     onSelectWord = { word, ref ->

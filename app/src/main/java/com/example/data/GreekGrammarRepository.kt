@@ -1,58 +1,94 @@
 package com.example.data
 
+import android.content.ComponentCallbacks2
 import android.content.Context
 import android.util.LruCache
 import com.example.utils.CcatParser
 import com.example.utils.HebrewMorphParser
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import com.google.gson.stream.JsonReader
+import com.google.gson.stream.JsonToken
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import org.json.JSONObject
 import java.io.BufferedInputStream
+import java.io.BufferedReader
 import java.io.FileNotFoundException
 import java.io.InputStreamReader
 import java.util.zip.GZIPInputStream
 
 class GreekGrammarRepository(private val context: Context) {
-    private fun openJsonAssetReader(basePathWithoutGz: String): InputStreamReader {
+    private companion object {
+        val COPULATIVE_LEMMAS = setOf("ειμι", "γιγνομαι", "γινομαι")
+        val PROHIB_NEG_LEMMAS = setOf("μη", "μηδε", "μητε")
+        val MI_VERB_LEMMAS = setOf("ειμι", "διδωμι", "τιθημι", "ιστημι")
+        val POSTPOSITIVE_LEMMAS = setOf("δε", "γαρ", "ουν", "μεν", "τε")
+        val NEG_OR_RHET_LEMMAS = setOf("ου", "ουκ", "ουχ", "ουχι", "μη", "μητι")
+        val PURPOSE_CONJ_LEMMAS = setOf("ινα", "οπως", "ωστε")
+        val NU_MOVABLE_FORMS = setOf("εστιν", "ειπεν", "ελαβεν", "εδωκεν")
+    }
+    private fun openBufferedAssetReader(path: String, bufferSize: Int = 16384): BufferedReader {
+        return BufferedReader(
+            InputStreamReader(BufferedInputStream(context.assets.open(path), bufferSize), Charsets.UTF_8),
+            bufferSize
+        )
+    }
+
+    private fun openJsonAssetReader(basePathWithoutGz: String, bufferSize: Int = 16384): BufferedReader {
         val rawStream = try {
             context.assets.open(basePathWithoutGz)
         } catch (_: FileNotFoundException) {
             context.assets.open("$basePathWithoutGz.gz")
         }
-        val buffered = BufferedInputStream(rawStream, 8192)
+        val buffered = BufferedInputStream(rawStream, bufferSize)
         buffered.mark(2)
         val b0 = buffered.read()
         val b1 = buffered.read()
         buffered.reset()
-        val stream = if (b0 == 0x1f && b1 == 0x8b) GZIPInputStream(buffered) else buffered
-        return InputStreamReader(stream, Charsets.UTF_8)
+        val stream = if (b0 == 0x1f && b1 == 0x8b) GZIPInputStream(buffered, bufferSize) else buffered
+        return BufferedReader(InputStreamReader(stream, Charsets.UTF_8), bufferSize)
     }
     private val gson = Gson()
 
     @Volatile
     private var cachedRules: List<GrammarRuleEntry>? = null
     @Volatile
+    private var cachedRulesById: Map<String, GrammarRuleEntry> = emptyMap()
+    @Volatile
     private var cachedTegmcMap: Map<String, TegmcCodeEntry>? = null
 
-    private val maculaBookCache = LruCache<String, Map<String, List<MaculaWordAnnotation>>>(4)
+    private val maculaBookCache = LruCache<String, Map<String, List<MaculaWordAnnotation>>>(2)
     private val loadMutex = Mutex()
+
+    @Suppress("DEPRECATION")
+    fun trimMemory(level: Int) {
+        when {
+            level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL ||
+                level >= ComponentCallbacks2.TRIM_MEMORY_MODERATE -> {
+                synchronized(maculaBookCache) { maculaBookCache.evictAll() }
+            }
+            level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW ||
+                level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND -> {
+                synchronized(maculaBookCache) { maculaBookCache.trimToSize(1) }
+            }
+        }
+    }
+
+    fun getCachedRulesById(): Map<String, GrammarRuleEntry> = cachedRulesById
 
     suspend fun loadRules(): List<GrammarRuleEntry> = withContext(Dispatchers.IO) {
         cachedRules?.let { return@withContext it }
         loadMutex.withLock {
             cachedRules?.let { return@withContext it }
             runCatching {
-                context.assets.open("data/greek_grammar_rules.json").use { stream ->
-                    InputStreamReader(stream, Charsets.UTF_8).use { reader ->
-                        val type = object : TypeToken<List<GrammarRuleEntry>>() {}.type
-                        val list = gson.fromJson<List<GrammarRuleEntry>>(reader, type) ?: emptyList()
-                        cachedRules = list
-                        list
-                    }
+                openBufferedAssetReader("data/greek_grammar_rules.json").use { reader ->
+                    val type = object : TypeToken<List<GrammarRuleEntry>>() {}.type
+                    val list = gson.fromJson<List<GrammarRuleEntry>>(reader, type) ?: emptyList()
+                    cachedRules = list
+                    cachedRulesById = list.associateBy { it.id }
+                    list
                 }
             }.getOrDefault(emptyList())
         }
@@ -63,13 +99,11 @@ class GreekGrammarRepository(private val context: Context) {
         loadMutex.withLock {
             cachedTegmcMap?.let { return@withContext it }
             runCatching {
-                context.assets.open("data/stepbible_tegmc.json").use { stream ->
-                    InputStreamReader(stream, Charsets.UTF_8).use { reader ->
-                        val type = object : TypeToken<Map<String, TegmcCodeEntry>>() {}.type
-                        val map = gson.fromJson<Map<String, TegmcCodeEntry>>(reader, type) ?: emptyMap()
-                        cachedTegmcMap = map
-                        map
-                    }
+                openBufferedAssetReader("data/stepbible_tegmc.json", bufferSize = 32768).use { reader ->
+                    val type = object : TypeToken<Map<String, TegmcCodeEntry>>() {}.type
+                    val map = gson.fromJson<Map<String, TegmcCodeEntry>>(reader, type) ?: emptyMap()
+                    cachedTegmcMap = map
+                    map
                 }
             }.getOrDefault(emptyMap())
         }
@@ -94,31 +128,63 @@ class GreekGrammarRepository(private val context: Context) {
                 maculaBookCache.get(bookId)?.let { return@withContext it }
             }
             val parsed = runCatching {
-                openJsonAssetReader("data/macula_nt/$bookId.json").use { reader ->
-                    val json = JSONObject(reader.readText())
-                        val out = HashMap<String, List<MaculaWordAnnotation>>(json.length())
-                        val keys = json.keys()
-                        while (keys.hasNext()) {
-                            val cv = keys.next()
-                            val arr = json.optJSONArray(cv) ?: continue
-                            val list = ArrayList<MaculaWordAnnotation>(arr.length())
-                            for (i in 0 until arr.length()) {
-                                val tuple = arr.optJSONArray(i) ?: continue
+                openJsonAssetReader("data/macula_nt/$bookId.json", bufferSize = 32768).use { bufReader ->
+                    val out = HashMap<String, List<MaculaWordAnnotation>>()
+                    JsonReader(bufReader).use { jr ->
+                        jr.beginObject()
+                        while (jr.hasNext()) {
+                            val cv = jr.nextName()
+                            if (jr.peek() != JsonToken.BEGIN_ARRAY) {
+                                jr.skipValue()
+                                continue
+                            }
+                            val list = ArrayList<MaculaWordAnnotation>()
+                            jr.beginArray()
+                            while (jr.hasNext()) {
+                                if (jr.peek() != JsonToken.BEGIN_ARRAY) {
+                                    jr.skipValue()
+                                    continue
+                                }
+                                jr.beginArray()
+                                var normalizedWord = ""
+                                var role = ""
+                                var frame = ""
+                                var louwNida = ""
+                                var subjRef = ""
+                                var idx = 0
+                                while (jr.hasNext()) {
+                                    val v = if (jr.peek() == JsonToken.STRING) jr.nextString() else {
+                                        jr.skipValue()
+                                        ""
+                                    }
+                                    when (idx) {
+                                        0 -> normalizedWord = v
+                                        1 -> role = v
+                                        2 -> frame = v
+                                        3 -> louwNida = v
+                                        4 -> subjRef = v
+                                    }
+                                    idx++
+                                }
+                                jr.endArray()
                                 list.add(
                                     MaculaWordAnnotation(
-                                        normalizedWord = tuple.optString(0),
-                                        role = tuple.optString(1),
-                                        frame = tuple.optString(2),
-                                        louwNida = tuple.optString(3),
-                                        subjRef = tuple.optString(4)
+                                        normalizedWord = normalizedWord,
+                                        role = role,
+                                        frame = frame,
+                                        louwNida = louwNida,
+                                        subjRef = subjRef
                                     )
                                 )
                             }
+                            jr.endArray()
                             out[cv] = list
                         }
-                        out
+                        jr.endObject()
                     }
-                }.getOrDefault(emptyMap())
+                    out
+                }
+            }.getOrDefault(emptyMap())
 
             if (parsed.isNotEmpty()) {
                 synchronized(maculaBookCache) {
@@ -178,7 +244,7 @@ class GreekGrammarRepository(private val context: Context) {
                 it.morphAnalysisEs.contains("artículo", ignoreCase = true)
         }
         val hasCopulative = verseWords.any {
-            CcatParser.stripGreekDiacritics(it.lemma) in setOf("ειμι", "γιγνομαι", "γινομαι")
+            CcatParser.stripGreekDiacritics(it.lemma) in COPULATIVE_LEMMAS
         }
 
         when {
@@ -264,7 +330,7 @@ class GreekGrammarRepository(private val context: Context) {
                     val hasMeBefore = verseWords.any {
                         it.position < word.position &&
                             word.position - it.position <= 3 &&
-                            CcatParser.stripGreekDiacritics(it.lemma) in setOf("μη", "μηδε", "μητε")
+                            CcatParser.stripGreekDiacritics(it.lemma) in PROHIB_NEG_LEMMAS
                     }
                     if (hasMeBefore && ("imperativo" in analysis || ("subjuntivo" in analysis && "aoristo" in analysis))) {
                         recommended.add("prohibiciones_griegas")
@@ -277,7 +343,7 @@ class GreekGrammarRepository(private val context: Context) {
                     recommended.add("verbos_contractos")
                 }
                 if (code.startsWith("V5") || code.startsWith("V6") || code.startsWith("V7") || code.startsWith("V8") || code.startsWith("V9") ||
-                    cleanLemma in setOf("ειμι", "διδωμι", "τιθημι", "ιστημι")
+                    cleanLemma in MI_VERB_LEMMAS
                 ) {
                     recommended.add("verbos_en_mi_irregulares")
                 }
@@ -305,14 +371,14 @@ class GreekGrammarRepository(private val context: Context) {
                     recommended.add("infinitivo_articular_preposicion")
                 }
             }
-            "partícula" in analysis || cleanLemma in setOf("δε", "γαρ", "ουν", "μεν", "τε") -> {
+            "partícula" in analysis || cleanLemma in POSTPOSITIVE_LEMMAS -> {
                 recommended.add("particulas_pospositivas")
-                if (cleanLemma in setOf("ου", "ουκ", "ουχ", "ουχι", "μη", "μητι")) {
+                if (cleanLemma in NEG_OR_RHET_LEMMAS) {
                     recommended.add("preguntas_retoricas")
                 }
             }
             "conjunción" in analysis || code == "CONJ" -> {
-                if (cleanLemma in setOf("ινα", "οπως", "ωστε")) {
+                if (cleanLemma in PURPOSE_CONJ_LEMMAS) {
                     recommended.add("clausulas_proposito_resultado")
                 } else {
                     recommended.add("conjunciones_subordinacion")
@@ -320,14 +386,14 @@ class GreekGrammarRepository(private val context: Context) {
             }
             "adverbio" in analysis || code == "ADV" -> {
                 recommended.add("adverbios_negaciones")
-                if (cleanLemma in setOf("ου", "ουκ", "ουχ", "ουχι", "μη", "μητι")) {
+                if (cleanLemma in NEG_OR_RHET_LEMMAS) {
                     recommended.add("preguntas_retoricas")
                 }
             }
         }
 
         if ('ʼ' in word.greekForm || '\'' in word.greekForm || cleanForm.startsWith("καγω") || cleanForm.startsWith("καν") ||
-            cleanForm in setOf("εστιν", "ειπεν", "ελαβεν", "εδωκεν")
+            cleanForm in NU_MOVABLE_FORMS
         ) {
             recommended.add("elision_crasis_nu_movible")
         }
